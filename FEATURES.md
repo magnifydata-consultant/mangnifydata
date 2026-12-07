@@ -2,7 +2,7 @@
 
 MagnifyData is a self-hosted data intelligence application that helps you discover, assess, understand, document, and ask questions about data in your own systems.
 
-This document describes the **MagnifyData Open Source edition only**. It separates included capabilities from features outside this edition so that users can understand its boundaries before deployment. It does not describe or promise capabilities from the full edition.
+This document describes the capabilities, limitations, and release status of MagnifyData Open Source.
 
 > **Release status:** The Open Source edition is identified as a preview in the project release documentation. Core release checks and feature work have been completed, including a fresh-database page walk and subsequent updates to local landing and run permissions. Each deployment should still be validated in its own environment before being treated as production-ready. Check the `FEATURES.md` shipped with the exact release you download.
 
@@ -178,10 +178,10 @@ Supported formats documented for this workflow:
 
 Landed files are kept in the persistent `byod_data` directory in the Open Source deployment. The Explorer can be configured to query the landed copy.
 
-The following are not included:
+The following capabilities are not available in this release:
 
 - Landing into another database as a target.
-- The full edition's Raw data layer.
+- A Raw data layer.
 - Encryption-on-landing workflows.
 - Transformation pipelines and governed data layers.
 - Database-to-database ingestion.
@@ -204,9 +204,9 @@ AI capabilities depend on the provider, model, credentials, and local resources 
 
 Do not assume that every model or provider is supported in every release. Check the release configuration and connector documentation.
 
-## 12. Not included in the Open Source edition
+## 12. Capabilities not available in this release
 
-The following capabilities belong to the full edition and are not part of the Open Source scope described by the project specification.
+The following capabilities are not available in the current Open Source release:
 
 | Capability | Open Source edition |
 |---|---|
@@ -235,9 +235,9 @@ For every other connector or optional integration, check the status displayed by
 
 The application distinguishes between capabilities that are ready, in preview, or not available. Use those in-product status descriptions rather than assuming every listed technology is fully supported.
 
-## 14. Is the Open Source edition right for you?
+## 14. Intended use
 
-Choose the Open Source edition when you want to:
+MagnifyData Open Source is designed for users who want to:
 
 - Run MagnifyData locally.
 - Work with one workspace and one local user.
@@ -247,7 +247,7 @@ Choose the Open Source edition when you want to:
 - Ask questions using supported evidence.
 - Land data to local files in supported formats.
 
-The Open Source edition is not intended for organizations that require multi-user administration, SSO, advanced access controls, automated orchestration, database-to-database pipelines, or the full transformation and governance feature set.
+This release is designed for local, single-user use. It does not provide multi-user administration, SSO, advanced access controls, automated orchestration, database-to-database pipelines, or transformation and governed data-layer workflows.
 
 ## 15. Related documentation
 

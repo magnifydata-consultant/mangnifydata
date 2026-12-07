@@ -20,9 +20,7 @@ MagnifyData is a self-hosted data intelligence application that helps you discov
 
 Connect supported databases, discover their structure, profile data, review relationships, build business context, define metrics and facts, and generate documentation from available metadata and evidence.
 
-MagnifyData brings these capabilities together in one local application. Its Open Source edition is designed for **one local user and one workspace**.
-
-> **Edition scope:** This README describes the Open Source edition only. It does not describe or promise capabilities from the full edition. See [FEATURES.md](FEATURES.md) for the detailed scope and limitations.
+MagnifyData brings these capabilities together in one local application. The Open Source release is designed for **one local user and one workspace**. This README describes the capabilities and limitations of that release. See [FEATURES.md](FEATURES.md) for the detailed feature documentation.
 
 ## What you can do with MagnifyData
 
@@ -234,11 +232,11 @@ docker compose --env-file .env.open up -d
 
 **Protect your configuration:** Keep your `.env.open` file safe. It contains credentials and encryption keys required by your installation, including access to stored connection passwords. Back it up securely and never commit it to GitHub.
 
-## Open Source edition: boundaries
+## Open Source release
 
-The Open Source edition is a self-hosted application with one workspace and one local user. Sign-in is disabled by default.
+MagnifyData Open Source is a self-hosted application with one workspace and one local user. Sign-in is disabled by default.
 
-### Included in this edition
+### Included capabilities
 
 - One local workspace and single-user operation
 - Database discovery and catalog for verified sources
@@ -253,9 +251,7 @@ The Open Source edition is a self-hosted application with one workspace and one 
 - Manual local data landing in Parquet, CSV, and Iceberg formats
 - Supported hosted AI providers and local AI models
 
-### Not included in this edition
-
-The following capabilities are outside the Open Source edition scope:
+### Capabilities not available in this release:
 
 - Multiple users and role-based administration
 - Multiple workspaces and multi-tenancy
@@ -272,7 +268,7 @@ The following capabilities are outside the Open Source edition scope:
 - Document RAG and multi-turn conversational memory
 - Automated answer-quality evaluation
 
-The Open Source edition is not a shared multi-user service. Do not expose the default local deployment as a public internet-facing application.
+This release is not a shared multi-user service. Do not expose the default local deployment as a public internet-facing application.
 
 ## Important capability limitations
 
@@ -288,7 +284,7 @@ To set clear expectations before use:
 
 ## Release status
 
-The Open Source edition is described as a preview in the project feature documentation. Core release checks and feature work have been completed, but each deployment should be validated in its own environment before being treated as production-ready.
+This release is described as a preview in the project feature documentation. Core release checks and feature work have been completed, but each deployment should be validated in its own environment before being treated as production-ready.
 
 Check the `FEATURES.md` included with the exact release you download for current feature scope, availability, and status.
 
@@ -297,7 +293,7 @@ Check the `FEATURES.md` included with the exact release you download for current
 | Guide | Description |
 |---|---|
 | [Getting Started](GETTING_STARTED.md) | Installation, first-time setup, and troubleshooting |
-| [Features](FEATURES.md) | Full Open Source feature scope, limitations, and release status |
+| [Features](FEATURES.md) | Open Source capabilities, limitations, and release status |
 | [Architecture](ARCHITECTURE.md) | Application architecture |
 | [Configuration](CONFIGURATION.md) | Application configuration |
 | [Connectors](CONNECTORS.md) | Database and integration support |
