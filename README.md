@@ -20,7 +20,7 @@ MagnifyData is a self-hosted data intelligence application that helps you discov
 
 Connect supported databases, discover their structure, profile data, review relationships, build business context, define metrics and facts, and generate documentation from available metadata and evidence.
 
-MagnifyData brings these capabilities together in one local application. The Open Source release is designed for **one local user and one workspace**. This README describes the capabilities and limitations of that release. See [FEATURES.md](FEATURES.md) for the detailed feature documentation.
+MagnifyData brings these capabilities together in one application.
 
 ## What you can do with MagnifyData
 
