@@ -303,6 +303,13 @@ See [SECURITY.md](SECURITY.md) for additional information.
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 | [Roadmap](ROADMAP.md) | Planned development |
 
+## Contact
+
+For more information about MagnifyData, visit our website or get in touch with the team.
+
+- **Website:** [https://www.magnifydata.net/](https://www.magnifydata.net/)
+- **Email:** [founder@magnifydata.net](mailto:founder@magnifydata.net)
+
 ## Contributing
 
 MagnifyData is an open-source project, and contributions are welcome.
