@@ -146,65 +146,90 @@ MagnifyData brings these capabilities together in one application.
 
 PostgreSQL and MySQL are the database connections identified as verified against real servers in the project documentation. Do not assume other database types, providers, or models are production-ready unless the exact release explicitly marks them as supported.
 
-## Quick start
-
-MagnifyData runs locally using Docker Compose.
+## Installation
 
 ### Prerequisites
 
-- Docker Desktop (Windows) or Docker Engine (Linux/macOS)
-- Docker Compose
-- The MagnifyData Open Source release package
-- Internet connection for the initial image build
-- Network access from the application to the database you want to connect
-- Around 8 GB of available memory is a useful recommendation when running local AI models; actual requirements depend on the model
+- Windows with Docker Desktop installed.
+- Docker Desktop must be running before you start installation.
+- The MagnifyData Open Source project files.
 
-### Install
+### Step 1 – Open PowerShell
 
-Extract the release package and run the setup script from its directory.
+Open PowerShell and navigate to the MagnifyData project directory:
 
-<details open>
-<summary><strong>Windows — PowerShell</strong></summary>
+```powershell
+cd E:\magnifydata-opensource
+```
+
+### Step 2 – Run installation
 
 ```powershell
 .\open_setup.ps1
 ```
 
-To include the optional local AI service:
+The setup script automatically:
+
+- Creates `.env.open` with generated credentials and security keys.
+- Downloads the PostgreSQL Docker image (PostgreSQL 16 with pgvector).
+- Creates and starts the PostgreSQL container.
+- Creates the `magnifydata` database and database user.
+- Builds and starts the MagnifyData application.
+- Creates persistent database storage.
+- Applies the database schema and initializes the application.
+
+### Step 3 – Verify containers
 
 ```powershell
-.\open_setup.ps1 -LocalAI
+docker compose --env-file .env.open ps
 ```
 
-</details>
+### Step 4 – Access MagnifyData
 
-<details>
-<summary><strong>Linux / macOS</strong></summary>
+Open your browser and go to:
 
-```bash
-chmod +x open_setup.sh
-./open_setup.sh
+**http://localhost:5001**
+
+### Manual installation (alternative)
+
+If you do not want to use the setup script, run these commands from the project directory:
+
+```powershell
+cd E:\magnifydata-opensource
+
+docker compose --env-file .env.open up -d --build
+
+docker compose --env-file .env.open exec app python apply_schema.py
+
+docker compose --env-file .env.open ps
 ```
 
-To include the optional local AI service:
+### Useful commands
 
-```bash
-./open_setup.sh --local-ai
+```powershell
+# View application logs
+docker compose --env-file .env.open logs app
+
+# View PostgreSQL logs
+docker compose --env-file .env.open logs postgres
+
+# Stop containers
+docker compose --env-file .env.open down
+
+# Start containers again
+docker compose --env-file .env.open up -d
+
+# Rebuild application
+docker compose --env-file .env.open up -d --build
 ```
 
-</details>
+**Important:**
 
-The setup script prepares local configuration and credentials, builds the application image, starts the application and PostgreSQL metadata database, and initializes the database schema.
-
-When installation completes, open:
-
-<div align="center">
-
-### [http://localhost:5001](http://localhost:5001)
-
-</div>
-
-For the full installation walkthrough, see [GETTING_STARTED.md](GETTING_STARTED.md).
+- No separate PostgreSQL installation is required.
+- Do not manually create the database.
+- Keep `.env.open` safe; it contains database credentials and encryption keys.
+- Database data persists in the Docker volume `open_pgdata`.
+- Never use `docker compose down -v` unless you intend to delete persistent database data.
 
 ### AI configuration
 
@@ -300,7 +325,6 @@ Check the `FEATURES.md` included with the exact release you download for current
 | [Deployment](DEPLOYMENT.md) | Deployment and maintenance |
 | [Security](SECURITY.md) | Security practices and safe operation |
 | [Contributing](CONTRIBUTING.md) | Contribution guidelines |
-| [Roadmap](ROADMAP.md) | Planned development |
 
 ## Contact
 
