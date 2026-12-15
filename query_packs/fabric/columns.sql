@@ -1,0 +1,14 @@
+-- query: columns
+-- params: schemas
+SELECT TABLE_SCHEMA AS schema_name, TABLE_NAME AS table_name, COLUMN_NAME AS column_name,
+       ORDINAL_POSITION AS ordinal_position,
+       CASE WHEN CHARACTER_MAXIMUM_LENGTH = -1 THEN DATA_TYPE + '(max)'
+            WHEN CHARACTER_MAXIMUM_LENGTH IS NOT NULL THEN DATA_TYPE + '(' + CAST(CHARACTER_MAXIMUM_LENGTH AS VARCHAR(10)) + ')'
+            WHEN DATA_TYPE IN ('decimal', 'numeric') THEN DATA_TYPE + '(' + CAST(NUMERIC_PRECISION AS VARCHAR(10)) + ',' + CAST(NUMERIC_SCALE AS VARCHAR(10)) + ')'
+            ELSE DATA_TYPE END AS data_type,
+       'base' AS type_kind, CAST(NULL AS VARCHAR(10)) AS base_type, CAST(NULL AS VARCHAR(10)) AS element_kind,
+       CAST(CASE WHEN IS_NULLABLE = 'YES' THEN 1 ELSE 0 END AS BIT) AS is_nullable, COLUMN_DEFAULT AS column_default,
+       CAST(0 AS BIT) AS is_generated, COLLATION_NAME AS collation_name, CAST(NULL AS VARCHAR(10)) AS character_set
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA IN :schemas
+ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION

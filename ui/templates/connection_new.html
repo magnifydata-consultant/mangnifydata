@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.engines{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.engine{padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--border-soft)}
+{# "not offered" is shown by the words and a dashed, quieter card -- not by fading the text (contrast) #}
+.engine.off{background:var(--surface-hi);border-style:dashed}
+.engine h3,.engine h2{margin:0 0 8px;font-size:15px}
+.lv{display:flex;gap:6px;align-items:baseline;font-size:11px;margin:3px 0}
+.can-do{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--text-dim)}
+.can-do li{margin:2px 0}
+.cform{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;align-items:center;font-size:13px;max-width:760px}
+.cform input[type=password],.cform input[type=number]{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;width:100%}
+.note{font-size:11px;color:var(--text-mute)}
+#result{margin-top:14px;max-width:760px}
+</style>
+<div class="top">
+  <div><h1>New connection</h1><div class="sub">{% if form %}{{ form.name }} &mdash; fill in, test, then save.{% else %}Choose the type of database.{% endif %}</div></div>
+  <a href="/connections"><button>Back to connections</button></a>
+</div>
+
+{{ notice(error, 'error') }}
+
+{% if not form %}
+<div class="engines">
+  {% for e in engines %}
+  <div class="engine {{ '' if e.offered else 'off' }}">
+    <h2>{{ e.name }}</h2>
+    {# plain words -- ready, a preview or not available yet, and what it can do #}
+    <div class="lv"><span class="badge {{ {'ready':'badge-good','preview':'badge-warn','unavailable':''}[e.availability] }}">{{ e.availability_label }}</span>
+      {% if e.availability_hint %}<span class="note">{{ e.availability_hint }}</span>{% endif %}</div>
+    {% if e.can_do %}<ul class="can-do">{% for c in e.can_do %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+    <div style="margin-top:10px;">
+      {% if e.offered %}<a href="{{ e.href or ('/connections/new?engine=' ~ e.id) }}"><button class="pill-btn">Use {{ e.name }}</button></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<form method="post" action="/connections/new?engine={{ form.id }}" id="cform" class="cform" autocomplete="off">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="engine" value="{{ form.id }}">
+  <span class="label">Name<span class="req" aria-hidden="true">*</span></span><input aria-label="Name" type="text" name="name" value="{{ values.name or '' }}" required>
+  {# target connections only where this edition can land into a database #}
+  {% if edition_has('landing_targets') %}
+  <span class="label">Role</span>
+  <select aria-label="Role" name="role">
+    <option value="SOURCE" {{ 'selected' if values.role != 'TARGET' else '' }}>SOURCE &mdash; data is read from it</option>
+    <option value="TARGET" {{ 'selected' if values.role == 'TARGET' else '' }}>TARGET &mdash; data is written to it</option>
+  </select>
+  {% else %}
+  <input type="hidden" name="role" value="SOURCE">
+  {% endif %}
+  {% for f in form.fields %}
+  <span class="label">{{ f.label }}{% if not f.required %} <span class="note">(optional)</span>{% endif %}</span>
+  {% if f.name == 'port' %}<input type="number" name="port" value="{{ values.port or '' }}" placeholder="{{ form.default_port or '' }}">
+  {% elif f.name == 'schema' %}<span style="display:flex;gap:6px;"><input type="text" name="schema" id="schema" value="{{ values.schema or '' }}" list="scopes" placeholder="test first to see the ones this login can use"><datalist id="scopes"></datalist></span>
+  {% else %}<input aria-label="{{ f.label }}" type="text" name="{{ f.name }}" value="{{ values[f.name] or '' }}">{% endif %}
+  {% endfor %}
+
+  <span class="label">Login</span>
+  <select aria-label="Login" name="login_method" id="login_method" onchange="showMethod(this.value)">
+    {% for m in form.login_methods %}<option value="{{ m.id }}" {{ 'selected' if values.login_method == m.id else '' }}>{{ m.label }}</option>{% endfor %}
+  </select>
+  {% for m in form.login_methods %}
+  {% for f in m.fields %}
+  <span class="label method-{{ m.id }}">{{ f.label }}</span>
+  <input aria-label="{{ f.label }}" class="method-{{ m.id }}" type="{{ 'password' if f.secret else 'text' }}" name="cred_{{ f.name }}" value="{{ '' if f.secret else (values['cred_' ~ f.name] or '') }}" {% if f.secret %}autocomplete="new-password"{% endif %}>
+  {% endfor %}
+  {% endfor %}
+  <span></span><span class="note">Secrets are stored encrypted and never shown again &mdash; only replaced. For a SOURCE, a read-only login is recommended.</span>
+
+  <span class="label">TLS (encryption)</span>
+  {% if form.tls_modes %}
+  <select aria-label="TLS (encryption)" name="tls">
+    {% for m in form.tls_modes %}<option value="{{ m.id }}" {{ 'selected' if (values.tls or form.tls_default) == m.id else '' }}>{{ m.id }} &mdash; {{ m.label }}</option>{% endfor %}
+  </select>
+  <span class="label">CA file <span class="note">(only for verify)</span></span><input type="text" name="tls_ca_file" value="{{ values.tls_ca_file or '' }}" placeholder="path on the server, e.g. /app/certs/ca.pem">
+  {% else %}
+  <span class="note">{{ form.tls_note }}</span>
+  {% endif %}
+
+  <span></span>
+  <span style="display:flex;gap:8px;">
+    <button type="button" onclick="testIt()">Test</button>
+    <button type="submit">Save</button>
+  </span>
+</form>
+<div id="result"></div>
+
+<script>
+function showMethod(id){
+  document.querySelectorAll('[class*="method-"]').forEach(function(el){
+    var show = el.classList.contains('method-' + id);
+    el.style.display = show ? '' : 'none';
+    if (el.tagName === 'INPUT') { el.disabled = !show; }
+  });
+}
+showMethod(document.getElementById('login_method').value);
+function esc(s){ var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+function testIt(){
+  var box = document.getElementById('result');
+  box.innerHTML = '<div class="mock-banner">Testing&hellip;</div>';
+  var data = new FormData(document.getElementById('cform'));
+  fetch('/connections/test-unsaved', {method: 'POST', body: data, headers: {'X-CSRF-Token': data.get('_csrf')}})
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      //the app's own boxes -- green for a success, the red error box (announced) for a failure
+      var html = r.ok ? '<div class="notice notice-ok" role="status">' + esc(r.message) + '</div>'
+                      : '<div class="notice notice-error" role="alert">' + esc(r.message) + '</div>';
+      if (r.ok) {
+        html += '<div class="label">Encrypted: ' + (r.encrypted === true ? 'yes' : (r.encrypted === false ? 'no' : 'unknown'))
+             + ' &middot; can write: ' + (r.can_write ? 'yes (' + esc(r.write_reason) + ')' : 'no') + '</div>';
+        var dl = document.getElementById('scopes');
+        if (dl) { dl.innerHTML = (r.scopes || []).map(function(s){ return '<option value="' + esc(s) + '">'; }).join(''); }
+        if (r.scopes && r.scopes.length) { html += '<div class="label">This login can use: ' + r.scopes.map(esc).join(', ') + '</div>'; }
+      }
+      (r.warnings || []).forEach(function(w){ html += '<div class="label" style="color:var(--warn);">' + esc(w) + '</div>'; });
+      box.innerHTML = html;
+    })
+    .catch(function(){ box.innerHTML = '<div class="notice notice-error" role="alert">The test could not be run. Reload the page and try again.</div>'; });
+}
+</script>
+{% endif %}
+{% endblock %}

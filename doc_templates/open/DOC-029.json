@@ -1,0 +1,281 @@
+{
+ "template_id": "DOC-029",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-029 Data Architecture (Current & Target) -- the current state only (DECISIONS.md #428; #516): the data sources in use, where they land and each data layer with its outputs, as MagnifyData runs them. The target architecture, transition steps and principles are not available in this version.; writing layer v2 (DECISIONS.md #551, #555)",
+ "document_id": "DOC-029",
+ "title": "Data architecture (current state)",
+ "phase": "Governance: architecture and lineage",
+ "owner_role": "Data architect",
+ "approver_role": "Chief data officer",
+ "subject": "workspace",
+ "related_documents": [
+  "DOC-028",
+  "DOC-074",
+  "DOC-032",
+  "SAR-01"
+ ],
+ "evidence": [
+  "architecture"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-029.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "arch_sources"
+       ],
+       "text": "{arch_sources:data source|data sources}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "arch_layers"
+       ],
+       "text": "{arch_layers:layer|layers}"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "arch_outputs"
+       ],
+       "text": "layer {arch_outputs:output|outputs}"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "arch_outputs_held"
+       ],
+       "text": "held, not released"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "arch_layers",
+        "arch_sources"
+       ],
+       "text": "Data flows from {arch_sources} {arch_sources:data source|data sources} through {arch_layers} data {arch_layers:layer|layers}.",
+       "when_zero": "No data layer is set up yet: the data stays as it was landed."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "arch_outputs",
+        "arch_outputs_approved",
+        "arch_outputs_held",
+        "arch_outputs_pending"
+       ],
+       "text": "The layers hold {arch_outputs} layer {arch_outputs:output|outputs}: {arch_outputs_approved} approved, {arch_outputs_held} held and {arch_outputs_pending} not yet approved.",
+       "only_if": "arch_layers",
+       "when_zero": "The layers hold no outputs yet."
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "arch_layers_undescribed"
+       ],
+       "text": "{arch_layers_undescribed} {arch_layers_undescribed:layer has|layers have} no description of what {arch_layers_undescribed:it is|they are} for.",
+       "only_if": "arch_layers_undescribed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "outputs_held",
+      "layers_undescribed"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S02",
+   "title": "Scope, sources and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "arch_sources"
+       ],
+       "text": "Scope: the data architecture of this workspace as MagnifyData runs it today -- the data sources in use, where their data lands, and each data layer in its order with the outputs it builds. The target state is not part of this document."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a source, a layer or an output makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S03",
+   "title": "The stages data passes through",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "architecture_stages"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "What each layer without a description is for is to be written down (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "arch_layers_undescribed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S04",
+   "title": "Layer outputs",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "layer_outputs"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "arch_outputs_pending"
+       ],
+       "text": "{arch_outputs_pending} {arch_outputs_pending:output is|outputs are} not yet approved, so {arch_outputs_pending:it is|they are} not part of the architecture in use.",
+       "only_if": "arch_outputs_pending"
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Why each held output is held, and who may release it, is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "arch_outputs_held"
+      },
+      {
+       "claim_id": "C-S04-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "What the data architecture should look like in the coming years is to be set (Q-003).",
+       "raid_ref": "Q-003"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "arch_layers_undescribed",
+       "owner_role": "Data architect",
+       "affects": [
+        "DOC-029.S03"
+       ],
+       "question": "What is each data layer without a description for?",
+       "why": "People building on a layer need to know what it promises -- raw copies, cleaned data or business-ready data.",
+       "topic": "architecture.layer_purpose",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "arch_outputs_held",
+       "owner_role": "Data architect",
+       "affects": [
+        "DOC-029.S04"
+       ],
+       "question": "Why is each held output held, and who may release it?",
+       "why": "A held output leaves everything built on it out of date.",
+       "topic": "architecture.held_outputs",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-003",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "DOC-029.S04"
+       ],
+       "question": "What should the data architecture look like in the coming years?",
+       "why": "Today's architecture can only be judged against where it should go.",
+       "topic": "architecture.target_state",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-029.S05",
+   "title": "4. Target architecture and transition steps",
+   "edition": "enterprise",
+   "purpose": "For: the planned future state of the data architecture and the steps from today to it.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-029.S06",
+   "title": "5. Architecture principles and decisions",
+   "edition": "enterprise",
+   "purpose": "For: the principles every design follows and the record of each architecture decision with its reason.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

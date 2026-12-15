@@ -1,0 +1,2 @@
+-- query: unique_keys
+-- not supported: Unity Catalog declares primary and foreign keys only

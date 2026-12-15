@@ -1,0 +1,2 @@
+-- query: comments
+-- not supported: Fabric Warehouse does not keep table or column descriptions (extended properties) yet

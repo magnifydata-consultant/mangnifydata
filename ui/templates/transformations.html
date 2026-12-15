@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Transformations</h1><div class="sub">A transformed table is a normal catalog asset &mdash; produced by SQL against already-landed sources instead of discovery.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<section class="panel">
+  <table class="table">
+    <thead><tr><th>Target</th><th>Source type</th><th>Layer</th><th>Last run</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for t in transformations %}
+      <tr class="editable" onclick="window.location='/transformations/{{ t.transformation_id }}'">
+        <td>{{ t.target_table_name }}<div class="mono" style="margin-top:2px;">{{ t.transformation_id }}</div></td>
+        <td class="mono">{{ t.source_type }}</td>
+        <td>{% if t.layer_id %}<span class="badge badge-accent">{{ t.layer_id }}</span>{% else %}&mdash;{% endif %}</td>
+        <td>{{ t.last_run.start_time if t.last_run else '\u2014' }}</td>
+        <td>
+          {% if t.last_run %}
+          <span class="status"><i class="dot {{ '' if t.last_run.status=='successful' else 'bad' }}"></i>{{ t.last_run.status }}</span>
+          {% else %}<span class="label">Never run</span>{% endif %}
+        </td>
+        <td><span class="status"><i class="dot {{ '' if t.active_flag else 'bad' }}"></i>{{ 'Active' if t.active_flag else 'Inactive' }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="label">No transformations defined yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>New transformation</h2>
+  <form method="post" action="/transformations">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TARGET TABLE NAME<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="target_table_name" placeholder="e.g. customer_360" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SOURCE TYPE<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="Source type" name="source_type" required>
+          <option value="TABLE">TABLE &mdash; straight copy of one source table</option>
+          <option value="SQL">SQL &mdash; a query, written in the target's own dialect</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">LAYER (required &mdash; determines where this lands)<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="LAYER (required &mdash; determines where this lands)" name="layer_id" required>
+          <option value="">&mdash; select a layer &mdash;</option>
+          {% for l in eligible_layers %}
+          <option value="{{ l.layer_id }}">{{ l.layer_name }}{% if l.target_connection_id %} &rarr; {{ l.target_connection_id }}{% else %} (no target set){% endif %}</option>
+          {% endfor %}
+        </select>
+        {% if not eligible_layers %}<div class="label" style="margin-top:4px;">No eligible layers yet &mdash; raw/bronze (sequence 1) layers can't be targeted by a transformation. See Data Layers.</div>{% endif %}
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">READ FROM (optional &mdash; leave blank to assume source already sits at the target)</div>
+        <select name="source_connection_id" aria-label="Read from (optional)">
+          <option value="">&mdash; none &mdash;</option>
+          {% for c in all_connections %}
+          <option value="{{ c.connection_id }}">{{ c.connection_name }} ({{ c.connection_role }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="tenant-label" style="margin-bottom:4px;">SOURCE DEFINITION<span class="req" aria-hidden="true">*</span></div>
+      <textarea aria-label="Source definition" name="source_definition" rows="4" style="width:100%;font-family:monospace;font-size:13px;" placeholder="TABLE mode: the source table_id. SQL mode: a query referencing physical table names at the target." required></textarea>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">WATERMARK COLUMN (optional)</div>
+        <input type="text" name="watermark_column" placeholder="e.g. updated_at">
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">MATCH KEY COLUMNS (optional)</div>
+        <input type="text" name="match_key_columns" placeholder="e.g. customer_id">
+      </div>
+    </div>
+    <div style="margin-top:14px;"><button type="submit" class="primary">Create transformation</button></div>
+  </form>
+</section>
+{% endblock %}

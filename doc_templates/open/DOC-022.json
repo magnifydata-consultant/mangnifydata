@@ -1,0 +1,488 @@
+{
+ "template_id": "DOC-022",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-022 Data Dictionary (DECISIONS.md #428: open evidence; #493): every table and column with its type, whether it is required, its key or the column it references, its business meaning as the database's own comment states it (#466), what MagnifyData measured it holds, personal data, each column's classification and its table's, the allowed values the database states and the quality rules held on it. Business terms, metric links, lineage and the dictionary's maintenance are added when Enterprise is built. Supports DAMA-DMBOK, DCAM and government data standards (catalog entry); no compliance claim is made. (#496: the enforced classification -- columns as masked, tables as the highest of their columns); writing layer v2 (DECISIONS.md #551, #556)",
+ "document_id": "DOC-022",
+ "title": "Data dictionary",
+ "phase": "Governance: metadata and catalog",
+ "owner_role": "Data steward",
+ "approver_role": "Data owner",
+ "related_documents": [
+  "SAR-11",
+  "SAR-12",
+  "SAR-13",
+  "SAR-14",
+  "DOC-023"
+ ],
+ "evidence": [
+  "governance",
+  "dictionary"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-022.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "{tables:table|tables} with {columns} {columns:column|columns}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "columns_without_meaning",
+        "columns"
+       ],
+       "text": "of {columns} {columns:column has|columns have} no recorded meaning"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "columns_with_rules",
+        "columns"
+       ],
+       "text": "of {columns} {columns:column has|columns have} a quality rule"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate:column looks|columns look} like personal data, not reviewed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "This dictionary lists the {tables} {tables:table|tables} and {columns} {columns:column|columns} of this connection, as the database's catalog describes them today."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "columns_without_meaning",
+        "columns"
+       ],
+       "text": "{columns_without_meaning} of {columns} {columns:column|columns} {columns_without_meaning:has|have} no database comment, so their business meaning is not recorded in the source.",
+       "when_zero": "Every column has a database comment.",
+       "when_missing": "Not assessed: comments cannot be read from this kind of source, so no business meaning is shown."
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "columns_with_rules",
+        "columns"
+       ],
+       "text": "{columns_with_rules} of {columns} {columns:column|columns} {columns_with_rules:has|have} at least one quality rule held by MagnifyData.",
+       "when_zero": "No column has a quality rule held by MagnifyData yet."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "tables_unclassified",
+      "personal_unreviewed",
+      "columns_class_not_set",
+      "columns_without_meaning",
+      "dq_rules_suggested"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S02",
+   "title": "Scope, sources of each entry and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection as they are today. Types, keys, required columns and references come from the database's catalog; what a column holds was measured by MagnifyData; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "A meaning is the database's own comment only. Descriptions MagnifyData drafted are not used, because no person's review of a description is recorded."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Derived",
+       "facts": [
+        "comments_unsupported"
+       ],
+       "text": "This kind of source keeps no table or column comments that MagnifyData can read, so the dictionary shows no meaning from it.",
+       "only_if": "comments_unsupported"
+      },
+      {
+       "claim_id": "C-S02-4",
+       "label": "Derived",
+       "facts": [
+        "comments_unknown"
+       ],
+       "text": "Whether MagnifyData can read comments from this kind of source is not established yet, so the meanings are shown as not established.",
+       "only_if": "comments_unknown"
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so a change in any entry -- a comment, a type, a rule -- makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S03",
+   "title": "Tables",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "dictionary_tables"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_meaning",
+        "tables"
+       ],
+       "text": "{tables_without_meaning} of {tables} {tables:table|tables} {tables_without_meaning:has|have} no database comment.",
+       "when_zero": "Every table has a database comment.",
+       "when_missing": "Not assessed: table comments cannot be read from this kind of source."
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Observed",
+       "facts": [
+        "tables_unclassified",
+        "tables"
+       ],
+       "text": "{tables_unclassified} of {tables} {tables:table|tables} {tables_unclassified:has|have} no classification, because none of their columns has one.",
+       "when_zero": "Every table has a classification."
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The classification of the columns of each table without one is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "tables_unclassified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S04",
+   "title": "Columns: type, required, key, meaning and what they hold",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "dictionary_columns"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Measured",
+       "facts": [
+        "columns_with_evidence",
+        "columns"
+       ],
+       "text": "{columns_with_evidence} of {columns} {columns:column|columns} {columns_with_evidence:has|have} a measured verdict on what they hold (the Holds column).",
+       "when_missing": "Not assessed yet: no column has a measured verdict on what it holds."
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The business meaning of the tables and columns without a database comment is to be provided by their owner (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "columns_without_meaning"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S05",
+   "title": "Classification and personal data",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Customer-confirmed",
+       "facts": [
+        "pii_columns_reviewed"
+       ],
+       "text": "{pii_columns_reviewed} {pii_columns_reviewed:column is|columns are} confirmed by a person as personal data.",
+       "when_zero": "No column is confirmed by a person as personal data."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate} more {pii_columns_candidate:column is|columns are} suggested as personal data by MagnifyData and not yet confirmed by a person.",
+       "only_if": "pii_columns_candidate"
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the suggested columns really hold personal data is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "pii_columns_candidate"
+      },
+      {
+       "claim_id": "C-S05-4-a",
+       "label": "Derived",
+       "facts": [
+        "columns_class_confirmed",
+        "columns_class_suggested",
+        "columns"
+       ],
+       "text": "{columns_class_confirmed} of {columns} {columns:column|columns} {columns_class_confirmed:has|have} a classification confirmed by a person and {columns_class_suggested} a suggested one."
+      },
+      {
+       "claim_id": "C-S05-4-b",
+       "label": "Observed",
+       "facts": [
+        "columns_class_not_set"
+       ],
+       "only_if": "columns_class_not_set",
+       "text": "{columns_class_not_set} {columns_class_not_set:column has|columns have} no classification; MagnifyData treats each of them as Internal when it masks data."
+      },
+      {
+       "claim_id": "C-S05-4-c",
+       "label": "Decision required",
+       "facts": [],
+       "raid_ref": "Q-005",
+       "only_if": "columns_class_suggested",
+       "text": "Whether the suggested column classifications are right is to be confirmed (Q-005)."
+      },
+      {
+       "claim_id": "C-S05-4-d",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Access is enforced column by column; a table's classification is the highest of its columns', set by MagnifyData, not decided for the table by a person."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S06",
+   "title": "Allowed values stated by the database",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "code_lists"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Observed",
+       "facts": [
+        "code_list_columns"
+       ],
+       "text": "{code_list_columns} {code_list_columns:column lists|columns list} their allowed values in their database comment; whether the data keeps to them is checked in SAR-12.",
+       "when_zero": "No column lists its allowed values in a database comment."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S07",
+   "title": "Quality rules on each column",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-1",
+       "label": "Observed",
+       "facts": [
+        "columns_with_rules",
+        "columns"
+       ],
+       "text": "{columns_with_rules} of {columns} {columns:column|columns} {columns_with_rules:has|have} at least one quality rule; the Quality rules column names each rule with its approval state, and rules on a whole table are shown with the table.",
+       "when_zero": "No column has a quality rule held by MagnifyData yet."
+      },
+      {
+       "claim_id": "C-S07-2",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_suggested"
+       ],
+       "text": "{dq_rules_suggested} {dq_rules_suggested:rule was|rules were} suggested from the profile and {dq_rules_suggested:is|are} not reviewed yet.",
+       "only_if": "dq_rules_suggested"
+      },
+      {
+       "claim_id": "C-S07-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which suggested rules should be agreed is to be confirmed (Q-004).",
+       "raid_ref": "Q-004",
+       "only_if": "dq_rules_suggested"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S10",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "columns_without_meaning",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-022.S03",
+        "DOC-022.S04"
+       ],
+       "question": "What do the tables and columns without a database comment mean in business terms?",
+       "why": "Analysts, developers and auditors read the dictionary to know what the data means; without a meaning they guess.",
+       "topic": "dictionary.missing_meanings",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "tables_unclassified",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-022.S03"
+       ],
+       "question": "What classification should the columns of each table without one have?",
+       "why": "The class decides who may see the data and how it is protected.",
+       "topic": "classification.unclassified_tables",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "pii_columns_candidate",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-022.S05"
+       ],
+       "question": "Are the columns suggested as personal data really personal data?",
+       "why": "Personal data needs its own protection, and the dictionary tells every reader which columns hold it.",
+       "topic": "privacy.suggested_personal_data",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "only_if": "dq_rules_suggested",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-022.S07"
+       ],
+       "question": "Which suggested quality rules should be agreed, and with what severity and owner?",
+       "why": "Only agreed rules should be published as the rules of the data.",
+       "topic": "quality.suggested_rules",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-005",
+       "only_if": "columns_class_suggested",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-022.S04",
+        "DOC-022.S05"
+       ],
+       "question": "Are the classifications MagnifyData suggested for the columns right?",
+       "why": "Each column is masked by its classification; a wrong one hides data people need or shows data they should not see.",
+       "topic": "classification.suggested_columns",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-022.S08",
+   "title": "7. Business terms, metrics and lineage for each column",
+   "edition": "enterprise",
+   "purpose": "For: each column linked to its agreed business term, the metrics that use it and where its data flows.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-022.S09",
+   "title": "8. Keeping the dictionary current: stewards, review cadence and change approval",
+   "edition": "enterprise",
+   "purpose": "For: who keeps each entry current, how often it is reviewed, and who approves a change to it.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

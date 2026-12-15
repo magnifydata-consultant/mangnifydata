@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Facts</h1><div class="sub">What MagnifyData already knows -- precomputed, directly-answerable facts, so a question can be answered from existing intelligence instead of a fresh live query. Built today: Profile Facts, current values of confirmed metrics, and single-table Analytical Facts. Cross-table materializations are designed but not built yet.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<section class="panel">
+  <h2>Generate Profile Facts</h2>
+  <div class="label" style="margin-bottom:10px;">
+    Reshapes what profiling already computed (row counts, min/max, distinct values for low-cardinality columns) into directly-answerable facts. No Magnify Data Consultant call, deterministic, idempotent -- safe to re-run any time.
+  </div>
+  <form method="post" action="/facts/generate" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="secondary">Generate Facts</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Profile Facts <span class="label" style="font-size:11px;">({{ facts|length }})</span></h2>
+  {% if facts %}
+  <table class="table">
+    <thead><tr><th>Table</th><th>Column</th><th>Type</th><th>Fact</th><th>Connection</th><th>Computed</th></tr></thead>
+    <tbody>
+      {% for f in facts %}
+      <tr>
+        <td class="mono">{{ f.table_name }}</td>
+        <td class="mono">{{ f.column_name or '\u2014' }}</td>
+        <td><span class="badge badge-accent">{{ f.fact_subtype }}</span></td>
+        <td>{{ f.fact_text }}</td>
+        <td style="font-size:12px;">{{ f.connection_name }}</td>
+        <td class="mono" style="font-size:11px;">{{ f.computed_at }}{% if f.stale %} <span class="badge" style="border-color:var(--bad);color:var(--bad);" title="Older than this workspace's freshness limit -- not used to answer questions until refreshed">stale</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="label">No facts generated yet -- pick a connection above and click Generate Facts. Requires that connection's tables to already have discovery, profiling, and AI-eligibility review done (see Catalog / AI Layer).</div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Metric Values <span class="label" style="font-size:11px;">({{ metric_values|length }})</span></h2>
+  <div class="label" style="margin-bottom:10px;">
+    The current value of every confirmed metric, computed once from its definition and stored, so a question that matches a metric is answered with its number instead of only its definition. Deterministic, no Magnify Data Consultant call, no review needed -- the metric was already confirmed. Re-run to refresh. If the source can't be reached, the last good value is kept.
+  </div>
+  <form method="post" action="/facts/generate-metric-values" style="display:flex;gap:10px;align-items:end;margin-bottom:12px;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="secondary">Compute Metric Values</button>
+  </form>
+  {% if metric_values %}
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Value</th><th>Table</th><th>Connection</th><th>Computed</th></tr></thead>
+    <tbody>
+      {% for f in metric_values %}
+      <tr>
+        <td>{{ f.metric_name }}</td>
+        <td>{{ f.fact_text }}</td>
+        <td class="mono">{{ f.table_name or '\u2014' }}</td>
+        <td style="font-size:12px;">{{ f.connection_name or '\u2014' }}</td>
+        <td class="mono" style="font-size:11px;">{{ f.computed_at }}{% if f.stale %} <span class="badge" style="border-color:var(--bad);color:var(--bad);" title="Older than this workspace's freshness limit -- not used to answer questions until refreshed">stale</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="label">No metric values yet. Confirm a metric (with an expression such as SUM(amount)) on the Metrics page, then compute.</div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Generate Analytical Facts</h2>
+  <div class="label" style="margin-bottom:10px;">
+    Groups each AI-eligible, low-cardinality column against every AI-eligible numeric column in the same table (count, total, average, min, max per group), plus a row count per group. Deterministic -- no Magnify Data Consultant call -- but it runs one GROUP BY per grouping column against the live source. Results land <strong>pending review</strong>; nothing is used to answer questions until approved. Rejections are remembered and never recomputed.
+  </div>
+  {% if not sample_consent %}
+  <div class="mock-banner">Sample-data consent is off for this workspace. Analytical Facts contain literal column values (every status, every country), so they are gated by the same consent as distinct-value capture. Enable it on the AI Layer page first.</div>
+  {% endif %}
+  <form method="post" action="/facts/generate-analytical" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="secondary" {% if not sample_consent %}disabled{% endif %}>Generate Analytical Facts</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>Analytical Facts -- pending review <span class="label" style="font-size:11px;">({{ pending_analytical|length }})</span></h2>
+    {% if pending_analytical %}
+    <form method="post" action="/facts/analytical/confirm-all"><button type="submit" class="secondary">Approve all pending</button></form>
+    {% endif %}
+  </div>
+  <div class="label" style="margin-bottom:10px;">The question here is "is this combination worth keeping," not "are the numbers right" -- the numbers are computed directly. Approved facts refresh their values on every re-run and stay approved.</div>
+  {% if pending_analytical %}
+  <table class="table">
+    <thead><tr><th>Table</th><th>Group by</th><th>Measure</th><th>Fact</th><th>Connection</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for f in pending_analytical %}
+      <tr>
+        <td class="mono">{{ f.table_name }}</td>
+        <td class="mono">{{ f.dimension }}</td>
+        <td class="mono">{{ f.measure or 'row count' }}</td>
+        <td style="font-size:12px;">{{ f.fact_text }}</td>
+        <td style="font-size:12px;">{{ f.connection_name }}</td>
+        <td style="white-space:nowrap;">
+          <form method="post" action="/facts/analytical/{{ f.fact_id }}" style="display:inline;"><input type="hidden" name="action" value="confirm"><button type="submit" class="secondary">Approve</button></form>
+          <form method="post" action="/facts/analytical/{{ f.fact_id }}" style="display:inline;"><input type="hidden" name="action" value="reject"><button type="submit" class="secondary">Reject</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="label">Nothing awaiting review.</div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Analytical Facts -- approved <span class="label" style="font-size:11px;">({{ approved_analytical|length }})</span>
+    <span class="label" style="font-size:11px;margin-left:8px;">{{ rejected_analytical|length }} rejected</span></h2>
+  {% if approved_analytical %}
+  <table class="table">
+    <thead><tr><th>Table</th><th>Group by</th><th>Measure</th><th>Fact</th><th>Approved by</th><th>Computed</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for f in approved_analytical %}
+      <tr>
+        <td class="mono">{{ f.table_name }}</td>
+        <td class="mono">{{ f.dimension }}</td>
+        <td class="mono">{{ f.measure or 'row count' }}</td>
+        <td style="font-size:12px;">{{ f.fact_text }}</td>
+        <td style="font-size:12px;">{{ f.reviewed_by|mdc or '\u2014' }}</td>
+        <td class="mono" style="font-size:11px;">{{ f.computed_at }}{% if f.stale %} <span class="badge" style="border-color:var(--bad);color:var(--bad);" title="Older than this workspace's freshness limit -- not used to answer questions until refreshed">stale</span>{% endif %}</td>
+        <td><form method="post" action="/facts/analytical/{{ f.fact_id }}"><input type="hidden" name="action" value="reject"><button type="submit" class="secondary">Reject</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="label">None approved yet.</div>
+  {% endif %}
+</section>
+{% endblock %}

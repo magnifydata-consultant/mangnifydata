@@ -1,0 +1,557 @@
+{
+ "template_id": "SAR-14",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "Solution Architect Workbench v1, SAR-14 guide and template (DECISIONS.md #445, #458); open-source scope (#449, #450): owners and stewards recorded per table, catalog completeness, the quality rules MagnifyData holds with their latest results and open issues, recorded schema changes, and governance KPIs computed now. Decision rights, roles, thresholds, remediation times and targets are asked, never invented. This is the current state and a proposal, not adopted governance. (#496: the enforced classification -- columns as masked, tables as the highest of their columns); writing layer v2 (DECISIONS.md #551, #554)",
+ "document_id": "SAR-14",
+ "title": "Data governance framework",
+ "phase": "3 Design",
+ "owner_role": "Data governance lead",
+ "approver_role": "Chief data officer",
+ "related_documents": [
+  "SAR-01",
+  "SAR-08",
+  "SAR-11",
+  "SAR-12",
+  "SAR-13"
+ ],
+ "evidence": [
+  "governance"
+ ],
+ "section_aliases": {
+  "SAR-14.S03": "SAR-14.S05",
+  "SAR-14.S04": "SAR-14.S05",
+  "SAR-14.S18": "SAR-14.S07",
+  "SAR-14.S20": "SAR-14.S17"
+ },
+ "sections": [
+  {
+   "section_id": "SAR-14.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table has|tables have} no owner"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_steward"
+       ],
+       "text": "{tables_without_steward:table has|tables have} no steward"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Measured",
+       "facts": [
+        "dq_rules",
+        "dq_rules_run"
+       ],
+       "text": "quality {dq_rules:rule|rules} held; {dq_rules_run} ran"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_failing"
+       ],
+       "text": "{dq_rules_failing:rule fails|rules fail} on {dq_rules_failing:its|their} latest run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S02",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables",
+        "tables_without_steward"
+       ],
+       "text": "{tables_without_owner} of {tables} {tables:table|tables} {tables_without_owner:has|have} no owner recorded and {tables_without_steward} {tables_without_steward:has|have} no steward.",
+       "when_zero": "Every table has an owner recorded."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Measured",
+       "facts": [
+        "dq_rules",
+        "dq_rules_run",
+        "dq_rules_failing"
+       ],
+       "text": "MagnifyData holds {dq_rules} quality {dq_rules:rule|rules} for this connection; {dq_rules_run} {dq_rules_run:has|have} run and {dq_rules_failing} of those failed on their latest run.",
+       "when_zero": "No quality rule is held for this connection yet."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who decides about this data, in which forum and with what escalation is not in the evidence; this document describes the current state and a proposal, not adopted governance (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "no_owner",
+      "no_steward",
+      "dq_rules_failing",
+      "dq_rules_suggested",
+      "dq_rules_without_owner"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S05",
+   "title": "Scope, principles and governance outcomes",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} and {columns} {columns:column|columns} of this connection, read from the catalog, the quality rules and their runs, and the recorded schema changes; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The governance principles and the outcomes they should achieve are for the data owners to set; none is assumed here (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S07",
+   "title": "Roles and RACI for owners, stewards, producers, consumers, custodians",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "stewardship"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner"
+       ],
+       "text": "{tables_without_owner} {tables_without_owner:table has|tables have} no owner recorded; each needs one to approve changes and accept quality (Q-002).",
+       "only_if": "tables_without_owner",
+       "raid_ref": "Q-002"
+      },
+      {
+       "claim_id": "C-S07-2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_steward"
+       ],
+       "text": "{tables_without_steward} {tables_without_steward:table has|tables have} no steward recorded to look after their definitions and quality day to day (Q-003).",
+       "only_if": "tables_without_steward",
+       "raid_ref": "Q-003"
+      },
+      {
+       "claim_id": "C-S07-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who is responsible, accountable, consulted and informed for producing, consuming and looking after this data is not in the evidence (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S08",
+   "title": "Asset catalog standards and required metadata",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "catalog_completeness"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S08-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_description",
+        "tables",
+        "columns_without_comment",
+        "columns"
+       ],
+       "text": "{tables_without_description} of {tables} {tables:table|tables} {tables_without_description:has|have} no description and {columns_without_comment} of {columns} {columns:column|columns} {columns_without_comment:has|have} no comment in the catalog.",
+       "when_zero": "Every table has a description."
+      },
+      {
+       "claim_id": "C-S08-2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_domain"
+       ],
+       "text": "{tables_without_domain} {tables_without_domain:table has|tables have} no business domain recorded.",
+       "when_zero": "Every table has a business domain recorded."
+      },
+      {
+       "claim_id": "C-S08-3",
+       "label": "Recommendation",
+       "facts": [],
+       "text": "Proposed minimum for every table: a description, an owner, a steward, a business domain and a classification; for every column, a comment (Q-004).",
+       "raid_ref": "Q-004"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S11",
+   "title": "Data quality dimensions, rule ownership, thresholds, severity and remediation SLA",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "quality_rules"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S11-1",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_human_approved",
+        "dq_rules",
+        "dq_rules_auto_approved",
+        "dq_rules_approver_unknown",
+        "dq_rules_review_only"
+       ],
+       "text": "{dq_rules_human_approved} of {dq_rules} quality {dq_rules:rule|rules} in use {dq_rules_human_approved:is|are} approved by a person; {dq_rules_auto_approved} {dq_rules_auto_approved:was|were} approved automatically, {dq_rules_approver_unknown} {dq_rules_approver_unknown:has|have} no recorded approver and {dq_rules_review_only} {dq_rules_review_only:is|are} reviewed but not approved -- none of these counts as agreement.",
+       "only_if": "dq_rules"
+      },
+      {
+       "claim_id": "C-S11-2",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_suggested"
+       ],
+       "text": "{dq_rules_suggested} {dq_rules_suggested:rule was|rules were} suggested from the profile and {dq_rules_suggested:is|are} not reviewed yet; a suggested rule is not an agreed rule (Q-005).",
+       "only_if": "dq_rules_suggested",
+       "raid_ref": "Q-005"
+      },
+      {
+       "claim_id": "C-S11-3",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_failing",
+        "dq_rules_run",
+        "dq_issues_open"
+       ],
+       "text": "{dq_rules_failing} of {dq_rules_run} {dq_rules_run:rule|rules} that ran failed on their latest run; {dq_issues_open} {dq_issues_open:rule has|rules have} an open issue.",
+       "only_if": "dq_rules_run"
+      },
+      {
+       "claim_id": "C-S11-4",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_without_owner"
+       ],
+       "text": "{dq_rules_without_owner} {dq_rules_without_owner:rule has|rules have} no owner.",
+       "only_if": "dq_rules_without_owner"
+      },
+      {
+       "claim_id": "C-S11-5",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Thresholds, which failures block a release, the time allowed to fix one and who may grant an exception are not in the evidence (Q-006).",
+       "raid_ref": "Q-006"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S12",
+   "title": "Classification, purpose limitation, access approvals and retention governance",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S12-1",
+       "label": "Observed",
+       "facts": [
+        "tables_classified",
+        "tables"
+       ],
+       "text": "{tables_classified} of {tables} {tables:table|tables} {tables_classified:has|have} a classification; the classes and the personal data are set out in the security and privacy architecture (SAR-13).",
+       "when_zero": "No table has a classification; see the security and privacy architecture (SAR-13)."
+      },
+      {
+       "claim_id": "C-S12-2",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Purpose limitation, access approvals and retention rules are not in the evidence; they are asked in SAR-13."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S14",
+   "title": "Source onboarding and schema-change governance",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "schema_changes"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S14-1",
+       "label": "Observed",
+       "facts": [
+        "schema_changes"
+       ],
+       "text": "MagnifyData recorded {schema_changes} schema {schema_changes:change|changes} in this source (new, removed or changed columns); the latest are listed.",
+       "when_zero": "MagnifyData has recorded no schema change in this source."
+      },
+      {
+       "claim_id": "C-S14-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "How a new source is onboarded and who approves a schema change before it reaches consumers is not in the evidence (Q-008).",
+       "raid_ref": "Q-008"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S16",
+   "title": "Governance KPIs with definitions, targets, source, frequency and owner",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "governance_kpis"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S16-1",
+       "label": "Derived",
+       "facts": [
+        "tables"
+       ],
+       "text": "The current values are computed from the catalog and the quality runs at the evidence cut-off; the {tables} {tables:table is|tables are} the population."
+      },
+      {
+       "claim_id": "C-S16-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Targets, how often each KPI is reported and who owns it are not in the evidence (Q-007).",
+       "raid_ref": "Q-007"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S17",
+   "title": "Exceptions, waivers, unresolved roles and next review",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S17-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "No exception or waiver is recorded, and no review date is set; the unresolved roles are the owners and stewards above (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    },
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "question": "Who decides about this data -- which forum, with what authority and escalation -- and who is responsible, accountable, consulted and informed?",
+       "why": "Without decision rights nothing in this document can be approved or enforced.",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "SAR-14.S02",
+        "SAR-14.S05",
+        "SAR-14.S07",
+        "SAR-14.S17"
+       ],
+       "topic": "governance.decision_rights_raci",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "question": "Who owns each table that has no owner recorded?",
+       "why": "An owner approves changes and accepts the quality of the data.",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "SAR-14.S07"
+       ],
+       "only_if": "tables_without_owner",
+       "topic": "ownership.table_owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "question": "Who stewards each table that has no steward recorded?",
+       "why": "A steward keeps definitions and quality in order day to day.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-14.S07"
+       ],
+       "only_if": "tables_without_steward",
+       "topic": "ownership.table_stewards",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "question": "Is the proposed minimum metadata for tables and columns the right standard?",
+       "why": "A standard says what every asset must carry before it is published.",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "SAR-14.S08"
+       ],
+       "topic": "governance.metadata_standard",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-005",
+       "question": "Which suggested quality rules should be agreed, and with what severity and owner?",
+       "why": "Only agreed rules should raise issues people must act on.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-14.S11"
+       ],
+       "only_if": "dq_rules_suggested",
+       "topic": "quality.suggested_rules",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-006",
+       "question": "What threshold, release-blocking severity, time to fix and exception authority apply to each agreed rule?",
+       "why": "Without them a failed rule has no consequence.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-14.S11"
+       ],
+       "topic": "quality.thresholds_and_fix_times",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-007",
+       "question": "What target, reporting frequency and owner should each governance KPI have?",
+       "why": "A KPI without a target cannot show whether governance works.",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "SAR-14.S16"
+       ],
+       "topic": "governance.kpi_targets",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-008",
+       "question": "How is a new source onboarded, and who approves a schema change before it reaches consumers?",
+       "why": "An unapproved schema change can break every consumer of the data.",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "SAR-14.S14"
+       ],
+       "topic": "change.source_change_approval",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-14.S06",
+   "title": "2. Operating model, forums, authority, escalation and decision rights",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: the governance forums, who has authority over what, how decisions escalate, and how often each forum meets."
+  },
+  {
+   "section_id": "SAR-14.S09",
+   "title": "5. Business glossary: term, definition, owner, domain, approval, synonyms and lineage",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: the approved business terms with their definitions, owners, domains, synonyms and the data each one points to."
+  },
+  {
+   "section_id": "SAR-14.S10",
+   "title": "6. Metric semantics and reconciliation to authoritative sources",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: each business metric's definition and how it reconciles to the authoritative source."
+  },
+  {
+   "section_id": "SAR-14.S13",
+   "title": "9. Lineage levels, coverage expectations, change impact and machine-readable outputs",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: how far lineage is traced, what coverage is expected, how a change's impact is found, and the machine-readable lineage produced."
+  },
+  {
+   "section_id": "SAR-14.S15",
+   "title": "11. Policy register with authority, applicability, owner, implementation/evidence",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: each governance policy with its authority, where it applies, its owner and the evidence it is in force."
+  }
+ ],
+ "style": "v2"
+}

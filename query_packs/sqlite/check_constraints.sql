@@ -1,0 +1,2 @@
+-- query: check_constraints
+-- not supported: SQLite keeps check constraints only inside each table's CREATE statement, not listed separately

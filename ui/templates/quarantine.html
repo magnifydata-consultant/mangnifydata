@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+{# rows breaking a signed-off hard rule, set aside beside their table; never dropped #}
+<div class="top">
+  <div><h1>Quarantine</h1><div class="sub">Rows that break a signed-off hard rule are set aside beside their table, with the reason -- never dropped. Fix them at the source, ask the consultant for a cleaning rule, accept a row as it is, or discard it with a reason; then reprocess.</div></div>
+</div>
+
+{{ notice(message) }}
+
+{% for it in items %}{% set s = it.summary %}
+<div class="panel">
+  <h3 style="margin-top:0;"><span class="mono">{{ it.table }}</span>
+    <span class="label">{{ s.open }} rows set aside{% if it.last_quarantine_rate is not none %} &middot; last run {{ (it.last_quarantine_rate * 100)|round(1) }}%{% endif %}</span></h3>
+  {% if it.status == 'held' %}<div class="mock-banner">{{ it.hold_reason }}</div>{% endif %}
+  <div class="label">Rules: {% for r in it.rules %}<span class="mono">{{ r.name }}</span> ({{ r.condition }}){% if not loop.last %}; {% endif %}{% endfor %}</div>
+  {% if not s.groups %}<div class="label" style="margin-top:6px;">Nothing set aside.</div>{% endif %}
+  {% for g in s.groups %}
+  <div style="border-top:1px solid var(--line);padding:8px 0;">
+    <div><b>{{ g.count }}</b> &times; <span class="mono">{{ g.rule }}</span> -- {{ g.reason }}</div>
+    <div style="overflow-x:auto;"><table class="table">
+      <thead><tr>{% for c in g.samples[0].keys() %}<th>{{ c }}</th>{% endfor %}{% if is_admin and it.key %}<th><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>{% for row in g.samples %}<tr>
+        {% for c, v in row.items() %}<td class="mono">{{ v if v is not none else '' }}</td>{% endfor %}
+        {% if is_admin and it.key %}<td>
+          <form method="post" action="/quarantine/{{ it.query_id }}/decide" style="display:flex;gap:4px;">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            {% for k in it.key %}<input type="hidden" name="key__{{ k }}" value="{{ row[k] }}">{% endfor %}
+            <select aria-label="Decision" name="decision"><option value="accept">accept as-is</option><option value="discard">discard</option></select>
+            <input type="text" name="reason" placeholder="reason (kept)"><button type="submit" class="pill-btn">Decide</button>
+          </form></td>{% endif %}
+      </tr>{% endfor %}</tbody></table></div>
+    {% if g.count > g.samples|length %}<div class="label">{{ g.samples|length }} of {{ g.count }} shown; values masked.</div>{% endif %}
+  </div>
+  {% endfor %}
+  <details style="margin-top:6px;"><summary class="label">Fix it at the source -- the report to send</summary><pre class="mono" style="white-space:pre-wrap;">{{ it.report }}</pre></details>
+  {% if is_admin %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <form method="post" action="/quarantine/{{ it.query_id }}/cleaning" style="display:flex;gap:4px;">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="text" name="request" placeholder="a cleaning rule, e.g. a missing department becomes 'unknown'" style="min-width:320px;">
+      <button type="submit" class="pill-btn">Ask the consultant</button></form>
+    <form method="post" action="/quarantine/{{ it.query_id }}/reprocess"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% if it.status == 'held' %}<label class="label"><input type="checkbox" name="accept_jump" value="1"> run anyway -- I have looked at the jump</label>{% endif %}
+      <button type="submit" class="pill-btn">Reprocess</button></form>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="panel"><div class="label">No layer query has hard rules yet -- add them on Your Data Layers.</div></div>
+{% endfor %}
+{% endblock %}

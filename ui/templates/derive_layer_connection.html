@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Derive layer connection</h1><div class="sub">Pick an existing connection; everything is copied verbatim except schema.</div></div>
+</div>
+
+<section class="panel">
+{% if step == 'pick' %}
+  <form method="post" action="/data-layers/derive-connection">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="step" value="check">
+    <div class="tenant-label" style="margin-bottom:4px;">BASE CONNECTION<span class="req" aria-hidden="true">*</span></div>
+    <select aria-label="Base connection" name="base_connection_id" required style="margin-bottom:12px;width:100%;max-width:400px;">
+      {% for c in connections %}
+      <option value="{{ c.connection_id }}">{{ c.connection_name }} ({{ c.connection_id }})</option>
+      {% endfor %}
+    </select>
+    <div class="tenant-label" style="margin-bottom:4px;">SCHEMA<span class="req" aria-hidden="true">*</span></div>
+    <input aria-label="Schema" type="text" name="schema" required placeholder="e.g. silver" style="margin-bottom:14px;width:100%;max-width:400px;">
+    <button type="submit" class="primary">Check</button>
+  </form>
+
+{% elif step == 'create' %}
+  <div class="label" style="margin-bottom:10px;">No connection exists yet for <strong>{{ base.connection_name }}</strong> with schema <strong>{{ schema }}</strong>. Every field below is copied verbatim from the base connection and cannot be changed here &mdash; only the connection ID is new.</div>
+
+  {{ notice(error, 'error') }}
+
+  <table class="table" style="max-width:520px;margin-bottom:16px;">
+    <tbody>
+      <tr><td class="label">Type</td><td>{{ base.type }}</td></tr>
+      <tr><td class="label">Host</td><td>{{ base.host }}</td></tr>
+      <tr><td class="label">Port</td><td>{{ base.port }}</td></tr>
+      <tr><td class="label">Database</td><td>{{ base.database }}</td></tr>
+      <tr><td class="label">Username</td><td>{{ base.username }}</td></tr>
+      <tr><td class="label">Schema (new)</td><td><strong>{{ schema }}</strong></td></tr>
+    </tbody>
+  </table>
+
+  <form method="post" action="/data-layers/derive-connection">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="step" value="create">
+    <input type="hidden" name="base_connection_id" value="{{ base.connection_id }}">
+    <input type="hidden" name="schema" value="{{ schema }}">
+    <div class="tenant-label" style="margin-bottom:4px;">NEW CONNECTION ID<span class="req" aria-hidden="true">*</span></div>
+    <input type="text" name="new_connection_id" required placeholder="e.g. &lt;source connection&gt;_silver" style="margin-bottom:14px;width:100%;max-width:400px;">
+    <button type="submit" class="primary">Create connection</button>
+  </form>
+{% endif %}
+</section>
+{% endblock %}

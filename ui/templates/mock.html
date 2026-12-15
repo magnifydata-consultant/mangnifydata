@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>{{ feature_name }}</h1><div class="sub">Not connected to live data yet.</div></div>
+</div>
+
+<div class="mock-banner">
+  This screen is a placeholder. There's no backend module for {{ feature_name }} yet &mdash; nothing below is real data.
+</div>
+
+<section class="panel">
+  <h2>What this screen will show, per the product vision</h2>
+  <p class="label">{{ description }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Bulk Review Template</h1><div class="sub">Download a spreadsheet of everything discovery found and everything the AI steps suggested for this workspace -- tables, columns, AI-written descriptions, glossary terms, business rules, metrics and analytical facts -- review it offline, upload it back. Combined across every active connection.</div></div>
+</div>
+
+{{ notice(message) }}
+{{ notice(error, 'error') }}
+
+<section class="panel">
+  <h2>1. Download</h2>
+  <div class="label" style="margin-bottom:10px;">
+    One workbook: Tables and Columns (with AI-written descriptions you can accept), plus one sheet per AI suggestion step -- Glossary Terms, Business Rules, Metrics, Analytical Facts -- each with an approve/reject decision column. Nothing is written to the database by this step.
+  </div>
+  {% if active_connections %}
+  <div class="label" style="margin-bottom:10px;">Will combine {{ active_connections|length }} active connection(s): {{ active_connections|map(attribute='connection_name')|join(', ') }}</div>
+  <a href="/review-template/generate" style="display:inline-block;text-decoration:none;background:var(--surface-hi);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:9px 15px;font-size:13px;">Download the review template (Excel)</a>
+  {% else %}
+  <div class="label" style="color:var(--bad);">No active source connections in this workspace -- nothing to generate. Reactivate a connection on the Connections page first.</div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>2. Edit</h2>
+  <div class="label">
+    Open the downloaded file. Yellow cells are editable; grey cells are reference only. On the suggestion sheets, pending rows are at the top -- put approve or reject in the decision column. On a pending row, edits only apply together with a decision. See the Instructions sheet for the full field reference.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>3. Upload</h2>
+  <div class="label" style="margin-bottom:10px;">
+    Applies your edits back -- only real changes are written, using the same review/freeze logic the rest of the app uses. Rows that don't match anything in this workspace are skipped and reported, not applied.
+  </div>
+  <form method="post" action="/review-template/apply" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">EDITED FILE (.xlsx)<span class="req" aria-hidden="true">*</span></div>
+      <input aria-label="Edited file (.xlsx)" type="file" name="file" accept=".xlsx" required>
+    </div>
+    <button type="submit" class="primary">Apply</button>
+  </form>
+</section>
+
+{% if last_result %}
+<section class="panel">
+  <h2>Last apply result</h2>
+  <table class="table">
+    <tbody>
+      <tr><td>Tables updated</td><td>{{ last_result.tables_updated }}</td></tr>
+      <tr><td>Tables unchanged</td><td>{{ last_result.tables_unchanged }}</td></tr>
+      <tr><td>Tables skipped</td><td>{{ last_result.tables_skipped|length }}{% if last_result.tables_skipped %} &mdash; {{ last_result.tables_skipped|join(', ') }}{% endif %}</td></tr>
+      <tr><td>Columns updated</td><td>{{ last_result.columns_updated }}</td></tr>
+      <tr><td>Columns unchanged</td><td>{{ last_result.columns_unchanged }}</td></tr>
+      <tr><td>Columns skipped</td><td>{{ last_result.columns_skipped|length }}{% if last_result.columns_skipped %} &mdash; {{ last_result.columns_skipped|join(', ') }}{% endif %}</td></tr>
+      <tr><td>AI approvals applied</td><td>{{ last_result.approvals_applied }}</td></tr>
+      <tr><td>AI approvals failed</td><td>{{ last_result.approvals_failed|length }}{% if last_result.approvals_failed %} &mdash; {{ last_result.approvals_failed|join('; ') }}{% endif %}</td></tr>
+      <tr><td>AI descriptions accepted</td><td>{{ last_result.ai_descriptions_accepted or 0 }}</td></tr>
+    </tbody>
+  </table>
+  {% if last_result.llm_sheets %}
+  <h2 style="margin-top:18px;">AI suggestion sheets</h2>
+  <table class="table">
+    <thead><tr><th>Sheet</th><th>Approved</th><th>Rejected</th><th>Edited</th><th>Unchanged</th><th>Skipped</th><th>Failed</th></tr></thead>
+    <tbody>
+      {% for sheet, r in last_result.llm_sheets.items() %}
+      <tr>
+        <td>{{ sheet }}</td><td>{{ r.approved }}</td><td>{{ r.rejected }}</td><td>{{ r.updated }}</td><td>{{ r.unchanged }}</td>
+        <td>{{ r.skipped|length }}</td>
+        <td>{{ r.failed|length }}{% if r.failed %}<div style="font-size:12px;color:var(--bad);">{{ r.failed|join('; ') }}</div>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% set all_warnings = (last_result.warnings or []) + (last_result.llm_sheets.values()|map(attribute='warnings')|sum(start=[]) if last_result.llm_sheets else []) %}
+  {% if all_warnings %}
+  <h2 style="margin-top:18px;">Needs your attention ({{ all_warnings|length }})</h2>
+  <ul style="font-size:13px;">{% for w in all_warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

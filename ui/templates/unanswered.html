@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Unanswered questions</h1>
+  <div class="sub">Questions people asked that this workspace could not answer from its verified facts. Most are a
+  missing business word -- add it on the Business Glossary page, then mark the question handled. If it is asked again
+  and still not answered, it comes back here as <strong>reopened</strong>. Dismiss what the data really does not hold.
+  Every decision is recorded with who and when.</div></div>
+  <div>{% if show_all %}<a style="color:var(--accent);" href="/unanswered">show open only</a>{% else %}<a style="color:var(--accent);" href="/unanswered?all=1">show handled and dismissed too</a>{% endif %}</div>
+</div>
+{{ notice(message) }}
+{{ notice(error, 'error', 'Not done: ') }}
+<div class="panel">
+  <h2>{{ items|length }} question{{ '' if items|length == 1 else 's' }}{{ '' if show_all else ' needing attention' }}</h2>
+  {% if not items %}<p class="label">Nothing here -- every question asked has been answered or dealt with.</p>{% endif %}
+  <table class="table">
+    <tr><th>Question</th><th>Asked</th><th>Why it was not answered</th><th>Closest facts found</th><th>Business words in it</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
+    {% for it in items %}
+    <tr>
+      <td><strong>{{ it.question }}</strong></td>
+      <td>{{ it.times_asked }}&times;<br><span class="label">last {{ it.last_asked.strftime('%Y-%m-%d %H:%M') }}</span></td>
+      <td>{{ it.reason or 'no verified fact was close enough' }}</td>
+      <td>{% for f in it.closest_facts %}<div class="label" style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ f.text }}">{{ f.text }}</div>{% else %}<span class="label">none</span>{% endfor %}</td>
+      <td>{% for w in it.business_words %}<div>{{ w.term }} <span class="label">({{ w.words|join(', ') }})</span></div>{% else %}<span class="label">none -- a word may be missing</span>{% endfor %}</td>
+      <td>{{ it.status|status }}{% if it.decided_by %}<br><span class="label">{{ it.decided_by }}{% if it.note %}: {{ it.note }}{% endif %}</span>{% endif %}</td>
+      <td style="white-space:nowrap;">
+        <a style="color:var(--accent);" href="/glossary-editor{% if it.business_words %}?q={{ it.business_words[0].words[0]|urlencode }}{% endif %}">Business Glossary</a>
+        <form method="post" action="/unanswered/decide" style="margin-top:6px;">
+          <input type="hidden" name="question" value="{{ it.question }}"><input type="hidden" name="all" value="{{ '1' if show_all else '' }}">
+          <input name="note" placeholder="note (optional)" style="width:150px;">
+          {% if it.status in ('open', 'reopened') %}
+          <button name="status" value="handled" type="submit">Handled</button>
+          <button name="status" value="dismissed" type="submit">Dismiss</button>
+          {% else %}
+          <button name="status" value="open" type="submit">Re-open</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

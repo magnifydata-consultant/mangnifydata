@@ -1,0 +1,3 @@
+Files to DELETE from your open edition folder (E:\magnifydata-opensource) -- the release no longer ships them (DECISIONS.md #621):
+IMPLEMENTATION.md
+README_SCAN.md

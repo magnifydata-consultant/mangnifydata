@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>{{ target_table.table_name if target_table else xform.transformation_id }}</h1><div class="sub">{{ xform.source_type }} transformation &middot; <a href="/catalog/{{ xform.target_table_id }}" style="color:var(--accent);text-decoration:none;">view target table &rarr;</a></div></div>
+  <form method="post" action="/transformations/{{ xform.transformation_id }}/run">
+    <button type="submit" class="primary">Run now</button>
+  </form>
+</div>
+
+{{ notice(message) }}
+
+{% if not has_run %}
+<div class="mock-banner">This transformation has never completed a successful run &mdash; the target table exists in the catalog with an expected schema, but there's no data (or profile/DQ results) until it runs.</div>
+{% endif %}
+
+<section class="panel">
+  <div class="row"><span class="label">Source type</span><span class="mono">{{ xform.source_type }}</span></div>
+  <div class="row"><span class="label">Source definition</span></div>
+  <pre class="mono" style="white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:6px;">{{ xform.source_definition }}</pre>
+  <div class="row"><span class="label">Watermark column</span><span class="mono">{{ xform.watermark_column or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Match key columns</span><span class="mono">{{ xform.match_key_columns or '\u2014' }}</span></div>
+  <div class="row">
+    <span class="label">Status</span>
+    <form method="post" action="/transformations/{{ xform.transformation_id }}/deactivate" onsubmit="return confirm('{{ 'Deactivate' if xform.active_flag else 'Reactivate' }} this transformation?');">
+      <input type="hidden" name="action" value="{{ 'deactivate' if xform.active_flag else 'reactivate' }}">
+      <span class="status"><i class="dot {{ '' if xform.active_flag else 'bad' }}"></i>{{ 'Active' if xform.active_flag else 'Inactive' }}</span>
+      <button type="submit" class="pill-btn" style="margin-left:8px;">{{ 'Deactivate' if xform.active_flag else 'Reactivate' }}</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>DDL history <span class="label" style="font-size:11px;font-weight:400;">(incremental/merge only, not mode='full')</span></h2>
+  <div class="label" style="margin-bottom:10px;">Each statement runs exactly once, ever, in sequence order, on the next non-full run &mdash; then stays flagged executed, permanently. A failure halts that run and leaves the statement retriable next time.</div>
+  <table class="table">
+    <thead><tr><th>Seq</th><th>Statement</th><th>Status</th><th>Executed at</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for d in ddl_statements %}
+      <tr>
+        <td>{{ d.sequence }}</td>
+        <td class="mono" style="white-space:pre-wrap;max-width:420px;">{{ d.ddl_statement }}</td>
+        <td>{% if d.executed_flag %}<span class="badge badge-good">Executed</span>{% else %}<span class="badge">Pending</span>{% endif %}</td>
+        <td class="mono">{{ d.executed_at or '\u2014' }}</td>
+        <td style="color:var(--bad);">{{ d.execution_error or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="label">No DDL statements yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="/transformations/{{ xform.transformation_id }}/ddl" style="margin-top:14px;">
+    <div class="grid" style="grid-template-columns:0.4fr 2fr 0.6fr;gap:12px;align-items:end;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SEQUENCE<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="sequence" placeholder="e.g. 1" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">DDL STATEMENT<span class="req" aria-hidden="true">*</span></div>
+        <textarea aria-label="DDL statement" name="ddl_statement" rows="3" placeholder="e.g. CREATE TABLE bookings.silver_flights (flight_id INT PRIMARY KEY, ...)" required style="width:100%;"></textarea>
+      </div>
+      <div><button type="submit" class="primary">Add</button></div>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Run history</h2>
+  <table class="table">
+    <thead><tr><th>Started</th><th>Mode</th><th>Status</th><th>Rows</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for r in runs %}
+      <tr>
+        <td class="mono">{{ r.start_time }}</td>
+        <td class="mono">{{ r.mode }}</td>
+        <td>{{ r.status|status }}</td>
+        <td>{{ r.rows_affected if r.rows_affected is not none else '\u2014' }}</td>
+        <td class="label" style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.error or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="label">No runs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

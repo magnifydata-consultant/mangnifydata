@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Profiling</h1><div class="sub">Real statistics sampled from source data &mdash; not name-based guessing.</div></div>
+  {# starting a run is for administrators #}
+  {% if is_admin %}
+  <form method="post" action="/profiling/run">
+    <input type="hidden" name="connection_id" value="{{ selected_connection_id }}">
+    <button type="submit" class="primary">Run profiling</button>
+  </form>
+  {% else %}
+  <div class="sub" style="margin-top:6px;">Only administrators start runs &mdash; you can see the results here.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <form method="get" style="display:flex;gap:10px;align-items:center;">
+    <label class="label" style="font-size:12.5px;">Connection:</label>
+    <select name="connection_id" aria-label="Connection" onchange="this.form.submit()" style="max-width:280px;">
+      {% for c in connections %}
+      <option value="{{ c.connection_id }}" {{ 'selected' if c.connection_id==selected_connection_id else '' }}>{{ c.connection_name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{{ notice(message) }}
+
+{% if not tables %}
+<div class="panel"><div class="label">No tables discovered for this connection yet.</div></div>
+{% endif %}
+
+{% for t in tables %}
+<div class="panel">
+  <h2>{{ t.table_name }} <span class="label" style="font-weight:400;font-size:12px;">&middot; <a href="/catalog/{{ t.table_id }}" style="color:var(--accent);text-decoration:none;">view table &rarr;</a></span></h2>
+  {% if t.profile %}
+  <table class="table">
+    <thead><tr><th>Column</th><th>Nulls</th><th>Distinct</th><th>Min</th><th>Max</th><th>Mean</th><th>Avg length</th></tr></thead>
+    <tbody>
+      {% for col_name, metrics in t.profile.items() %}
+      <tr>
+        <td class="mono">{{ col_name }}</td>
+        <td>{{ metrics.null_count or '\u2014' }}</td>
+        <td>{{ metrics.distinct_count or '\u2014' }}</td>
+        <td>{{ metrics.min_value or '\u2014' }}</td>
+        <td>{{ metrics.max_value or '\u2014' }}</td>
+        <td>{{ metrics.mean_value or '\u2014' }}</td>
+        <td>{{ metrics.avg_length or '\u2014' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  {% if t.not_yet_run %}
+  <div class="label">This is a transformed asset that hasn't been run yet &mdash; there's no data to profile until its transformation executes at least once. {% if '/transformations' in nav_routes %}<a href="/transformations" style="color:var(--accent);text-decoration:none;">View transformations &rarr;</a>{% endif %}</div>
+  {% else %}
+  <div class="label">Not profiled yet &mdash; click "Run profiling" above.</div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

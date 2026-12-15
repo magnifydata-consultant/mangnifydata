@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+{# create a workspace -- administrators only #}
+<div class="top">
+  <div><h1>New workspace</h1>
+  <div class="sub">{% if first %}There is no workspace yet. Create the first one to start: connections, documents and answers all belong to a workspace.{% else %}A workspace keeps its own connections, catalog, documents and answers apart from the others.{% endif %}</div></div>
+</div>
+
+{{ notice(message) }}
+
+<section class="panel">
+  <form method="post" action="/workspaces/new">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="tenant-label" style="margin-bottom:4px;"><label for="ws-name">NAME<span class="req" aria-hidden="true">*</span></label></div>
+    <input id="ws-name" name="name" value="{{ form.name }}" maxlength="100" required style="max-width:360px;" autofocus>
+    <div class="tenant-label" style="margin:14px 0 4px;"><label for="ws-tz">TIME ZONE (optional)</label></div>
+    <input id="ws-tz" name="time_zone" value="{{ form.time_zone }}" placeholder="e.g. Asia/Karachi" style="max-width:360px;">
+    <div class="label" style="margin-top:6px;">Dates and times on pages and in documents use this time zone. Left empty: the server's.</div>
+    <div class="label" style="margin-top:10px;">The new workspace starts with AI switched off and no data values sent to any model; change that later under AI Configuration.</div>
+    <div style="margin-top:14px;"><button class="btn btn-primary" type="submit">Create workspace</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,255 @@
+{
+ "template_id": "DOC-028",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-028 Information Systems Inventory (DECISIONS.md #428: open evidence; #514): every connection of the workspace as a system -- kind, role, database, tables catalogued, landing schedule, in use or switched off. Owners and business functions are asked. Capabilities, lifecycle, hosting, support and cost are not available in this version.; writing layer v2 (DECISIONS.md #551, #555)",
+ "document_id": "DOC-028",
+ "title": "Information systems inventory",
+ "phase": "Governance: architecture and lineage",
+ "owner_role": "Enterprise architect",
+ "approver_role": "Chief information officer",
+ "subject": "workspace",
+ "related_documents": [
+  "DOC-074",
+  "DOC-023",
+  "SAR-01"
+ ],
+ "evidence": [
+  "systems"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-028.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "systems"
+       ],
+       "text": "{systems:system|systems} connected"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "systems_sources"
+       ],
+       "text": "{systems_sources:data source|data sources}"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "systems_targets"
+       ],
+       "text": "{systems_targets:target|targets}"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "systems_off"
+       ],
+       "text": "switched off"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "systems",
+        "systems_sources",
+        "systems_targets"
+       ],
+       "text": "The workspace connects to {systems} {systems:system|systems}: {systems_sources} {systems_sources:data source|data sources} and {systems_targets} {systems_targets:landing target|landing targets}.",
+       "when_zero": "The workspace connects to no system yet."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "systems_off"
+       ],
+       "text": "{systems_off} {systems_off:system is|systems are} switched off.",
+       "only_if": "systems_off"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "systems_off",
+      "sources_unscheduled"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S02",
+   "title": "Scope, sources and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "systems"
+       ],
+       "text": "Scope: every system the workspace has a connection to, whether in use or switched off. The kind of system, its role and its tables come from MagnifyData's connection settings and catalogue; landing schedules come from MagnifyData's scheduler."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a system, a schedule or a target makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S03",
+   "title": "Systems",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "systems"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "sources_unscheduled"
+       ],
+       "text": "{sources_unscheduled} {sources_unscheduled:data source has|data sources have} no landing schedule.",
+       "only_if": "sources_unscheduled"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each system is recorded nowhere MagnifyData reads; it is to be set (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "systems"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which business function each system supports is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "systems"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S04",
+   "title": "How data moves between the systems",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "systems_sources"
+       ],
+       "text": "How the data of each data source flows, how often and where it lands is set out in the interface register (DOC-074).",
+       "only_if": "systems"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "systems",
+       "owner_role": "Chief information officer",
+       "affects": [
+        "DOC-028.S03"
+       ],
+       "question": "Who owns each system?",
+       "why": "Every system needs someone accountable for its data, its access and its changes.",
+       "topic": "systems.owners",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "systems",
+       "owner_role": "Chief information officer",
+       "affects": [
+        "DOC-028.S03"
+       ],
+       "question": "Which business function does each system support?",
+       "why": "It shows which part of the business is affected when a system changes or stops.",
+       "topic": "systems.business_functions",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-028.S05",
+   "title": "4. Business capabilities and system lifecycle",
+   "edition": "enterprise",
+   "purpose": "For: which business capability each system supports, its version and when its support ends.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-028.S06",
+   "title": "5. Hosting, support and cost",
+   "edition": "enterprise",
+   "purpose": "For: where each system runs, who supports it and what it costs.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

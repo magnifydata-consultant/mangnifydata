@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Pre-built glossary packs</h1>
+  <div class="sub">Ready-made business vocabulary, metrics and analyses per domain. A pack does nothing for a
+  table until it is assigned to the table's connection (or the table itself); then the implementation run links
+  its columns to the pack's terms, and asks you when it can't decide.</div></div>
+</div>
+
+<section class="panel">
+  <table class="table">
+    <thead><tr>
+      <th>Pack</th><th>Domain</th><th>Version</th>
+      <th title="Standardized / total. Only standardized terms are ever offered for linking.">Terms</th>
+      <th title="Standardized / total">Metrics</th><th title="Standardized / total">Analyses</th>
+      <th>Assigned to (this workspace)</th><th title="Terms adopted into this workspace / of those, linked to a table or column">Used here</th><th><span class="sr-only">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for p in packs %}
+      <tr>
+        <td><strong>{{ p.pack_name }}</strong><div class="mono">{{ p.pack_id }}</div>
+          {% if not p.active_flag %}<span class="badge">inactive</span>{% endif %}</td>
+        <td>{{ p.domain }}</td>
+        <td>{{ p.version or '—' }}</td>
+        <td>{{ p.standardized_count }} / {{ p.term_count }}</td>
+        <td>{{ p.metric_std or 0 }} / {{ p.metric_count or 0 }}</td>
+        <td>{{ p.analysis_std or 0 }} / {{ p.analysis_count or 0 }}</td>
+        <td style="font-size:12px;">
+          {% if p.connections %}{{ p.connections }}{% endif %}
+          {% if p.table_overrides %}<div class="label">+ {{ p.table_overrides }} table(s) directly</div>{% endif %}
+          {% if not p.connections and not p.table_overrides %}<span class="label">not assigned &mdash; unused here</span>{% endif %}
+        </td>
+        <td>{{ p.adopted or 0 }} adopted &middot; {{ p.linked or 0 }} linked</td>
+        <td><a href="/glossary-packs/{{ p.pack_id }}" style="color:var(--accent);text-decoration:none;">Details &rarr;</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="label">No pre-built packs are loaded. An administrator can load one from the command line (see the command-line guide).</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

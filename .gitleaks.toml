@@ -1,0 +1,11 @@
+# Gitleaks config. Vendored third-party minified bundles (Monaco Editor, verified = official npm
+# 0.52.2 build by SHA-256) contain high-entropy variable names that trip the generic key heuristic. They are not
+# secrets. Exclude the vendored Monaco directory from secret scanning.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "vendored third-party assets (not our code, verified upstream builds)"
+paths = [
+  '''ui/static/monaco/.*''',
+]

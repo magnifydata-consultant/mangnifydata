@@ -1,0 +1,350 @@
+{
+ "template_id": "SAR-01",
+ "template_version": "2.1",
+ "licence": "Apache-2.0",
+ "basis": "Solution Architect Workbench v1, SAR-01 guide and template (DECISIONS.md #445, #447); technical half only; writing layer v2 (DECISIONS.md #551, #553)",
+ "document_id": "SAR-01",
+ "title": "Current-state assessment",
+ "phase": "1 Discovery",
+ "owner_role": "Solution architect",
+ "approver_role": "Sponsor / CIO / delegated business owner",
+ "related_documents": [
+  "SAR-08",
+  "SAR-11",
+  "SAR-12",
+  "SAR-13",
+  "SAR-14"
+ ],
+ "section_aliases": {
+  "SAR-01.S02": "SAR-01.S21",
+  "SAR-01.S03": "SAR-01.S21",
+  "SAR-01.S05": "SAR-01.S21",
+  "SAR-01.S07": "SAR-01.S23",
+  "SAR-01.S08": "SAR-01.S22",
+  "SAR-01.S09": "SAR-01.S23",
+  "SAR-01.S11": "SAR-01.S22",
+  "SAR-01.S17": "SAR-01.S14"
+ },
+ "sections": [
+  {
+   "section_id": "SAR-01.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Measured",
+       "facts": [
+        "rows_total",
+        "tables_profiled"
+       ],
+       "text": "{rows_total:row|rows} in {tables_profiled} profiled {tables_profiled:table|tables}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table has|tables have} no owner"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Measured",
+       "facts": [
+        "value_proposals"
+       ],
+       "text": "{value_proposals:relationship|relationships} found by matching values, not yet confirmed"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate:column looks|columns look} like personal data, not reviewed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-01.S21",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "This assessment covers {tables} {tables:table|tables} and {columns} {columns:column|columns} in this connection, read from the database's own catalog."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Measured",
+       "facts": [
+        "tables_profiled",
+        "rows_total"
+       ],
+       "text": "{tables_profiled} of these tables were profiled, holding {rows_total} {rows_total:row|rows} in total.",
+       "when_missing": "No table has been profiled yet, so nothing is measured about the data itself."
+      },
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_description",
+        "columns_without_comment"
+       ],
+       "text": "{tables_without_description} {tables_without_description:table carries|tables carry} no description and {columns_without_comment} {columns_without_comment:column|columns} no comment in the source, so their meaning rests on names and measured content."
+      },
+      {
+       "claim_id": "C-S21-R",
+       "label": "Recommendation",
+       "facts": [],
+       "text": "The findings below are ranked: the first ones unblock the rest, and each says what to do next."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-01.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "no_owner",
+      "relationships_unconfirmed",
+      "personal_unreviewed",
+      "keys_missing",
+      "duplicate_rows"
+     ]
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-3",
+       "label": "Decision required",
+       "raid_ref": "Q-001",
+       "facts": [],
+       "only_if": "tables_without_owner",
+       "text": "Who owns the tables without an owner decides who approves their contracts and their fixes (Q-001)."
+      },
+      {
+       "claim_id": "C-S08-4",
+       "label": "Decision required",
+       "raid_ref": "Q-002",
+       "facts": [],
+       "only_if": "value_proposals",
+       "text": "Whether the relationships found by matching values are real joins is to be confirmed (Q-002)."
+      },
+      {
+       "claim_id": "C-S11-3",
+       "label": "Decision required",
+       "raid_ref": "Q-003",
+       "facts": [],
+       "only_if": "pii_columns_candidate",
+       "text": "Which of the suggested columns really hold personal data is to be confirmed (Q-003)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-01.S23",
+   "title": "The data in numbers",
+   "blocks": [
+    {
+     "type": "chart",
+     "table": "inventory",
+     "label": "Table",
+     "value": "Rows",
+     "top": 10,
+     "title": "Rows per table, the largest first"
+    },
+    {
+     "type": "table",
+     "table": "inventory",
+     "columns": [
+      "Table",
+      "Columns",
+      "Rows",
+      "Duplicate rows",
+      "Owner"
+     ]
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-1",
+       "label": "Observed",
+       "facts": [
+        "tables_with_key",
+        "tables"
+       ],
+       "text": "{tables_with_key} of {tables} {tables:table|tables} {tables_with_key:declares|declare} a primary key."
+      },
+      {
+       "claim_id": "C-S09-1",
+       "label": "Measured",
+       "facts": [
+        "tables_with_duplicates",
+        "duplicate_rows"
+       ],
+       "text": "{tables_with_duplicates} profiled {tables_with_duplicates:table contains|tables contain} duplicate rows, {duplicate_rows} {duplicate_rows:row|rows} in total.",
+       "when_zero": "No profiled table contains duplicate rows.",
+       "when_missing": "Not assessed yet: no table has been profiled."
+      },
+      {
+       "claim_id": "C-S08-1",
+       "label": "Observed",
+       "facts": [
+        "declared_relationships"
+       ],
+       "text": "The database declares {declared_relationships} {declared_relationships:relationship|relationships} between these tables.",
+       "when_zero": "The database declares no relationships between these tables."
+      },
+      {
+       "claim_id": "C-S08-2",
+       "label": "Measured",
+       "facts": [
+        "measured_joins",
+        "joins_not_full"
+       ],
+       "text": "{measured_joins} {measured_joins:join was|joins were} measured; {joins_not_full} of them do not find a match for every row.",
+       "when_zero": "No join has been measured yet."
+      },
+      {
+       "claim_id": "C-S09-2",
+       "label": "Measured",
+       "facts": [
+        "columns_with_evidence"
+       ],
+       "text": "{columns_with_evidence} {columns_with_evidence:column has|columns have} a stored verdict on what they hold (an amount, a code, a key, a date and so on).",
+       "when_missing": "Not assessed yet: no column has a stored verdict on what it holds."
+      },
+      {
+       "claim_id": "C-S11-1",
+       "label": "Customer-confirmed",
+       "facts": [
+        "pii_columns_reviewed"
+       ],
+       "text": "{pii_columns_reviewed} {pii_columns_reviewed:column is|columns are} confirmed as personal data.",
+       "when_zero": "No column is confirmed as personal data yet."
+      },
+      {
+       "claim_id": "C-S05-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so a change in any of them makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-01.S24",
+   "title": "Not covered by this assessment",
+   "blocks": [
+    {
+     "type": "not_covered",
+     "also": [
+      "how data moves between systems end to end",
+      "residency, retention law and regulatory duties"
+     ],
+     "lead": "These come from the business, not from the database, and belong to the full assessment"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-01.S14",
+   "title": "Questions for you",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "tables_without_owner",
+       "owner_role": "Sponsor",
+       "affects": [
+        "SAR-01.S22"
+       ],
+       "question": "Who owns the tables that have no recorded owner?",
+       "why": "The owner approves the table's contract and decides on fixes.",
+       "topic": "ownership.table_owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "value_proposals",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-01.S22"
+       ],
+       "question": "Are the relationships found by matching values real joins?",
+       "why": "Confirmed joins shape the data model and every report built on it.",
+       "topic": "relationships.value_matched_joins",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "pii_columns_candidate",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "SAR-01.S22"
+       ],
+       "question": "Which of the suggested columns really hold personal data?",
+       "why": "Personal data decides protection, retention and who may see it.",
+       "topic": "privacy.suggested_personal_data",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-01.S06",
+   "title": "2. Business and stakeholder landscape",
+   "edition": "enterprise",
+   "purpose": "For: the business units, stakeholders and decision makers this data serves, and what each needs from it.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-01.S10",
+   "title": "6. Current tools, integrations, operating model and skills",
+   "edition": "enterprise",
+   "purpose": "For: the tools, integrations, operating model and skills around the data today.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-01.S12",
+   "title": "8. Pain points linked to business impact",
+   "edition": "enterprise",
+   "purpose": "For: the pain points the business feels and what each costs it.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-01.S13",
+   "title": "9. Constraints, dependencies, unknowns and implications",
+   "edition": "enterprise",
+   "purpose": "For: the constraints, dependencies and unknowns outside the database, and what they mean for the solution.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

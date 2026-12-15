@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Ask AI</h1><div class="sub">Not connected to a live model or metadata retrieval yet &mdash; this illustrates the intended flow from the product spec.</div></div>
+</div>
+
+<div class="mock-banner">This screen is illustrative only. No Magnify Data Consultant backend exists yet.</div>
+
+<div class="panel">
+  <input type="text" disabled placeholder="Who were our top 10 customers by revenue last quarter?" style="margin-bottom:14px;">
+  <div class="label" style="margin-bottom:10px;">Suggested:</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="badge">Revenue by region this quarter</span>
+    <span class="badge">Which customers churned last month?</span>
+    <span class="badge">What tables contain customer PII?</span>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Response flow (illustrative)</h2>
+  <div class="row"><span>&#10003; Found "Customer Revenue" &mdash; Finance semantic definition</span></div>
+  <div class="row"><span>&#10003; Found Customer entity &mdash; CRM.Customer</span></div>
+  <div class="row"><span>&#10003; Found Orders relationship &mdash; customer_id</span></div>
+  <div class="row"><span>&#10003; Applied your masking rules for personal data</span></div>
+</div>
+
+<div class="panel">
+  <h2>Sources used (example)</h2>
+  <div class="row"><span>Customer</span><span class="badge">CRM.Customer</span></div>
+  <div class="row"><span>Orders</span><span class="badge">fct_orders</span></div>
+  <div class="row"><span>Revenue definition</span><span class="badge">Finance KPI Handbook (p.14)</span></div>
+</div>
+{% endblock %}

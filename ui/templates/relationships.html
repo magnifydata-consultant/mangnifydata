@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Relationships</h1><div class="sub">Declared foreign keys, joins inferred from names and joins found by matching values, per connection.</div></div>
+</div>
+
+{% if message %}<div class="notice" role="status" style="margin-bottom:12px;">{{ message }}</div>{% endif %}
+{#-: every relationship found is USED by default; this says which ones nobody has checked#}
+{% set unchecked = rels | rejectattr('is_reviewed') | list %}
+{% if unchecked %}
+<div class="notice warn" role="status" style="margin-bottom:12px;padding:10px 14px;border:1px solid var(--warn, #d9a400);border-radius:8px;">
+  <strong>{{ unchecked|length }} relationship{{ 's' if unchecked|length != 1 }} in use that nobody has checked.</strong>
+  MagnifyData found them in the database (declared keys, names, or matching values) and already uses them to join
+  tables, describe your data and answer questions. Open a table to <strong>confirm</strong> the right ones or
+  <strong>reject</strong> a wrong one &mdash; a rejected relationship stops being used and is never suggested again.
+</div>
+{% endif %}
+
+<div class="panel">
+  <form method="get" style="display:flex;gap:10px;align-items:center;">
+    <label class="label" style="font-size:12.5px;">Connection:</label>
+    <select name="connection_id" aria-label="Connection" onchange="this.form.submit()" style="max-width:280px;">
+      {% for c in connections %}
+      <option value="{{ c.connection_id }}" {{ 'selected' if c.connection_id==selected_connection_id else '' }}>{{ c.connection_name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  {% if is_admin and selected_connection_id %}
+  {#-: find relationships by matching values from the page (what it finds is used at once)#}
+  <form method="post" action="/relationships/find" style="margin-top:10px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="connection_id" value="{{ selected_connection_id }}">
+    <button type="submit" class="secondary">Find relationships by matching values</button>
+    <span class="label">Compares the values in this connection's tables (counts only; nothing leaves the database). Can take a minute on large tables.</span>
+  </form>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Graph</h2>
+  {% if rels %}
+  <svg viewBox="0 0 {{ svg_width }} {{ svg_height }}" style="width:100%;height:{{ svg_height }}px;">
+    {% for edge in svg_edges %}
+    <line x1="{{ edge.x1 }}" y1="{{ edge.y1 }}" x2="{{ edge.x2 }}" y2="{{ edge.y2 }}"
+          style="stroke:{{ 'var(--accent)' if edge.type=='foreign key' else 'var(--text-mute)' }}" stroke-width="1.5"
+          stroke-dasharray="{{ '0' if edge.type=='foreign key' else '4,3' }}" />
+    {% endfor %}
+    {% for node in svg_nodes %}
+    <g>
+      <rect x="{{ node.x - 55 }}" y="{{ node.y - 16 }}" width="110" height="32" rx="8" style="fill:var(--surface);stroke:var(--border)"/>
+      <text x="{{ node.x }}" y="{{ node.y + 4 }}" text-anchor="middle" style="fill:var(--text)" font-size="12">{{ node.label }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+  <div style="display:flex;gap:16px;font-size:11.5px;color:var(--text-dim);margin-top:8px;">
+    <span><span style="display:inline-block;width:16px;height:2px;background:var(--accent);vertical-align:middle;margin-right:5px;"></span>Foreign key (declared)</span>
+    <span><span style="display:inline-block;width:16px;height:2px;background:var(--text-mute);vertical-align:middle;margin-right:5px;border-top:1px dashed var(--text-mute);"></span>Inferred</span>
+  </div>
+  {% else %}
+  <div class="label">No relationships discovered for this connection yet.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>List view</h2>
+  <table class="table">
+    <thead><tr><th>From</th><th>To</th><th>Key</th><th>Type</th><th>Confidence</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in rels %}
+      <tr>
+        <td>{{ table_names.get(r.source_table_id, r.source_table_id) }}</td>
+        <td>{{ table_names.get(r.target_table_id, r.target_table_id) }}</td>
+        <td class="mono">{{ r.source_column }} &rarr; {{ r.target_column }}</td>
+        <td><span class="badge {{ 'badge-accent' if r.relationship_type=='foreign key' else 'badge-internal' }}">{{ r.relationship_type }}</span></td>
+        <td>{{ (r.confidence_score * 100)|round|int }}%</td>
+        <td>{% if r.is_reviewed %}<span class="badge badge-good">&#10003; Checked</span>{% else %}<span class="badge badge-warn" title="In use; nobody has confirmed it yet">In use &middot; not checked</span>{% endif %} <a class="label" href="/catalog/{{ r.source_table_id }}">open</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="label">No relationships yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

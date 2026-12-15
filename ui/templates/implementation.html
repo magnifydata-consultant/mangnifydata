@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Run Implementation</h1><div class="sub">{{ tenant.tenant_name }} &mdash; the same steps as the command-line implementation run, started from here: live output, and a failed step retries itself before asking you to look. Progress is shared with the command line, so a run started in either place shows here, and only one can run at a time.</div></div>
+</div>
+
+<style>
+  .impl-steps{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .impl-step{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border-soft);border-radius:8px;background:var(--bg-elev);}
+  .impl-step .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .impl-step.pending .dot{background:var(--text-dim);opacity:.4;}
+  .impl-step.in_progress .dot,.impl-step.awaiting_human .dot{background:var(--warn);animation:pulse 1.4s infinite;}
+  .impl-step.success .dot{background:var(--good);}
+  .impl-step.failed .dot{background:var(--bad);}
+  .impl-step.success_empty .dot{background:var(--warn);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .impl-step .name{flex:1;font-size:13.5px;}
+  .impl-step .meta{font-size:11px;color:var(--text-dim);}
+  .impl-console{background:#0b0d10;color:#d6e2e8;font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.5;border-radius:10px;padding:14px;height:420px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;}
+  .impl-console .lvl-ERROR{color:#ff7b72;}
+  .impl-console .lvl-WARN{color:#e0a800;}
+  .impl-console .lvl-ACTION{color:#79c0ff;font-weight:600;}
+  .impl-controls{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .impl-retry{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--border-soft);background:transparent;color:var(--text);cursor:pointer;}
+  .impl-retry:hover{border-color:var(--text);}
+</style>
+
+<div class="impl-controls">
+  {% if is_admin %}
+  <button id="impl-start" class="primary" {{ 'disabled' if locked else '' }}>{{ 'Run in progress...' if locked else 'Start / Resume' }}</button>
+  {% if is_admin %}
+  {#-: after relationships change -- facts, AI layer, search and the final check again; no review#}
+  <button id="impl-rerun-rel" class="secondary" {{ 'disabled' if locked else '' }} title="Join measurement, facts, the AI layer, search and the final check -- no review, no consultant">Re-run with the current relationships</button>
+  {% endif %}
+  <label class="sub" style="display:flex;align-items:center;gap:6px;">
+    <select id="impl-mode" aria-label="Run mode" style="max-width:220px;">
+      <option value="llm">Magnify Data Consultant mode (pauses only for glossary clarification)</option>
+      <option value="human">Human review mode (pause at each round)</option>
+    </select>
+  </label>
+  <label class="sub" style="display:flex;align-items:center;gap:6px;">Stop after
+    <select id="impl-stop-after" style="max-width:240px;" title="Run stage by stage: the run ends cleanly after this step so you can check it first.">
+      <option value="">(run to the end)</option>
+      {% for s in steps %}<option value="{{ s.step_id }}">{{ s.step_id.replace('_', ' ') }}</option>{% endfor %}
+    </select>
+    <input id="impl-reason" maxlength="300" placeholder="Why this run? (optional -- shown on the Implementation Journey)"
+           style="flex:1;min-width:220px;">
+  </label>
+  {% else %}
+  <span class="sub">Only administrators start, retry or complete implementation runs -- you can follow the progress here.</span>
+  {% endif %}
+  <span id="impl-status" class="sub"></span>
+  <a href="/implementation/journey" class="sub" style="margin-left:auto;color:var(--accent);text-decoration:none;">Implementation journey &rarr;</a>
+</div>
+
+{% if clarifications %}
+{# the run is (or will be) paused on these #}
+<div class="panel" style="border:1px solid var(--warn);margin-bottom:14px;">
+  <h2 style="margin-top:0;">Clarification required &mdash; {{ clarifications|length }} question{{ '' if clarifications|length == 1 else 's' }}</h2>
+  <div class="sub" style="margin-bottom:10px;">
+    The system could not bind these to pre-built glossary terms confidently from the available table and column
+    definitions, so it is asking instead of guessing. The run waits here, in Magnify Data Consultant mode too.
+    <strong>Download workbook</strong> on the <em>glossary clarifications</em> step below, put one option letter,
+    <code>none</code> or <code>skip</code> in each <em>answer</em>, <strong>Upload reviewed</strong>, then press
+    <strong>Start / Resume</strong>. Your answers are applied and the run continues.
+  </div>
+  <table class="table">
+    <thead><tr><th>Table / column</th><th>Question</th><th>Why</th><th>Options</th></tr></thead>
+    <tbody>
+    {% for q in clarifications %}
+      <tr>
+        <td class="mono" style="white-space:nowrap;">{{ q.table_name }}.{{ q.column_name or '(table)' }}</td>
+        <td>{{ q.question }}{% if q.proposed_term %}<div class="label" style="font-size:11px;">Leaning towards: {{ q.proposed_term }}{% if q.proposed_confidence is not none %} ({{ (q.proposed_confidence * 100)|round|int }}%){% endif %}</div>{% endif %}</td>
+        <td style="font-size:12px;">{{ q.reason }}</td>
+        <td style="font-size:12px;">{% for o in q.options %}<div><strong>{{ o.key }})</strong> {{ o.term }}</div>{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="impl-steps">
+  {% for s in steps %}
+  <div class="impl-step {{ s.status }}" data-step-id="{{ s.step_id }}">
+    <span class="dot"></span>
+    <span class="name">{{ s.step_id.replace('_', ' ') }}</span>
+    <span class="meta step-meta">
+      {% if s.status == 'success_empty' %}completed, but found nothing produced{% else %}{{ s.status }}{% endif %}{% if s.attempt_count %} &middot; attempt {{ s.attempt_count }}{% endif %}{% if s.last_error %} &middot; {{ (s.last_error|public)[:80] }}{% endif %}
+    </span>
+    {% if is_admin and s.status == 'failed' %}
+    <button class="impl-retry" data-retry-step="{{ s.step_id }}">Retry</button>
+    {% endif %}
+    {% if is_admin and s.status == 'success' and s.kind == 'script' %}
+    {#-: run a finished step again (asks first; the steps after it that are done stay done)#}
+    <button class="impl-retry" data-rerun-step="{{ s.step_id }}" title="Run this finished step again">Re-run</button>
+    {% endif %}
+    {% if is_admin and s.status == 'success_empty' %}
+    <button class="impl-retry" data-retry-step="{{ s.step_id }}" title="This step finished but its post-check found nothing produced. Re-run it from scratch.">Re-run</button>
+    {% endif %}
+    {% if s.status == 'awaiting_human' and s.step_id == 'vocabulary_signoff' %}
+    {# sign off on its page -- or with its workbook (returning it is the sign-off) #}
+    <a class="impl-retry" href="/vocabulary">Open Your Business Vocabulary</a>
+    {% endif %}
+    {% if is_admin and s.status == 'awaiting_human' %}
+    <a class="impl-retry" href="/implementation/download-review?step_id={{ s.step_id }}">Download workbook</a>
+    <label class="impl-retry" style="cursor:pointer;">
+      Upload reviewed
+      <input type="file" accept=".xlsx" data-upload-step="{{ s.step_id }}" style="display:none;">
+    </label>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="impl-console" id="impl-console">Waiting for output&hellip;</div>
+
+<script>
+(function(){
+  var stepEls = {};
+  document.querySelectorAll('.impl-step').forEach(function(el){ stepEls[el.dataset.stepId] = el; });
+  var consoleEl = document.getElementById('impl-console');
+  var statusEl = document.getElementById('impl-status');
+  var startBtn = document.getElementById('impl-start');
+  var csrf = '{{ csrf_token() }}';   {# every action carries the form token #}
+  var modeSel = document.getElementById('impl-mode');
+  var lastId = 0;
+  var es = null;
+
+  function appendLine(evt){
+    if (consoleEl.textContent === 'Waiting for output…') consoleEl.textContent = '';
+    var span = document.createElement('div');
+    span.className = 'lvl-' + (evt.level || 'INFO');
+    span.textContent = (evt.step_id ? '[' + evt.step_id + '] ' : '') + evt.line;
+    consoleEl.appendChild(span);
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+    lastId = evt.id;
+  }
+
+  function refreshState(){
+    fetch('/implementation/state').then(function(r){ return r.json(); }).then(function(data){
+      data.steps.forEach(function(s){
+        var el = stepEls[s.step_id];
+        if (!el) return;
+        el.className = 'impl-step ' + s.status;
+        var meta = el.querySelector('.step-meta');
+        var text = s.status === 'success_empty' ? 'completed, but found nothing produced' : s.status;
+        if (s.attempt_count) text += ' \u00b7 attempt ' + s.attempt_count;
+        if (s.last_error) text += ' \u00b7 ' + s.last_error.slice(0, 80);
+        meta.textContent = text;
+      });
+      if (startBtn) startBtn.disabled = data.locked;
+      if (startBtn) startBtn.textContent = data.locked ? 'Run in progress...' : 'Start / Resume';
+      statusEl.textContent = data.locked ? 'A run is currently active — output streams below.' : '';
+    });
+  }
+
+  function connectStream(){
+    if (es) es.close();
+    es = new EventSource('/implementation/stream?after=' + lastId);
+    es.onmessage = function(ev){
+      var data = JSON.parse(ev.data);
+      appendLine(data);
+      // A step just changed -- cheap enough to just re-poll the checklist rather than track transitions client-side.
+      refreshState();
+    };
+    es.onerror = function(){
+      //NOTE, not tested in a real browser (no browser
+      // available in the environment this was built in) -- EventSource's
+      // own built-in reconnect should handle a dropped connection on its
+      // own; this handler exists as a visible fallback signal only.
+      statusEl.textContent = 'Stream disconnected -- retrying...';
+    };
+  }
+
+  if (startBtn) startBtn.addEventListener('click', function(){
+    startBtn.disabled = true;
+    fetch('/implementation/start', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf},
+      body: 'mode=' + encodeURIComponent(modeSel.value) +
+            '&stop_after=' + encodeURIComponent(document.getElementById('impl-stop-after').value) +
+            '&reason=' + encodeURIComponent(document.getElementById('impl-reason').value)})
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (!data.ok) { statusEl.textContent = data.reason || 'Could not start.'; startBtn.disabled = false; }
+        else { refreshState(); }
+      });
+  });
+
+  document.querySelectorAll('[data-retry-step]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      fetch('/implementation/retry-step', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf},
+        body: 'step_id=' + encodeURIComponent(btn.dataset.retryStep) + '&mode=' + encodeURIComponent(modeSel.value)})
+        .then(function(r){ return r.json(); })
+        .then(function(data){ if (data.ok) refreshState(); else statusEl.textContent = data.reason || 'Retry failed.'; });
+    });
+  });
+
+  //Re-run a finished step, and re-run the steps that use the relationships
+  document.querySelectorAll('[data-rerun-step]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if (!confirm('Run "' + btn.dataset.rerunStep.replace(/_/g, ' ') + '" again? It may use your AI provider (cost).')) return;
+      fetch('/implementation/retry-step', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf},
+        body: 'step_id=' + encodeURIComponent(btn.dataset.rerunStep) + '&mode=' + encodeURIComponent(modeSel.value)})
+        .then(function(r){ return r.json(); })
+        .then(function(data){ if (data.ok) refreshState(); else statusEl.textContent = data.reason || 'Could not start.'; })
+        .catch(function(){ statusEl.textContent = 'Could not start: the server refused (reload the page with Ctrl+F5 and try again; the app log says why).'; });
+    });
+  });
+  var relBtn = document.getElementById('impl-rerun-rel');
+  if (relBtn) relBtn.addEventListener('click', function(){
+    if (!confirm('Run join measurement, the facts, the AI layer, search and the final check again with the current relationships? No review is asked again. It uses your AI provider (cost).')) return;
+    relBtn.disabled = true;
+    fetch('/implementation/rerun-relationship-steps', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf},
+      body: 'mode=' + encodeURIComponent(modeSel.value)})
+      .then(function(r){ return r.json(); })
+      .then(function(data){ if (data.ok) refreshState(); else { statusEl.textContent = data.reason || 'Could not start.'; relBtn.disabled = false; } })
+      .catch(function(){ statusEl.textContent = 'Could not start: the server refused (reload the page with Ctrl+F5 and try again; the app log says why).'; relBtn.disabled = false; });
+  });
+  document.querySelectorAll('[data-upload-step]').forEach(function(input){
+    input.addEventListener('change', function(){
+      if (!input.files.length) return;
+      var fd = new FormData();
+      fd.append('file', input.files[0]);
+      fd.append('step_id', input.dataset.uploadStep);
+      fetch('/implementation/upload-review', {method: 'POST', headers: {'X-CSRF-Token': csrf}, body: fd})
+        .then(function(r){ return r.json(); })
+        .then(function(data){ if (data.ok) { refreshState(); if (data.reason) statusEl.textContent = data.reason; }
+                              else statusEl.textContent = data.reason || 'Upload failed.'; });
+    });
+  });
+
+  connectStream();
+  refreshState();
+  setInterval(refreshState, 5000);  // belt-and-braces poll, in case an SSE event is ever missed
+})();
+</script>
+{% endblock %}

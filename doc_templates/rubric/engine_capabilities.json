@@ -1,0 +1,67 @@
+{
+ "_about": "DECISIONS.md #488 (#481 F4): whether MagnifyData can read primary keys, table comments and column comments from an engine -- by engine family (engines/registry.py) and version ('*' = every version). 'supported' = the engine exposes it AND MagnifyData's discovery reads it; 'unsupported' = the engine has no such metadata; anything not established is 'unknown' (-> missing_measurement, never metadata_not_exposed). Data, reviewable; a change is recorded with its reason.",
+ "version": "1.0",
+ "metadata": [
+  "primary_keys",
+  "table_comments",
+  "column_comments"
+ ],
+ "engines": {
+  "postgresql": {
+   "*": {
+    "primary_keys": "supported",
+    "table_comments": "supported",
+    "column_comments": "supported"
+   }
+  },
+  "mysql": {
+   "*": {
+    "primary_keys": "supported",
+    "table_comments": "supported",
+    "column_comments": "supported"
+   }
+  },
+  "sqlite": {
+   "*": {
+    "primary_keys": "supported",
+    "table_comments": "unsupported",
+    "column_comments": "unsupported"
+   }
+  },
+  "sqlserver": {
+   "*": {
+    "primary_keys": "supported",
+    "table_comments": "unknown",
+    "column_comments": "unknown"
+   }
+  },
+  "oracle": {
+   "*": {
+    "primary_keys": "supported",
+    "table_comments": "unknown",
+    "column_comments": "unknown"
+   }
+  },
+  "snowflake": {
+   "*": {
+    "primary_keys": "unknown",
+    "table_comments": "unknown",
+    "column_comments": "unknown"
+   }
+  },
+  "databricks": {
+   "*": {
+    "primary_keys": "unknown",
+    "table_comments": "unknown",
+    "column_comments": "unknown"
+   }
+  },
+  "duckdb": {
+   "*": {
+    "primary_keys": "unknown",
+    "table_comments": "unknown",
+    "column_comments": "unknown"
+   }
+  }
+ }
+}

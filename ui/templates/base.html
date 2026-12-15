@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{# (UX-10): the saved theme is applied before any style -- no white flash in dark mode #}
+<script>(function(){try{var t=localStorage.getItem('md-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page_title or "MagnifyData" }}</title>
+{#-: the Enterprise Hybrid 2.0 shell (THEME_SPECIFICATION.md tokens, navigation).
+    The old variable names (--bg, --surface, --accent, --good ...) are KEPT and now carry the new light theme,
+    so every page that uses them changes with this file alone. -#}
+<style>
+:root{
+  color-scheme:light;
+  --md-bg:#F6F7F8;--md-surface:#FFFFFF;--md-surface-subtle:#F0F2F3;--md-surface-hover:#F7F9F9;
+  {# (the ui-ux-pro-max rule color-contrast 4.5:1): muted #74828A->#626E75, accent #167C78->#157773,
+     platform blue #2875B9->#2670B1 -- the smallest change reaching 4.6:1 on every surface they sit on. #}
+  --md-border:#DCE1E4;--md-border-strong:#C4CDD2;
+  --md-text:#182329;--md-text-secondary:#53636B;--md-text-muted:#626E75;--md-text-inverse:#FFFFFF;
+  --md-accent:#157773;--md-accent-hover:#116965;--md-accent-soft:#E4F2F0;--md-accent-border:#B9DEDA;
+  --md-platform-blue:#2670B1;--md-platform-blue-soft:#EAF3FB;
+  --md-success:#287A52;--md-success-soft:#E8F4EC;--md-warning:#9A6500;--md-warning-soft:#FFF4D8;
+  --md-danger:#B83D45;--md-danger-soft:#FBECEE;--md-info:#286B91;--md-info-soft:#E8F3F8;
+  --md-focus:#157773;--md-overlay:rgb(16 28 33 / 42%);
+  /* legacy names used by the pages -> the new tokens */
+  --bg:var(--md-bg);--bg-elev:var(--md-surface-subtle);--surface:var(--md-surface);--surface-hi:var(--md-surface-subtle);
+  --border:var(--md-border-strong);--border-soft:var(--md-border);--line:var(--md-border);
+  --text:var(--md-text);--text-dim:var(--md-text-secondary);--text-mute:var(--md-text-muted);
+  --accent:var(--md-accent);--accent-dim:var(--md-accent-soft);
+  --good:var(--md-success);--good-dim:var(--md-success-soft);--warn:var(--md-warning);--warn-dim:var(--md-warning-soft);
+  --bad:var(--md-danger);--bad-dim:var(--md-danger-soft);
+  color-scheme:light;
+}
+{# (UX-10, the ui-ux-pro-max rules: token-driven theming, color-dark-mode, text contrast (dark) >= 4.5):
+   ONE dark palette, computed from the light theme's own hues (lighter, desaturated variants -- not inverted), every text
+   and status colour >= 4.6:1 on every dark surface. Used for the system setting AND for an explicit choice. #}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --md-bg:#0F1417;--md-surface:#141B1F;--md-surface-subtle:#1A2328;--md-surface-hover:#202B31;--md-border:#313A3F;--md-border-strong:#48545B;--md-text:#E8EBED;--md-text-secondary:#AEB6B9;--md-text-muted:#8C9397;--md-text-inverse:#0F1417;--md-accent:#3DC2BD;--md-accent-hover:#50C8C4;--md-accent-soft:#193937;--md-accent-border:#2A6F6C;--md-platform-blue:#6097C8;--md-platform-blue-soft:#1A2A37;--md-success:#4FB081;--md-success-soft:#1D3429;--md-warning:#DF9D20;--md-warning-soft:#3F3012;--md-danger:#C57F83;--md-danger-soft:#341E1F;--md-info:#5B9ABD;--md-info-soft:#1C2C36;--md-focus:#3DC2BD;--md-overlay:rgb(0 0 0 / 60%);color-scheme:dark; } }
+:root[data-theme="dark"] { --md-bg:#0F1417;--md-surface:#141B1F;--md-surface-subtle:#1A2328;--md-surface-hover:#202B31;--md-border:#313A3F;--md-border-strong:#48545B;--md-text:#E8EBED;--md-text-secondary:#AEB6B9;--md-text-muted:#8C9397;--md-text-inverse:#0F1417;--md-accent:#3DC2BD;--md-accent-hover:#50C8C4;--md-accent-soft:#193937;--md-accent-border:#2A6F6C;--md-platform-blue:#6097C8;--md-platform-blue-soft:#1A2A37;--md-success:#4FB081;--md-success-soft:#1D3429;--md-warning:#DF9D20;--md-warning-soft:#3F3012;--md-danger:#C57F83;--md-danger-soft:#341E1F;--md-info:#5B9ABD;--md-info-soft:#1C2C36;--md-focus:#3DC2BD;--md-overlay:rgb(0 0 0 / 60%);color-scheme:dark; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--md-bg);color:var(--md-text);font:14px/1.5 Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--md-accent)}
+:focus-visible{outline:2px solid var(--md-focus);outline-offset:2px}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- top bar ---- */
+.topbar{height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--md-surface);border-bottom:1px solid var(--md-border);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:680;font-size:15px;letter-spacing:-.01em;color:var(--md-text);text-decoration:none;white-space:nowrap;width:204px;flex:none;min-height:32px;min-width:32px}
+.brand svg{width:22px;height:22px;stroke:var(--md-accent);stroke-width:2;fill:none}
+.gsearch{flex:1;max-width:540px;display:flex;align-items:center;gap:8px;border:1px solid var(--md-border);border-radius:6px;background:var(--md-bg);padding:0 10px;height:34px;position:relative;color:var(--md-text-muted)}
+.gsearch:focus-within{border-color:var(--md-accent);box-shadow:0 0 0 3px var(--md-accent-soft);background:var(--md-surface)}
+.gsearch input[type=text]{background:none;border:none;outline:none;box-shadow:none;color:var(--md-text);font-size:13px;width:100%;padding:0;height:32px}
+.gsearch kbd{white-space:nowrap}
+kbd{font:500 11px/1 Inter,"Segoe UI",sans-serif;border:1px solid var(--md-border-strong);border-bottom-width:2px;border-radius:4px;padding:2px 5px;color:var(--md-text-secondary);background:var(--md-surface)}
+.gsearch-results{position:absolute;top:40px;left:0;width:100%;background:var(--md-surface);border:1px solid var(--md-border);border-radius:8px;box-shadow:0 8px 24px rgb(16 28 33 / 12%);z-index:30;max-height:360px;overflow-y:auto;display:none;padding:4px}
+.gsearch-results.show{display:block}
+.gsearch-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;text-decoration:none;color:var(--md-text);font-size:13.5px}
+.gsearch-item:hover,.gsearch-item:focus{background:var(--md-accent-soft);outline:none}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ws{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--md-text-secondary)}
+.ws select{width:auto;max-width:200px;height:32px;padding:0 8px;font-size:13px}
+.acct{position:relative}
+.acct>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid transparent;border-radius:6px;padding:4px 8px;font-size:13px;color:var(--md-text-secondary)}
+.acct>summary::-webkit-details-marker{display:none}
+.acct>summary:hover,.acct[open]>summary{background:var(--md-surface-hover);border-color:var(--md-border)}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--md-accent-soft);color:var(--md-accent);display:grid;place-items:center;font-size:11.5px;font-weight:650}
+.acct-menu{position:absolute;right:0;top:40px;width:240px;background:var(--md-surface);border:1px solid var(--md-border);border-radius:8px;box-shadow:0 8px 24px rgb(16 28 33 / 12%);padding:6px;z-index:30}
+.acct-menu .who{padding:8px 10px 10px;border-bottom:1px solid var(--md-border);margin-bottom:4px}
+.acct-menu .who b{display:block;font-size:13.5px}
+.acct-menu .who span{font-size:12px;color:var(--md-text-muted)}
+.acct-menu a,.acct-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px;font-size:13px;color:var(--md-text);text-decoration:none;cursor:pointer;height:auto}
+.acct-menu a:hover,.acct-menu button:hover{background:var(--md-surface-hover)}
+.burger{display:none}
+
+/* ---- navigation (six groups, toggle menus) */
+.app{display:flex}
+aside.side{width:236px;flex:none;height:calc(100vh - 56px);position:sticky;top:56px;overflow-y:auto;background:var(--md-surface-subtle);border-right:1px solid var(--md-border);padding:10px 8px 20px;display:flex;flex-direction:column}
+a.nav{display:flex;align-items:center;gap:9px;text-decoration:none;padding:6px 10px 6px 34px;border-radius:6px;color:var(--md-text-secondary);margin:1px 0;font-size:13.5px;font-weight:500;position:relative}
+a.nav.top-level{padding-left:10px}
+a.nav:hover{background:var(--md-surface-hover);color:var(--md-text)}
+a.nav.active{background:var(--md-accent-soft);color:var(--md-text);font-weight:600}
+a.nav.active::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--md-accent)}
+a.nav .lbl{flex:1}
+.ntag{font-size:11px;font-weight:500;border-radius:10px;padding:0 7px;line-height:18px;border:1px solid var(--md-border);color:var(--md-text-muted);white-space:nowrap}
+.nav-badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--md-danger);color:var(--md-text-inverse);font-size:11px;line-height:18px;text-align:center;font-weight:600}
+details.navgrp{margin-top:6px}
+details.navgrp>summary{list-style:none;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;font-size:13px;font-weight:600;color:var(--md-text);cursor:pointer;user-select:none}
+details.navgrp>summary::-webkit-details-marker{display:none}
+details.navgrp>summary:hover{background:var(--md-surface-hover)}
+details.navgrp>summary .gicon{color:var(--md-text-muted);display:flex}
+details.navgrp.has-active>summary .gicon{color:var(--md-accent)}
+details.navgrp>summary .cnt{font-size:11.5px;font-weight:500;color:var(--md-text-muted)}
+details.navgrp>summary .chev{margin-left:auto;color:var(--md-text-muted);transition:transform .12s}
+details.navgrp[open]>summary .chev{transform:rotate(90deg)}
+.sidebar-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--md-border);font-size:12px;color:var(--md-text-muted)}
+
+/* ---- page ---- */
+main{flex:1;min-width:0;min-height:calc(100vh - 56px)}
+.content{padding:24px 32px 32px;max-width:1440px}
+.crumbs{font-size:12.5px;color:var(--md-text-muted);margin-bottom:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.015em}
+.sub,.label{color:var(--md-text-secondary)}.sub{margin-top:6px;font-size:13.5px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.panel{background:var(--md-surface);border:1px solid var(--md-border);border-radius:8px}
+.card{padding:16px}
+.value{font-size:26px;font-weight:650;margin:6px 0}
+.delta{font-size:11.5px;color:var(--md-success)}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}
+.panel{padding:16px 18px;margin-bottom:16px;overflow-x:auto}
+.panel h2{font-size:16px;margin:0 0 14px;font-weight:600}
+{# text for screen readers only; an h2 that keeps the look of the h3 it replaced (heading order) #}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+{# the hidden text is placed relative to its own cell -- otherwise, in a table that scrolls inside its own box, it escaped
+   the box and widened the whole page on a phone (found by the browser pass) #}
+th:has(> .sr-only),td:has(> .sr-only){position:relative}
+h2.as-h3,.panel h2.as-h3{font-size:1.17em;font-weight:700;margin:1em 0;letter-spacing:normal}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--md-border)}
+.table th{font-size:12px;color:var(--md-text-secondary);font-weight:550;background:var(--md-surface-subtle);white-space:nowrap}
+.table td{font-size:13.5px}
+.table tbody tr:hover{background:var(--md-surface-hover)}
+.table tr:last-child td{border-bottom:0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--md-border)}.row:last-child{border:0}
+.status{display:flex;align-items:center;gap:7px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--md-success)}.dot.warn,.warn.dot{background:var(--md-warning)}.dot.bad,.bad.dot{background:var(--md-danger)}
+.badge{padding:1px 8px;border-radius:10px;background:var(--md-surface-subtle);color:var(--md-text-secondary);font-size:12px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--md-border);white-space:nowrap}
+.badge-pii,.badge-restricted{background:var(--md-danger-soft);color:var(--md-danger);border-color:transparent}
+.badge-confidential{background:var(--md-warning-soft);color:var(--md-warning);border-color:transparent}
+.badge-internal{background:var(--md-surface-subtle);color:var(--md-text-secondary)}
+.badge-public,.badge-good{background:var(--md-success-soft);color:var(--md-success);border-color:transparent}
+.badge-warn{background:var(--md-warning-soft);color:var(--md-warning);border-color:transparent}
+.badge-bad{background:var(--md-danger-soft);color:var(--md-danger);border-color:transparent}
+.badge-accent{background:var(--md-accent-soft);color:var(--md-accent);border-color:transparent}
+.foot{color:var(--md-text-muted);font-size:12px;margin:8px 32px 24px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],input[type=search],input:not([type]),textarea,select{background:var(--md-surface);border:1px solid var(--md-border-strong);color:var(--md-text);border-radius:6px;padding:7px 10px;font:inherit;font-size:13.5px;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--md-accent);box-shadow:0 0 0 3px var(--md-accent-soft)}
+button{background:var(--md-surface);border:1px solid var(--md-border-strong);color:var(--md-text);border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:550}
+button:hover{background:var(--md-surface-hover);border-color:var(--md-text-muted)}
+button.primary{background:var(--md-accent);color:var(--md-text-inverse);border-color:var(--md-accent)}
+button.primary:hover{background:var(--md-accent-hover)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.mono{font-family:Consolas,Monaco,monospace;font-size:12px;color:var(--md-text-secondary)}
+.mock-banner{background:var(--md-warning-soft);border:1px solid var(--md-warning);border-radius:8px;padding:12px 16px;color:var(--md-text);font-size:13.5px;margin-bottom:18px}
+.editable{cursor:pointer}.editable:hover{text-decoration:underline dotted;text-decoration-color:var(--md-text-muted)}
+.tabbar{display:flex;gap:2px;border-bottom:1px solid var(--md-border);margin-bottom:20px;overflow-x:auto}
+.tab{padding:9px 12px;font-size:13.5px;font-weight:500;color:var(--md-text-secondary);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab:hover{color:var(--md-text)}.tab.active{color:var(--md-text);border-bottom-color:var(--md-accent);font-weight:600}
+.bar-track{height:6px;border-radius:3px;background:var(--md-surface-subtle);overflow:hidden}.bar-fill{height:100%;background:var(--md-accent)}
+.pill-btn{font-size:12px;padding:4px 10px;border-radius:6px;min-height:24px;display:inline-flex;align-items:center}
+/* shared components: coverage strip, status words (text + dot, never colour alone), panel header, gap bars */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--md-surface);border:1px solid var(--md-border);border-radius:8px;margin-bottom:20px}
+.strip>div{padding:14px 18px;border-left:1px solid var(--md-border)}.strip>div:first-child{border-left:0}
+.strip .v{font-size:26px;font-weight:650;line-height:1.15}.strip .v small{font-size:15px;font-weight:500;color:var(--md-text-muted)}
+.strip .l{font-size:12.5px;color:var(--md-text-secondary)}.strip .h{font-size:12px;color:var(--md-text-muted)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap;color:var(--md-text-secondary)}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--md-text-muted)}
+.st.ok::before{background:var(--md-success)}.st.warn::before{background:var(--md-warning)}.st.bad::before{background:var(--md-danger)}
+.st.info::before{background:var(--md-info)}.st.sugg::before{background:transparent;border:1.5px solid var(--md-accent)}.st.conf::before{background:var(--md-accent)}
+.panel.flush{padding:0}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--md-border)}
+.panel-h h2{margin:0}.panel-h .hint{font-size:13px;color:var(--md-text-secondary);margin:2px 0 0}
+.panel-b{padding:14px 16px}
+.area{font-size:12px;color:var(--md-text-secondary);border:1px solid var(--md-border);border-radius:10px;padding:1px 8px;white-space:nowrap}
+a.next{font-weight:550;text-decoration:none}a.next:hover{text-decoration:underline}
+.gap+.gap{border-top:1px solid var(--md-border);margin-top:10px;padding-top:10px}
+.gap .gl{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.gap .gl>span{white-space:nowrap}
+.gap .bar-track{margin-top:6px}
+.empty-state{padding:32px 20px;text-align:center}.empty-state h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.empty-state p{margin:0 auto 14px;color:var(--md-text-secondary);max-width:52ch;font-size:13.5px}
+.note{font-size:12.5px;color:var(--md-text-muted)}
+.btn-link{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--md-border-strong);background:var(--md-surface);font-size:13.5px;font-weight:550;color:var(--md-text);text-decoration:none;white-space:nowrap}
+.btn-link:hover{background:var(--md-surface-hover)}
+.btn-link.primary{background:var(--md-accent);border-color:var(--md-accent);color:var(--md-text-inverse)}.btn-link.primary:hover{background:var(--md-accent-hover)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--md-border)}
+.field{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:420px;height:34px;border:1px solid var(--md-border-strong);border-radius:6px;padding:0 10px;background:var(--md-surface);color:var(--md-text-muted)}
+.field:focus-within{border-color:var(--md-accent);box-shadow:0 0 0 3px var(--md-accent-soft)}
+.field input[type=text]{border:0;box-shadow:none;outline:0;padding:0;height:32px;background:none}
+.chip{height:30px;padding:0 11px;border-radius:15px;font-size:13px;font-weight:500;color:var(--md-text-secondary)}
+.chip[aria-pressed="true"]{border-color:var(--md-accent-border);background:var(--md-accent-soft);color:var(--md-text)}
+.fcount{font-size:12.5px;color:var(--md-text-muted);margin-left:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.src{display:inline-flex;align-items:center;font-size:12.5px;color:var(--md-platform-blue);background:var(--md-platform-blue-soft);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.cat-row{cursor:pointer}a.tname{font-weight:600;color:var(--md-text);text-decoration:none}a.tname:hover{color:var(--md-accent);text-decoration:underline}
+.ident{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--md-text-secondary)}
+.ident .sep{width:1px;height:14px;background:var(--md-border)}
+.inspector h3{font-size:13px;font-weight:600;margin:0 0 8px}
+.inspector section+section{border-top:1px solid var(--md-border);margin-top:14px;padding-top:14px}
+.linkrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px}
+.notice{border:1px solid;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13.5px;color:var(--md-text)}
+.notice-ok{background:var(--md-success-soft);border-color:var(--md-success)}
+.notice-error{background:var(--md-danger-soft);border-color:var(--md-danger)}
+.notice-warn{background:var(--md-warning-soft);border-color:var(--md-warning)}
+.notice-info{background:var(--md-info-soft);border-color:var(--md-info)}
+/* an empty table says so clearly -- one centred line instead of a lone grey cell */
+.table td[colspan].label,.table td[colspan] .label:only-child{padding:28px 16px;text-align:center;color:var(--md-text-secondary);font-size:13.5px}
+.panel>.label:only-child{padding:12px 0;text-align:center}
+code,.mono{background:var(--md-surface-subtle);border-radius:4px;padding:0 4px}
+.cols-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:1100px){.cols-main{grid-template-columns:1fr}}
+@media(max-width:860px){.strip{grid-template-columns:1fr 1fr}.strip>div:nth-child(3){border-left:0}.strip>div:nth-child(n+3){border-top:1px solid var(--md-border)}}
+
+{# five cards / a four-column grid by CLASS, so the narrow-screen rules below still apply
+   (an inline grid-template-columns used to override them -- the page scrolled sideways on a phone) #}
+.cards.cards-5{grid-template-columns:repeat(5,1fr)}.grid.grid-4{grid-template-columns:repeat(4,1fr)}.grid.grid-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:950px){.cards,.cards.cards-5{grid-template-columns:repeat(2,1fr)}.grid,.grid.grid-4,.grid.grid-3{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .burger{display:flex;border:0;background:none;padding:6px}
+  .brand{width:auto}
+  aside.side{position:fixed;left:0;top:56px;z-index:25;transform:translateX(-100%);transition:transform .15s;box-shadow:4px 0 16px rgb(16 28 33 / 10%)}
+  aside.side.open{transform:none}
+  .ws span,.gsearch kbd{display:none}
+  .content{padding:18px 16px}
+}
+{# (UX-02): the first Tab stop on every page -- hidden until it has keyboard focus #}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:var(--md-surface);color:var(--md-accent);border:2px solid var(--md-accent);border-radius:6px;padding:8px 12px;font-weight:600;text-decoration:none}
+.skip-link:focus{top:10px}
+main:focus{outline:none}
+.nav-locked{color:var(--md-text-muted);cursor:not-allowed}
+.nav-locked .ntag{margin-left:auto}
+.theme-pick{display:flex;align-items:center;gap:4px;padding:6px 10px;border-top:1px solid var(--md-border);margin-top:4px;font-size:12px;color:var(--md-text-secondary)}
+.theme-pick span{margin-right:auto}
+.acct-menu .theme-pick .theme-opt{display:inline-flex;width:auto;min-height:24px;padding:2px 8px;border:1px solid var(--md-border);border-radius:5px;font-size:12px}
+.acct-menu .theme-pick .theme-opt[aria-pressed="true"]{background:var(--md-accent-soft);border-color:var(--md-accent);color:var(--md-text)}
+{# (UX-05): the required marker -- for the eye; the field's own `required` is what screen readers announce #}
+.req{color:var(--md-danger);margin-left:2px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--md-text-secondary)}
+{# (UX-04): click targets of at least 24x24 px -- checkboxes 20 px with room around them (WCAG 2.5.8's
+   spacing rule); links get a taller click area by padding, which does not move any text #}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:2px}
+main a:not([class*=btn]){padding-block:5px}
+input[type=file]{min-height:32px}
+{# (UX-08): the password show / hide button sits inside the field #}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:64px}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:28px;min-width:52px;padding:0 8px;border:1px solid var(--md-border);border-radius:5px;background:var(--md-surface);color:var(--md-text-secondary);font-size:12px;cursor:pointer}
+{# (UX-01): phones narrower than 480 px -- the logo shows its icon only, the search box and the workspace
+   picker may shrink (before, the top bar kept ~390 px and every page scrolled sideways on 360 / 375 px phones) #}
+@media(max-width:480px){
+  .topbar{gap:8px;padding:0 10px}
+  .brand-name{display:none}
+  .gsearch{min-width:0;padding:0 8px}
+  .gsearch input[type=text]{min-width:0}
+  .ws select{min-width:0;max-width:110px}
+  .top-r{min-width:0;gap:6px}
+  .top{flex-wrap:wrap;gap:10px}            {# a page's title and its buttons wrap instead of pushing past the edge #}
+  .content table{display:block;overflow-x:auto;max-width:100%}   {# a wide table scrolls inside its own box #}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script>
+{# the page's own requests that change something carry the form token -- added here once,
+   so no page script can forget it. Only requests to THIS site get it; reading (GET / HEAD) needs none. #}
+(function () {
+  var token = document.querySelector('meta[name="csrf-token"]').content, plain = window.fetch;
+  window.fetch = function (input, init) {
+    init = init || {};
+    var url = typeof input === 'string' ? input : input.url;
+    var method = (init.method || (typeof input !== 'string' && input.method) || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD' && new URL(url, location.href).origin === location.origin) {
+      var headers = new Headers(init.headers || (typeof input !== 'string' ? input.headers : undefined));
+      if (!headers.has('X-CSRF-Token')) headers.set('X-CSRF-Token', token);
+      init.headers = headers;
+    }
+    return plain.call(this, input, init);
+  };
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>{# (UX-02) #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-connect" viewBox="0 0 24 24"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 01-12 0z"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-discover" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-understand" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 5v16M9 8h6"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 113 1.7c-.6.4-1 .8-1 1.3"/></symbol>
+  <symbol id="i-govern" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+{#- The navigation, (key, address, label, kind).: pages that refuse analysts are kind "admin". kind: "" | "mock" (placeholder page) | "explorer" | "admin" | "unanswered"#}
+{%- set NAV = [
+  ("Connect & run", "connect", [
+    ("connections", "/connections", "Connections", ""),
+    ("data_layers", "/data-layers", "Data Layers", ""),
+    ("your_data_layers", "/your-data-layers", "Your Data Layers", ""),
+    ("transformations", "/transformations", "Transformations", ""),
+    ("schedules", "/schedules", "Schedules", ""),
+    ("asset_building", "/asset-building", "Manual Run", ""),
+    ("runs", "/runs", "Runs", ""),
+    ("quarantine", "/quarantine", "Quarantine", ""),
+    ("implementation", "/implementation", "Run Implementation", ""),
+    ("implementation_journey", "/implementation/journey", "Implementation Journey", "")]),
+  ("Discover", "discover", [
+    ("catalog", "/catalog", "Data Catalog", ""),
+    ("explorer", "/explorer", "Explorer", "explorer"),
+    ("profiling", "/profiling", "Profiling", ""),
+    ("quality", "/data-quality", "Data Quality", ""),
+    ("relationships", "/relationships", "Relationships", ""),
+    ("schema", "/schema-changes", "Schema Changes", ""),
+    ("reference", "/reference", "Profiling & DQ Reference", "")]),
+  ("Understand", "understand", [
+    ("consultant", "/consultant", "Business Understanding", ""),
+    ("semantics", "/semantics", "Semantics", ""),
+    ("metrics", "/metrics", "Metrics", ""),
+    ("vocabulary", "/vocabulary", "Your Business Vocabulary", ""),
+    ("glossary_editor", "/glossary-editor", "Business Glossary", ""),
+    ("glossary_packs", "/glossary-packs", "Pre-built Glossary Packs", ""),
+    ("review_template", "/review-template", "Bulk Review Template", ""),
+    ("mock:Knowledge", "/mock/Knowledge", "Knowledge", "mock"),
+    ("facts", "/facts", "Facts", ""),
+    ("documents", "/documents", "Documents", ""),
+    ("entities", "/entities", "Entities", "admin")]),
+  ("Ask", "ask", [
+    ("ask", "/ask", "Ask MagnifyData", ""),
+    ("unanswered", "/unanswered", "Unanswered Questions", "unanswered"),
+    ("mock:SQL Agent", "/mock/SQL Agent", "SQL Agent", "mock"),
+    ("mock:AI Agents", "/mock/AI Agents", "AI Agents", "mock"),
+    ("mock:History", "/mock/History", "History", "mock")]),
+  ("Govern", "govern", [
+    ("governance", "/governance", "Governance", ""),
+    ("personal_data", "/personal-data", "Personal data", "admin"),
+    ("deletion_requests", "/deletion-requests", "Deletion requests", "admin")]),
+  ("Settings", "settings", [
+    ("workspace", "/workspace", "Workspace", ""),
+    ("ai_layer", "/ai-layer", "AI Configuration", ""),
+    ("cost", "/cost", "Cost", ""),
+    ("mock:Users", "/mock/Users", "Users", "mock"),
+    ("admin_auth_config", "/admin/auth-config", "Auth settings", "admin")])
+] -%}
+{%- set here = active if active else ("mock:" ~ page_title if page_title else "") -%}
+{%- set ns = namespace(group="") -%}
+{%- for gname, gicon, items in NAV -%}{%- for key, href, label, kind in items -%}{%- if key == here -%}{%- set ns.group = gname -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+
+<header class="topbar">
+  <button class="burger" id="nav-burger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side"><svg class="i"><use href="#i-menu"/></svg></button>
+  <a class="brand" href="/" aria-label="MagnifyData home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 12.5v-3M10.5 12.5v-5M13.5 12.5v-2"/></svg><span class="brand-name">MagnifyData</span></a>
+  <div class="gsearch" role="search">
+    <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="text" id="gsearch-input" placeholder="Search tables, columns, connections, terms..." aria-label="Search tables, columns, connections, terms" autocomplete="off">
+    <kbd>Ctrl K</kbd>
+    <div class="gsearch-results" id="gsearch-results"></div>
+  </div>
+  <div class="top-r">
+    <form method="post" action="/set-tenant/{{ active_tenant.tenant_id }}" id="tenant-form" class="ws">
+      <span>Workspace</span>
+      <select name="tenant_id" aria-label="Workspace" onchange="document.getElementById('tenant-form').action='/set-tenant/'+this.value; document.getElementById('tenant-form').submit();">
+        {% for t in all_tenants %}
+        <option value="{{ t.tenant_id }}" {{ 'selected' if t.tenant_id == active_tenant.tenant_id else '' }}>{{ t.tenant_name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <details class="acct">
+      <summary aria-label="Account"><span class="avatar">{{ (current_user.display_name[:1] if current_user and current_user.display_name else '?')|upper }}</span></summary>
+      <div class="acct-menu">
+        <div class="who"><b>{{ current_user.display_name if current_user else '\u2014' }}</b><span>{{ current_user.role if current_user else '' }}</span></div>
+        {% if current_user and current_user.role == 'admin' and '/admin/auth-config' in nav_routes %}<a href="/admin/auth-config">Auth settings</a>{% endif %}
+        <div class="theme-pick" role="group" aria-label="Theme">{# (UX-10) #}
+          <span>Theme</span>
+          <button type="button" class="theme-opt" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-opt" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-opt" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+        <form method="post" action="/logout"><button type="submit" class="pill-btn">Log out</button></form>
+      </div>
+    </details>
+  </div>
+</header>
+
+<div class="app">
+<aside class="side" id="side" aria-label="Main navigation">
+<a class="nav top-level {{ 'active' if here=='overview' else '' }}" href="/" {{ 'aria-current=page' if here=='overview' else '' }}><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Home</span></a>
+{%- for gname, gicon, items in NAV %}
+{%- set shown = [] -%}
+{%- for key, href, label, kind in items -%}
+  {#- (UX-11, the user's decision): an analyst SEES the administrator pages, greyed, with the reason (ui-ux-pro-max
+      `empty-nav-state`) -- was hidden. With sign-in switched off (no user) they stay hidden, as before.#}
+  {#-: only pages this edition has (the open edition has no data layers, schedules, runs, RAID ...)#}
+  {%- if (kind == 'mock' or href in nav_routes) and (kind != 'explorer' or explorer_enabled) and (kind != 'admin' or current_user) -%}{%- set _ = shown.append((key, href, label, kind)) -%}{%- endif -%}
+{%- endfor %}
+<details class="navgrp {{ 'has-active' if gname == ns.group else '' }}" data-group="{{ gname }}" {{ 'open' if gname == ns.group else '' }}>
+  <summary><span class="gicon"><svg class="i" aria-hidden="true"><use href="#i-{{ gicon }}"/></svg></span><span>{{ gname }}</span><span class="cnt">{{ shown|length }}</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+  {%- for key, href, label, kind in shown %}
+  {%- if kind == 'admin' and not (current_user and current_user.role == 'admin') %}
+  <span class="nav nav-locked" aria-disabled="true" title="Only administrators can open this page"><span class="lbl">{{ label }}</span><span class="ntag">Admin only</span></span>
+  {%- else %}
+  <a class="nav {{ 'active' if key == here else '' }}" href="{{ href }}" {{ 'aria-current=page' if key == here else '' }}><span class="lbl">{{ label }}</span>
+    {%- if kind == 'mock' %}<span class="ntag">Placeholder</span>{% endif -%}
+    {%- if kind == 'unanswered' and unanswered_open %} <span class="nav-badge" title="declined questions needing attention">{{ unanswered_open }}</span>{% endif -%}
+  </a>
+  {%- endif %}
+  {%- endfor %}
+</details>
+{%- endfor %}
+<div class="sidebar-foot">{{ active_tenant.tenant_name }}</div>
+</aside>
+<main id="main" tabindex="-1">
+<div class="content">
+{% block crumbs %}{% if page_title %}<div class="crumbs">{{ ns.group ~ ' / ' if ns.group else '' }}{{ page_title }}</div>{% endif %}{% endblock %}
+{% block content %}{% endblock %}
+</div>
+<div class="foot">Pages show live data from this workspace. A page that is not built yet is marked as a placeholder and never shows invented data.</div>
+</main>
+</div>
+<script>
+(function(){
+  {# (Phase 3 S3): escape any value before it goes into the page as HTML -- a table / column
+     connection name carrying HTML must show as TEXT, not run. Same helper the rest of the app uses. #}
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  /* the global search (unchanged behaviour: /search) + Ctrl K / Cmd K to focus it */
+  const input = document.getElementById('gsearch-input');
+  const results = document.getElementById('gsearch-results');
+  let timer = null;
+  input.addEventListener('input', function(){
+    clearTimeout(timer);
+    const q = this.value.trim();
+    if (q.length < 2) { results.classList.remove('show'); results.innerHTML=''; return; }
+    timer = setTimeout(function(){
+      fetch('/search?q=' + encodeURIComponent(q)).then(r => r.json()).then(function(data){
+        if (!data.length) { results.innerHTML = '<div class="gsearch-item" style="color:var(--text-mute);">No results</div>'; }
+        else {
+          results.innerHTML = data.map(function(r){
+            return '<a class="gsearch-item" href="' + esc(r.url) + '"><span>' + esc(r.label) + '</span><span class="badge">' + esc(r.type) + '</span></a>';
+          }).join('');
+        }
+        results.classList.add('show');
+      });
+    }, 200);
+  });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('.gsearch')) results.classList.remove('show');
+    if (!e.target.closest('.acct')) document.querySelectorAll('.acct[open]').forEach(d => d.removeAttribute('open'));
+  });
+  document.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); input.focus(); input.select(); }
+    else if (e.key === 'Escape') { results.classList.remove('show'); document.querySelectorAll('.acct[open]').forEach(d => d.removeAttribute('open')); }
+  });
+  /* navigation groups remember which ones you opened (this browser only); the current page's group is always open */
+  const KEY = 'md_nav_open';
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
+  document.querySelectorAll('details.navgrp').forEach(function(d){
+    if (saved.indexOf(d.dataset.group) >= 0) d.open = true;
+    d.addEventListener('toggle', function(){
+      const open = Array.from(document.querySelectorAll('details.navgrp[open]')).map(x => x.dataset.group);
+      try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {}
+    });
+  });
+  const burger = document.getElementById('nav-burger'), side = document.getElementById('side');
+  burger.addEventListener('click', function(){ side.classList.toggle('open'); burger.setAttribute('aria-expanded', side.classList.contains('open')); });
+})();
+</script>
+<script>
+{# (UX-03): every form that changes something says "Working..." while it is sent, and a second click
+   does not send it again (17 long actions -- profiling, facts, rule runs, the AI layer, ... -- could be started twice).
+   Left alone: forms a page script handles itself (defaultPrevented) and reading forms (GET). The button is disabled only
+   AFTER the browser collected the form, so a button's own name / value is still sent. Buttons come back after the
+   browser's Back button and after 15 s (a form that downloads a file never leaves the page). #}
+(function () {
+  function reset(form) {
+    delete form.dataset.sending;
+    form.removeAttribute('aria-busy');
+    form.querySelectorAll('[data-label]').forEach(function (b) {
+      b.disabled = false;
+      if (b.tagName === 'INPUT') { b.value = b.dataset.label; } else { b.innerHTML = b.dataset.label; }
+      delete b.dataset.label;
+    });
+  }
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || !form || (form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+    if (form.dataset.sending) { e.preventDefault(); return; }
+    form.dataset.sending = '1';
+    form.setAttribute('aria-busy', 'true');
+    var btn = e.submitter || form.querySelector('[type=submit], button:not([type])');
+    setTimeout(function () {
+      if (!btn) return;
+      btn.dataset.label = btn.tagName === 'INPUT' ? btn.value : btn.innerHTML;
+      btn.disabled = true;
+      if (btn.tagName === 'INPUT') { btn.value = 'Working\u2026'; } else { btn.textContent = 'Working\u2026'; }
+    }, 0);
+    setTimeout(function () { reset(form); }, 15000);
+  });
+  window.addEventListener('pageshow', function () { document.querySelectorAll('form[data-sending]').forEach(reset); });
+})();
+</script>
+<script>
+{# (UX-08): every password field gets a Show / Hide button (ui-ux-pro-max `password-toggle`). The button
+   never submits the form; its name stays "Show password" and aria-pressed says whether it is shown. #}
+(function () {
+  document.querySelectorAll('input[type=password]').forEach(function (input) {
+    var wrap = document.createElement('span');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pw-toggle';
+    b.textContent = 'Show';
+    b.setAttribute('aria-label', 'Show password');
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.textContent = show ? 'Hide' : 'Show';
+      b.setAttribute('aria-pressed', String(show));
+      input.focus();
+    });
+    wrap.appendChild(b);
+  });
+})();
+</script>
+<script>
+{# (UX-10): System / Light / Dark from the account menu, kept in this browser. "System" removes the choice
+   and the page follows the computer's setting again. #}
+(function () {
+  var opts = document.querySelectorAll('.theme-opt');
+  function show(choice) { opts.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice)); }); }
+  var saved = null;
+  try { saved = localStorage.getItem('md-theme'); } catch (e) {}
+  show(saved === 'light' || saved === 'dark' ? saved : 'system');
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var choice = b.dataset.themeChoice;
+      try {
+        if (choice === 'system') { localStorage.removeItem('md-theme'); } else { localStorage.setItem('md-theme', choice); }
+      } catch (e) {}
+      if (choice === 'system') { document.documentElement.removeAttribute('data-theme'); }
+      else { document.documentElement.setAttribute('data-theme', choice); }
+      show(choice);
+    });
+  });
+})();
+</script>
+</body>
+</html>

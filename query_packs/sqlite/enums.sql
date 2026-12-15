@@ -1,0 +1,2 @@
+-- query: enums
+-- not supported: SQLite has no enumerated types

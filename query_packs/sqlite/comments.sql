@@ -1,0 +1,2 @@
+-- query: comments
+-- not supported: SQLite has no table or column comments

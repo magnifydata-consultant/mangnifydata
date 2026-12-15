@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top"><div><h1>Not allowed</h1></div></div>
+<div class="notice notice-error" role="alert">{{ reason }}</div>
+<a href="/connections"><button>Back to connections</button></a>
+{% endblock %}

@@ -1,0 +1,252 @@
+{
+ "template_id": "DOC-032",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-032 Data Lineage & Data Flow Maps (DECISIONS.md #428: open evidence -- inside the database only, which views read which tables; #512): from the view definitions the scan stored, each view with the catalogued tables it reads and each table with the views that read it. Column-level lineage and lineage beyond the database are not available in this version. Supports PCI DSS scoping, BCBS 239 and DAMA-DMBOK (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #556)",
+ "document_id": "DOC-032",
+ "title": "Data lineage inside the database",
+ "phase": "Governance: architecture and lineage",
+ "owner_role": "Data architect",
+ "approver_role": "Data governance lead",
+ "related_documents": [
+  "SAR-11",
+  "DOC-022",
+  "DOC-023"
+ ],
+ "evidence": [
+  "view_lineage"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-032.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "views"
+       ],
+       "text": "{views:view|views} catalogued"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "views_with_definition",
+        "views"
+       ],
+       "text": "of {views} with {views:its|their} definition"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "view_links"
+       ],
+       "text": "{view_links:link|links} from views to what they read"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "views_reading_unknown"
+       ],
+       "text": "{views_reading_unknown:view reads|views read} unknown sources"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "views",
+        "views_with_definition"
+       ],
+       "text": "MagnifyData has catalogued {views} {views:view|views} on this connection and read the definitions of {views_with_definition}.",
+       "when_zero": "MagnifyData has catalogued no views on this connection."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "view_links"
+       ],
+       "text": "{view_links} {view_links:link from a view to what it reads was|links from a view to what it reads were} found.",
+       "only_if": "views",
+       "when_zero": "No link from a view to a catalogued table was found."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "views_unresolved",
+      "views_cut_short"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S02",
+   "title": "Scope, how the links are found and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table and view|tables and views} MagnifyData has catalogued on this connection, inside the database only. A link is found when a view's definition, as the database stored it, names a catalogued table or view; tables MagnifyData has not catalogued cannot be recognised, and nothing is read from the database to write this document."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a view or a link makes a new version."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "table": "lineage_source"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S03",
+   "title": "Views and what they read",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "view_lineage"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "views_cut_short"
+       ],
+       "text": "{views_cut_short} view {views_cut_short:definition was|definitions were} cut short when {views_cut_short:it was|they were} read, so other tables {views_cut_short:it reads|they read} may be missing.",
+       "only_if": "views_cut_short"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Observed",
+       "facts": [
+        "views_reading_unknown"
+       ],
+       "text": "{views_reading_unknown} {views_reading_unknown:view names|views name} no table MagnifyData has catalogued.",
+       "only_if": "views_reading_unknown"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "What these views actually read from is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "views_unresolved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S04",
+   "title": "Tables and the views that read them (impact of a change)",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "table_readers"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "view_links"
+       ],
+       "text": "A change to a table or view listed here can affect every view that reads it; a table not listed is read by no catalogued view whose definition was read.",
+       "only_if": "view_links"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "views_unresolved",
+       "owner_role": "Data steward",
+       "affects": [
+        "DOC-032.S03"
+       ],
+       "question": "What do the views whose definitions were cut short, or name no catalogued table, actually read from?",
+       "why": "Without it, a change to their sources can break them without warning.",
+       "topic": "lineage.unresolved_views",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-032.S05",
+   "title": "4. Column-level lineage",
+   "edition": "enterprise",
+   "purpose": "For: which column of each view comes from which column of which table, and through which calculation.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-032.S06",
+   "title": "5. Lineage beyond the database: pipelines, reports and third parties",
+   "edition": "enterprise",
+   "purpose": "For: how data moves from this database through pipelines into reports and to third parties.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

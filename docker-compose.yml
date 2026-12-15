@@ -1,0 +1,80 @@
+# =============================================================================
+# MagnifyData -- OPEN-SOURCE EDITION (Apache-2.0). Set up with ONE command:
+#   Windows:        .\open_setup.ps1          (add -LocalAI for the local model service)
+#   macOS / Linux:  ./open_setup.sh           (add --local-ai)
+# It writes `.env.open` once (random passwords and keys, never shown) and runs
+#   docker compose --env-file .env.open up -d --build
+# It runs BESIDE the full MagnifyData on the same machine without touching it:
+#   its own project name (magnifydata-open), its own database volume, its own port (5001 by default).
+# Services:
+#   postgres : the open edition's own database (PostgreSQL 16 + pgvector), data in the volume `open_pgdata`
+#   app      : the web pages on http://localhost:5001 (this machine only), and every command
+#              (docker compose --env-file .env.open exec app python <script>.py ...)
+#   ollama   : OPTIONAL (profile `local-ai`) -- open-source models on this machine; no port published
+# Versions are pinned.
+# =============================================================================
+name: magnifydata-open
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${BYOD_DB_USER:-magnifydata}
+      POSTGRES_PASSWORD: ${BYOD_DB_PASSWORD:?run open_setup -- it writes .env.open}
+      POSTGRES_DB: ${BYOD_DB_NAME:-magnifydata}
+    volumes:
+      - open_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BYOD_DB_USER:-magnifydata} -d ${BYOD_DB_NAME:-magnifydata}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BYOD_EDITION: open                     # the open edition -- full-version features are off and absent
+      BYOD_DB_HOST: postgres
+      BYOD_DB_PORT: 5432
+      BYOD_DB_NAME: ${BYOD_DB_NAME:-magnifydata}
+      BYOD_DB_USER: ${BYOD_DB_USER:-magnifydata}
+      BYOD_DB_PASSWORD: ${BYOD_DB_PASSWORD:?run open_setup -- it writes .env.open}
+      ENV: docker
+      BYOD_LOCAL_DATA_BASE: /app
+      BYOD_CREDENTIAL_KEY: ${BYOD_CREDENTIAL_KEY:?run open_setup -- it writes .env.open}
+      BYOD_CREDENTIAL_KEY_PREVIOUS: ${BYOD_CREDENTIAL_KEY_PREVIOUS:-}
+      SECRET_KEY: ${SECRET_KEY:?run open_setup -- it writes .env.open}
+      BYOD_UI_EXPLORER: ${BYOD_UI_EXPLORER:-true}            # the Data Explorer (SQL workbench)
+      BYOD_EXPLORER_MODE: ${BYOD_EXPLORER_MODE:-}            # empty = your source databases live; 'landed' = the landed files
+      BYOD_UI_CATALOG_EDITABLE: ${BYOD_UI_CATALOG_EDITABLE:-false}
+      BYOD_AUTH_DISABLED: ${BYOD_AUTH_DISABLED:-true}        # true = no sign-in: the person at this machine is the administrator (this edition has no sign-in)
+      BYOD_UI_DEBUG: "false"
+      BYOD_OLLAMA_URL: http://ollama:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # a database on this machine is reached as host.docker.internal
+    ports:
+      - "127.0.0.1:${MAGNIFYDATA_OPEN_PORT:-5001}:5000"   # this machine only
+    volumes:
+      - ./exports:/app/exports
+      # landed data (Manual Run -> Ingestion) in the byod_data folder beside this file -- it survives
+      # updates and restarts (inside the container it was lost whenever the container was recreated)
+      - ./byod_data:/app/byod_data
+
+  ollama:
+    image: ollama/ollama:0.40.1
+    profiles: ["local-ai"]
+    restart: unless-stopped
+    volumes:
+      - open_models:/root/.ollama
+
+volumes:
+  open_pgdata:
+  open_models:

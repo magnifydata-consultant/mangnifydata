@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('md-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+  <title>Sign in &mdash; MagnifyData</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    {# (UX-09): the stand-alone sign-in page carries the SAME theme tokens as the layout (base.html) #}
+    :root { --md-accent: #157773; --md-accent-hover: #116965; --md-accent-soft: #E4F2F0; --md-bg: #F6F7F8; --md-border: #DCE1E4; --md-border-strong: #C4CDD2; --md-danger: #B83D45; --md-danger-soft: #FBECEE; --md-surface: #FFFFFF; --md-surface-hover: #F7F9F9; --md-text: #182329; --md-text-muted: #626E75; --md-text-secondary: #53636B; --md-text-inverse: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --md-accent:#3DC2BD;--md-accent-hover:#50C8C4;--md-accent-soft:#193937;--md-bg:#0F1417;--md-border:#313A3F;--md-border-strong:#48545B;--md-danger:#C57F83;--md-danger-soft:#341E1F;--md-surface:#141B1F;--md-surface-hover:#202B31;--md-text:#E8EBED;--md-text-muted:#8C9397;--md-text-secondary:#AEB6B9;--md-text-inverse:#0F1417;color-scheme:dark; } }
+    :root[data-theme="dark"] { --md-accent:#3DC2BD;--md-accent-hover:#50C8C4;--md-accent-soft:#193937;--md-bg:#0F1417;--md-border:#313A3F;--md-border-strong:#48545B;--md-danger:#C57F83;--md-danger-soft:#341E1F;--md-surface:#141B1F;--md-surface-hover:#202B31;--md-text:#E8EBED;--md-text-muted:#8C9397;--md-text-secondary:#AEB6B9;--md-text-inverse:#0F1417;color-scheme:dark; }
+
+    /* the Enterprise Hybrid 2.0 tokens (THEME_SPECIFICATION.md) */
+    body { font: 14px/1.5 Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--md-bg); color: var(--md-text); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+    .box { background: var(--md-surface); border: 1px solid var(--md-border); border-radius: 8px; padding: 32px; width: 360px; max-width: 100%; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 680; font-size: 15px; margin-bottom: 20px; }
+    .brand svg { width: 22px; height: 22px; stroke: var(--md-accent); stroke-width: 2; fill: none; stroke-linecap: round; }
+    h1 { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 4px; }
+    .sub { color: var(--md-text-secondary); font-size: 13.5px; margin-bottom: 20px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid var(--md-border-strong); background: var(--md-surface); color: var(--md-text); font: inherit; }
+    input:focus { outline: none; border-color: var(--md-accent); box-shadow: 0 0 0 3px var(--md-accent-soft); }
+    button { width: 100%; height: 36px; border-radius: 6px; border: 1px solid var(--md-accent); background: var(--md-accent); color: var(--md-text-inverse); font: inherit; font-weight: 550; cursor: pointer; margin-bottom: 8px; }
+    button:hover { background: var(--md-accent-hover); }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--md-accent); outline-offset: 2px; }
+    .sso-btn { background: var(--md-surface); border: 1px solid var(--md-border-strong); color: var(--md-text); }
+    {# visible field labels; the sign-on links look like buttons (a button inside a link is announced twice) #}
+    .req { color: var(--md-danger); margin-left: 2px; font-weight: 600; }
+    .pw-wrap { position: relative; display: block; }
+    .pw-wrap input { padding-right: 64px; }
+    .pw-toggle { position: absolute; right: 4px; top: 5px; width: auto; height: 28px; min-width: 52px; padding: 0 8px; margin: 0;
+                 border: 1px solid var(--md-border-strong); border-radius: 5px; background: var(--md-surface); color: var(--md-text-secondary); font-size: 12px; }
+    .pw-toggle:hover { background: var(--md-surface-hover); }
+    .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--md-text); margin: 10px 0 4px; }
+    a.sso-btn { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 36px;
+                border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 8px; }
+    .sso-btn:hover { background: var(--md-surface-hover); }
+    .error { background: var(--md-danger-soft); border: 1px solid var(--md-danger); color: var(--md-text); padding: 8px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 14px; }
+    .divider { text-align: center; color: var(--md-text-muted); font-size: 12px; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <main class="box">{# the page's main region (landmarks) #}
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 12.5v-3M10.5 12.5v-5M13.5 12.5v-2"/></svg>MagnifyData</div>
+    <h1>Sign in</h1>
+    <div class="sub">MagnifyData BYOD platform</div>
+
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+
+    {% if config.password_enabled %}
+    <form method="post" action="/login/password">
+      <label class="field-label" for="login-email">Email<span class="req" aria-hidden="true">*</span></label>{# visible labels, not placeholders #}
+      <input type="email" id="login-email" name="email" autocomplete="username" required>
+      <label class="field-label" for="login-password">Password<span class="req" aria-hidden="true">*</span></label>
+      <input type="password" id="login-password" name="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    {% endif %}
+
+    {% if config.password_enabled and (config.google_sso_enabled or config.microsoft_sso_enabled) %}
+    <div class="divider">or</div>
+    {% endif %}
+
+    {% if config.google_sso_enabled %}
+    <a href="/login/google" class="sso-btn">Continue with Google</a>
+    {% endif %}
+    {% if config.microsoft_sso_enabled %}
+    <a href="/login/microsoft" class="sso-btn">Continue with Microsoft</a>
+    {% endif %}
+
+    {% if not config.password_enabled and not config.google_sso_enabled and not config.microsoft_sso_enabled %}
+    <div class="error">No login method is currently enabled for this deployment. Ask an administrator to turn one on in the sign-in settings.</div>
+    {% endif %}
+  </main>
+<script>
+{# (UX-08): every password field gets a Show / Hide button (ui-ux-pro-max `password-toggle`). The button
+   never submits the form; its name stays "Show password" and aria-pressed says whether it is shown. #}
+(function () {
+  document.querySelectorAll('input[type=password]').forEach(function (input) {
+    var wrap = document.createElement('span');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pw-toggle';
+    b.textContent = 'Show';
+    b.setAttribute('aria-label', 'Show password');
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.textContent = show ? 'Hide' : 'Show';
+      b.setAttribute('aria-pressed', String(show));
+      input.focus();
+    });
+    wrap.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+ "about": "DECISIONS.md #539: the Synthea question set for measuring a model. Each question has a REFERENCE query on Synthea; a model's answer counts when its RESULT matches the reference's: the same number of rows and the same numbers in them (rounded to 2 decimals; order, column names and labels ignored). Only business columns -- no names, no health data -- so masking cannot change any model's score. 'tables' are the tables search should find (one of them in the top three).",
+ "name": "synthea-v1",
+ "needs_tables": ["patients", "encounters", "payers", "providers", "medications"],
+ "questions": [
+  {"q": "How many patients are there?", "sql": "SELECT COUNT(*) FROM patients", "tables": ["patients"]},
+  {"q": "How many encounters are there in total?", "sql": "SELECT COUNT(*) FROM encounters", "tables": ["encounters"]},
+  {"q": "What is the total claim cost of encounters by payer?", "sql": "SELECT p.name, SUM(e.total_claim_cost) FROM encounters e JOIN payers p ON e.payer = p.id GROUP BY p.name", "tables": ["encounters", "payers"]},
+  {"q": "What is the total medication cost by payer?", "sql": "SELECT p.name, SUM(m.totalcost) FROM medications m JOIN payers p ON m.payer = p.id GROUP BY p.name", "tables": ["medications", "payers"]},
+  {"q": "What is the average total claim cost per encounter?", "sql": "SELECT AVG(total_claim_cost) FROM encounters", "tables": ["encounters"]},
+  {"q": "How many encounters are there per encounter class?", "sql": "SELECT encounterclass, COUNT(*) FROM encounters GROUP BY encounterclass", "tables": ["encounters"]},
+  {"q": "How many providers are there per speciality?", "sql": "SELECT speciality, COUNT(*) FROM providers GROUP BY speciality", "tables": ["providers"]},
+  {"q": "What is the total payer coverage of all encounters?", "sql": "SELECT SUM(payer_coverage) FROM encounters", "tables": ["encounters"]}
+ ]
+}

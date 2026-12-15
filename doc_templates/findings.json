@@ -1,0 +1,744 @@
+{
+ "about": "DECISIONS.md #551 / #553: the reviewed catalogue of FINDING KINDS for the documents' writing layer. Each kind: a fixed rank (lower = more important), the condition from the facts (only_if: the fact is not zero; only_if_less: the first fact is smaller than the second), the title, WHAT WE FOUND (a claim from facts, as in any template), WHY IT MATTERS and WHAT TO DO (fixed, reviewed wording -- Recommendation claims: no fact, no typed number). Change the wording here, reviewed, never per document.",
+ "version": "5",
+ "kinds": {
+  "no_owner": {
+   "rank": 10,
+   "only_if": "tables_without_owner",
+   "title": "No one owns the data, and little explains it",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "tables_without_owner",
+     "tables",
+     "tables_without_description",
+     "columns_without_comment"
+    ],
+    "text": "{tables_without_owner} of {tables} {tables:table has|tables have} no owner; {tables_without_description} {tables_without_description:has|have} no description, and {columns_without_comment} {columns_without_comment:column has|columns have} no comment in the source."
+   },
+   "why": "Without an owner no one can approve a definition, a data contract or a fix; without descriptions every report depends on someone guessing what a column means.",
+   "todo": "Name an owner for each table, starting with the largest ones shown under \"The data in numbers\"."
+  },
+  "relationships_unconfirmed": {
+   "rank": 20,
+   "only_if": "value_proposals",
+   "title": "The links between tables are not confirmed",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "value_proposals",
+     "declared_relationships"
+    ],
+    "text": "MagnifyData found {value_proposals} {value_proposals:relationship|relationships} by matching values, waiting for a person to confirm {value_proposals:it|them}; the database itself declares {declared_relationships}."
+   },
+   "why": "Every report that combines tables relies on these links; an unconfirmed one can silently double or drop rows.",
+   "todo": "The data owner confirms or rejects each proposed relationship on the Relationships page."
+  },
+  "personal_unreviewed": {
+   "rank": 30,
+   "only_if": "pii_columns_candidate",
+   "title": "Personal data is not reviewed",
+   "found": {
+    "label": "Derived",
+    "facts": [
+     "pii_columns_candidate"
+    ],
+    "text": "{pii_columns_candidate} {pii_columns_candidate:column looks|columns look} like personal data, and no one has reviewed {pii_columns_candidate:it|them} yet."
+   },
+   "why": "Personal data decides who may see what, how long it is kept and what the law requires; until it is reviewed, nothing protects it.",
+   "todo": "The privacy owner reviews the suggested columns and confirms which of them hold personal data."
+  },
+  "keys_missing": {
+   "rank": 40,
+   "only_if_less": [
+    "tables_with_key",
+    "tables"
+   ],
+   "title": "Some tables have no key",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "tables_with_key",
+     "tables"
+    ],
+    "text": "Only {tables_with_key} of the {tables} {tables:table declares|tables declare} a primary key."
+   },
+   "why": "Without a key nothing stops the same record being stored twice, and nothing tells another table which row it points to.",
+   "todo": "Decide a key for each table that has none, with the people who load it."
+  },
+  "duplicate_rows": {
+   "rank": 50,
+   "only_if": "duplicate_rows",
+   "title": "Some rows are stored twice",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "tables_with_duplicates",
+     "duplicate_rows"
+    ],
+    "text": "{tables_with_duplicates} {tables_with_duplicates:table holds|tables hold} identical rows, {duplicate_rows} {duplicate_rows:row|rows} in all."
+   },
+   "why": "Duplicates inflate every count and total built on these tables.",
+   "todo": "Find where the duplicates are loaded and remove them at the source."
+  },
+  "credential_unencrypted": {
+   "rank": 3,
+   "only_if": "credential_unencrypted",
+   "title": "The login to the source is stored unencrypted",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "credential_unencrypted"
+    ],
+    "text": "MagnifyData holds the login to this source without encryption."
+   },
+   "why": "Anyone who can read MagnifyData's own database can read the login, and with it the source.",
+   "todo": "Enter the login again on the Connections page, so that it is stored encrypted."
+  },
+  "tls_weak": {
+   "rank": 4,
+   "only_if": "tls_weak",
+   "title": "The connection to the source is not fully protected",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "tls_mode"
+    ],
+    "text": "Encryption in transit to the source is set to: {tls_mode}."
+   },
+   "why": "Without encryption and a checked server certificate, data and logins can be read or redirected on the way.",
+   "todo": "Always encrypt the connection and check the server's certificate, with the people who run the source."
+  },
+  "no_steward": {
+   "rank": 12,
+   "only_if": "tables_without_steward",
+   "title": "No one looks after the data day to day",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "tables_without_steward",
+     "tables"
+    ],
+    "text": "{tables_without_steward} of {tables} {tables:table has|tables have} no steward."
+   },
+   "why": "A steward answers questions about the data and keeps its definitions and rules current; without one, they drift.",
+   "todo": "Name a steward for each table, beside its owner."
+  },
+  "tables_unclassified": {
+   "rank": 25,
+   "only_if": "tables_unclassified",
+   "title": "Some tables have no classification",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "tables_unclassified",
+     "tables"
+    ],
+    "text": "{tables_unclassified} of {tables} {tables:table has|tables have} no classification."
+   },
+   "why": "The classification decides who may see a table and how it is protected; without one, nothing is decided.",
+   "todo": "Classify every table, starting with those that hold personal data."
+  },
+  "columns_class_not_set": {
+   "rank": 32,
+   "only_if": "columns_class_not_set",
+   "title": "Some columns have no classification",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "columns_class_not_set"
+    ],
+    "text": "{columns_class_not_set} {columns_class_not_set:column has|columns have} no classification."
+   },
+   "why": "Access is decided column by column; a column without a classification is protected by guesswork.",
+   "todo": "Confirm or correct the suggested classification of each column."
+  },
+  "allowed_value_conflicts": {
+   "rank": 35,
+   "only_if": "allowed_value_conflicts",
+   "title": "Some columns hold values their description does not allow",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "allowed_value_conflicts"
+    ],
+    "text": "{allowed_value_conflicts} {allowed_value_conflicts:column holds|columns hold} values its comment does not list."
+   },
+   "why": "Either the description or the data is wrong; reports that trust the description will miscount.",
+   "todo": "For each such column, decide which values are allowed and correct the description or the data."
+  },
+  "dq_rules_failing": {
+   "rank": 36,
+   "only_if": "dq_rules_failing",
+   "title": "Some quality rules fail",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "dq_rules_failing",
+     "dq_rules_run"
+    ],
+    "text": "{dq_rules_failing} of {dq_rules_run} {dq_rules_run:rule|rules} that ran failed on {dq_rules_run:its|their} latest run."
+   },
+   "why": "A failing rule means rows that break an agreed expectation reach every report built on them.",
+   "todo": "The rule's owner looks at the failing rows and fixes them at the source, or corrects the rule."
+  },
+  "contract_files_invalid": {
+   "rank": 42,
+   "only_if_less": [
+    "odcs_files_valid",
+    "odcs_files"
+   ],
+   "title": "Some contract files do not pass the standard's checks",
+   "found": {
+    "label": "Derived",
+    "facts": [
+     "odcs_files_valid",
+     "odcs_files"
+    ],
+    "text": "Only {odcs_files_valid} of {odcs_files} contract {odcs_files:file passes|files pass} the ODCS schema."
+   },
+   "why": "A contract file that does not pass the standard cannot be read by the tools that enforce contracts.",
+   "todo": "Regenerate the contracts after the evidence they lack is recorded, and check them again."
+  },
+  "standalone_tables": {
+   "rank": 45,
+   "only_if": "standalone_tables",
+   "title": "Some tables are linked to no other",
+   "found": {
+    "label": "Derived",
+    "facts": [
+     "standalone_tables"
+    ],
+    "text": "{standalone_tables} {standalone_tables:table stands|tables stand} alone, linked to no other table."
+   },
+   "why": "A table that links to nothing cannot be combined with the rest; it is either a gap in the relationships or data no one uses with the rest.",
+   "todo": "Confirm whether each one should link to another table, and record the link."
+  },
+  "dq_rules_suggested": {
+   "rank": 46,
+   "only_if": "dq_rules_suggested",
+   "title": "Suggested quality rules wait for a decision",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "dq_rules_suggested"
+    ],
+    "text": "{dq_rules_suggested} {dq_rules_suggested:rule was|rules were} suggested from the profile and {dq_rules_suggested:is|are} not reviewed yet."
+   },
+   "why": "A suggested rule checks nothing until someone agrees to it.",
+   "todo": "Review the suggested rules: agree the ones that matter, with a severity and an owner, and reject the rest."
+  },
+  "dq_rules_without_owner": {
+   "rank": 47,
+   "only_if": "dq_rules_without_owner",
+   "title": "Some quality rules have no owner",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "dq_rules_without_owner"
+    ],
+    "text": "{dq_rules_without_owner} quality {dq_rules_without_owner:rule has|rules have} no owner."
+   },
+   "why": "When a rule without an owner fails, no one is responsible for acting on it.",
+   "todo": "Give each rule an owner, normally the owner of its table."
+  },
+  "undocumented_columns": {
+   "rank": 55,
+   "only_if": "columns_without_comment",
+   "title": "Columns are not described",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "columns_without_comment",
+     "columns"
+    ],
+    "text": "{columns_without_comment} of {columns} {columns:column carries|columns carry} no comment in the source."
+   },
+   "why": "Without a description, the meaning of a column rests on its name and on what someone remembers.",
+   "todo": "Add a short description to each column, starting with the ones reports use."
+  },
+  "flows_failed": {
+   "rank": 8,
+   "only_if": "flows_failed",
+   "title": "Some flows failed",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "flows_failed"
+    ],
+    "text": "{flows_failed} {flows_failed:flow|flows} failed on {flows_failed:its|their} last run."
+   },
+   "why": "Data from a failed flow is missing or out of date in everything built on it.",
+   "todo": "Find out why each flow failed, fix the cause and run it again."
+  },
+  "outputs_held": {
+   "rank": 34,
+   "only_if": "arch_outputs_held",
+   "title": "Some layer outputs are held",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "arch_outputs_held"
+    ],
+    "text": "{arch_outputs_held} layer {arch_outputs_held:output is|outputs are} held, not released."
+   },
+   "why": "A held output is not used by anything after it, so the people who rely on it see old data.",
+   "todo": "Decide for each held output why it is held and who may release it."
+  },
+  "glossary_no_definition": {
+   "rank": 52,
+   "only_if": "glossary_terms_no_definition",
+   "title": "Some business terms have no definition",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "glossary_terms_no_definition"
+    ],
+    "text": "{glossary_terms_no_definition} {glossary_terms_no_definition:term has|terms have} no definition."
+   },
+   "why": "A term without a definition means different things to different people, and to the AI.",
+   "todo": "Write a definition for each term, with the people who use it."
+  },
+  "glossary_drafts": {
+   "rank": 53,
+   "only_if": "glossary_terms_draft",
+   "title": "Some business terms are not agreed",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "glossary_terms_draft"
+    ],
+    "text": "{glossary_terms_draft} {glossary_terms_draft:term is a draft|terms are drafts}, not agreed."
+   },
+   "why": "Reports and the AI should not rely on a definition no one has agreed.",
+   "todo": "Agree or reject each draft term."
+  },
+  "glossary_links_pending": {
+   "rank": 54,
+   "only_if": "glossary_links_pending",
+   "title": "Links between terms and data wait for review",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "glossary_links_pending"
+    ],
+    "text": "{glossary_links_pending} {glossary_links_pending:link between a term and the data waits|links between terms and the data wait} for review."
+   },
+   "why": "Until a link is reviewed, a question asked in business words may reach the wrong column.",
+   "todo": "Review each proposed link on the Glossary page."
+  },
+  "glossary_unlinked": {
+   "rank": 56,
+   "only_if": "glossary_terms_unlinked",
+   "title": "Some business terms are linked to no data",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "glossary_terms_unlinked"
+    ],
+    "text": "{glossary_terms_unlinked} {glossary_terms_unlinked:term is|terms are} not linked to any data."
+   },
+   "why": "A term linked to no data cannot be used to answer a question.",
+   "todo": "Link each term to the column or metric it describes."
+  },
+  "sources_unscheduled": {
+   "rank": 57,
+   "only_if": "sources_unscheduled",
+   "title": "Some data sources are read by hand only",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "sources_unscheduled"
+    ],
+    "text": "{sources_unscheduled} {sources_unscheduled:data source has|data sources have} no schedule for reading it."
+   },
+   "why": "A source read only by hand is only as current as the last time someone remembered.",
+   "todo": "Decide for each data source how often it should be read."
+  },
+  "flows_unscheduled": {
+   "rank": 58,
+   "only_if": "flows_unscheduled",
+   "title": "Some flows have no schedule",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "flows_unscheduled"
+    ],
+    "text": "{flows_unscheduled} {flows_unscheduled:flow has|flows have} no schedule."
+   },
+   "why": "A flow without a schedule runs only when someone remembers to start it.",
+   "todo": "Decide for each flow whether it should run on a schedule."
+  },
+  "flows_paused": {
+   "rank": 59,
+   "only_if": "flows_paused",
+   "title": "Some flows are paused",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "flows_paused"
+    ],
+    "text": "{flows_paused} {flows_paused:flow is|flows are} paused or stopped."
+   },
+   "why": "A paused flow delivers nothing until someone restarts it.",
+   "todo": "Restart each paused flow, or record that it is retired."
+  },
+  "raid_unrecorded": {
+   "rank": 60,
+   "only_if": "raid_not_recorded",
+   "title": "Some open entries have no owner or date",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "raid_not_recorded"
+    ],
+    "text": "{raid_not_recorded} open {raid_not_recorded:entry has|entries have} no owner or no due date."
+   },
+   "why": "An entry without an owner or a date is never acted on; it waits until it becomes a problem.",
+   "todo": "Give each open entry an owner and a date at the next review."
+  },
+  "systems_off": {
+   "rank": 61,
+   "only_if": "systems_off",
+   "title": "Some systems are switched off",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "systems_off"
+    ],
+    "text": "{systems_off} {systems_off:system is|systems are} switched off in MagnifyData."
+   },
+   "why": "Data from a switched-off system is not read; what depends on it goes out of date.",
+   "todo": "Switch each one back on, or record that the system is retired."
+  },
+  "layers_undescribed": {
+   "rank": 62,
+   "only_if": "arch_layers_undescribed",
+   "title": "Some layers are not described",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "arch_layers_undescribed"
+    ],
+    "text": "{arch_layers_undescribed} {arch_layers_undescribed:layer has|layers have} no description."
+   },
+   "why": "Without a description no one knows what belongs in a layer and what does not.",
+   "todo": "Write what each layer is for and what it may contain."
+  },
+  "questions_unanswered": {
+   "rank": 65,
+   "only_if": "questions_open",
+   "title": "Questions wait for an answer",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "questions_open"
+    ],
+    "text": "{questions_open} {questions_open:question is|questions are} still open."
+   },
+   "why": "Each open question leaves part of the documents resting on an assumption.",
+   "todo": "Answer the questions on the Questions page; \"don't know\" is a valid answer and is recorded."
+  },
+  "dq_issues_unresolved": {
+   "rank": 37,
+   "title": "Quality issues are not resolved",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "dq_issues_unresolved"
+    ],
+    "text": "{dq_issues_unresolved} quality {dq_issues_unresolved:issue is|issues are} not resolved."
+   },
+   "why": "Each unresolved issue is a known problem in the data that every report built on it still carries.",
+   "todo": "Give each issue an owner and a date, and close it when the cause is fixed.",
+   "only_if": "dq_issues_unresolved"
+  },
+  "dq_issues_open": {
+   "rank": 38,
+   "title": "Some rules have open issues",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "dq_issues_open"
+    ],
+    "text": "{dq_issues_open} {dq_issues_open:rule has|rules have} an open issue."
+   },
+   "why": "An open issue means a rule found rows that break it and nothing has been done yet.",
+   "todo": "The rule's owner looks into each open issue and fixes it at the source.",
+   "only_if": "dq_issues_open"
+  },
+  "tables_not_profiled": {
+   "rank": 39,
+   "title": "Some tables were never measured",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "tables_profiled",
+     "tables"
+    ],
+    "text": "Only {tables_profiled} of {tables} {tables:table was|tables were} profiled."
+   },
+   "why": "A table that was not profiled has no measured quality: nothing is known about its gaps or duplicates.",
+   "todo": "Profile the remaining tables before relying on them.",
+   "only_if_less": [
+    "tables_profiled",
+    "tables"
+   ]
+  },
+  "views_unresolved": {
+   "rank": 43,
+   "title": "Some views read from unknown sources",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "views_reading_unknown"
+    ],
+    "text": "{views_reading_unknown} {views_reading_unknown:view names|views name} sources MagnifyData could not find."
+   },
+   "why": "Until it is known what a view reads, a change to a table can break it without warning.",
+   "todo": "Confirm what each of these views reads from, with the people who wrote them.",
+   "only_if": "views_reading_unknown"
+  },
+  "views_cut_short": {
+   "rank": 44,
+   "title": "Some view definitions are incomplete",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "views_cut_short"
+    ],
+    "text": "{views_cut_short} view {views_cut_short:definition was|definitions were} cut short by the source."
+   },
+   "why": "A view whose definition is incomplete cannot be traced; what it reads stays unknown.",
+   "todo": "Read the full definition of each view from the source and record it.",
+   "only_if": "views_cut_short"
+  },
+  "assets_not_measured": {
+   "rank": 48,
+   "title": "Some assets are not measured",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "assets_not_measured",
+     "tables"
+    ],
+    "text": "{assets_not_measured} of {tables} {tables:asset is|assets are} not measured."
+   },
+   "why": "An asset with no measured size or freshness cannot be planned for or watched.",
+   "todo": "Profile the assets that are not measured yet.",
+   "only_if": "assets_not_measured"
+  },
+  "freshness_failing": {
+   "rank": 33,
+   "title": "Some assets are out of date",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "assets_freshness_failing"
+    ],
+    "text": "{assets_freshness_failing} {assets_freshness_failing:asset fails|assets fail} {assets_freshness_failing:its|their} freshness check."
+   },
+   "why": "Stale data looks current in every report built on it, unless someone checks the date.",
+   "todo": "Find why each asset is not refreshed in time, and fix the load.",
+   "only_if": "assets_freshness_failing"
+  },
+  "no_domain": {
+   "rank": 49,
+   "title": "Some assets belong to no business domain",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "tables_without_domain",
+     "tables"
+    ],
+    "text": "{tables_without_domain} of {tables} {tables:asset has|assets have} no business domain."
+   },
+   "why": "Without a domain no one knows which part of the business an asset serves, or who should decide about it.",
+   "todo": "Assign each asset to its business domain.",
+   "only_if": "tables_without_domain"
+  },
+  "columns_without_meaning": {
+   "rank": 51,
+   "title": "Columns have no recorded meaning",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "columns_without_meaning",
+     "columns"
+    ],
+    "text": "{columns_without_meaning} of {columns} {columns:column has|columns have} no meaning recorded."
+   },
+   "why": "Without a recorded meaning, each reader decides for themselves what a column holds.",
+   "todo": "Record the meaning of each column, starting with the ones reports use.",
+   "only_if": "columns_without_meaning"
+  },
+  "ai_pii": {
+   "rank": 5,
+   "only_if": "ai_pii_columns",
+   "title": "Personal data is approved for the AI",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "ai_pii_columns"
+    ],
+    "text": "{ai_pii_columns} {ai_pii_columns:column holds|columns hold} personal data and {ai_pii_columns:is|are} approved for use by the AI."
+   },
+   "why": "Personal data given to an AI model leaves the control of the people it is about; the law may require a reason and a record.",
+   "todo": "Confirm for each such column that the AI may use it, and why; withdraw the approval otherwise."
+  },
+  "ai_sensitive": {
+   "rank": 7,
+   "only_if": "ai_sensitive_class_columns",
+   "title": "Sensitive columns are approved for the AI",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "ai_sensitive_class_columns"
+    ],
+    "text": "{ai_sensitive_class_columns} {ai_sensitive_class_columns:column classified Confidential or Restricted is|columns classified Confidential or Restricted are} approved for use by the AI."
+   },
+   "why": "A column classified as sensitive was meant to be protected; approving it for the AI works against that.",
+   "todo": "Review each approval against the column's classification."
+  },
+  "pii_open": {
+   "rank": 13,
+   "only_if": "pii_columns_open",
+   "title": "Personal data is visible to everyone",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "pii_columns_open"
+    ],
+    "text": "{pii_columns_open} personal-data {pii_columns_open:column is|columns are} visible to every role."
+   },
+   "why": "Anyone who can open the data can read these values; nothing narrows who sees personal data.",
+   "todo": "Classify each one high enough that only the people who need it can see it."
+  },
+  "pii_class_too_low": {
+   "rank": 14,
+   "only_if": "pii_columns_public",
+   "title": "Personal data is classified Public",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "pii_columns_public"
+    ],
+    "text": "{pii_columns_public} {pii_columns_public:column holds|columns hold} personal data but {pii_columns_public:is|are} enforced as Public, the lowest class."
+   },
+   "why": "A role allowed only public data sees these columns unmasked; the class is too low for personal data.",
+   "todo": "Raise each one to the class personal data needs."
+  },
+  "ai_unattributed": {
+   "rank": 26,
+   "only_if": "ai_unattributed_approvals",
+   "title": "Some AI approvals have no approver",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "ai_unattributed_approvals"
+    ],
+    "text": "{ai_unattributed_approvals} AI {ai_unattributed_approvals:approval has|approvals have} no approver recorded."
+   },
+   "why": "An approval no one is recorded as giving cannot be questioned or withdrawn by the right person.",
+   "todo": "Find who approved each one and record it, or withdraw the approval."
+  },
+  "class_unknown_level": {
+   "rank": 27,
+   "only_if": "columns_class_unknown_level",
+   "title": "Some classifications are not a known level",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "columns_class_unknown_level"
+    ],
+    "text": "{columns_class_unknown_level} {columns_class_unknown_level:column has|columns have} a classification that is none of the four levels."
+   },
+   "why": "A level the system does not know is enforced as nothing in particular.",
+   "todo": "Map each one to one of the four levels."
+  },
+  "code_lists_unlisted": {
+   "rank": 28,
+   "only_if": "code_lists_with_unlisted_values",
+   "title": "Some code lists hold values they do not list",
+   "found": {
+    "label": "Measured",
+    "facts": [
+     "code_lists_with_unlisted_values"
+    ],
+    "text": "{code_lists_with_unlisted_values} code {code_lists_with_unlisted_values:list holds|lists hold} values that are not in the list."
+   },
+   "why": "Values outside the list are either mistakes in the data or a list that is out of date; reports grouping by the list will miss them.",
+   "todo": "Decide for each unlisted value whether to add it to the list or correct the data."
+  },
+  "log_unowned": {
+   "rank": 29,
+   "only_if": "log_no_owner",
+   "title": "Some quality issues have no owner",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "log_no_owner"
+    ],
+    "text": "{log_no_owner} {log_no_owner:entry in the issue log has|entries in the issue log have} no owner."
+   },
+   "why": "An issue without an owner is not worked on.",
+   "todo": "Give each entry an owner."
+  },
+  "pii_encryption_off": {
+   "rank": 31,
+   "only_if": "pii_columns_encryption_off",
+   "title": "Some personal data is stored unencrypted",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "pii_columns_encryption_off"
+    ],
+    "text": "{pii_columns_encryption_off} personal-data {pii_columns_encryption_off:column is|columns are} not encrypted when landed."
+   },
+   "why": "Personal data stored without encryption can be read by anyone who reaches the storage.",
+   "todo": "Decide for each column whether it should be encrypted when landed."
+  },
+  "referenced_without_key": {
+   "rank": 41,
+   "only_if": "referenced_without_key",
+   "title": "Tables that others point to have no key",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "referenced_without_key"
+    ],
+    "text": "{referenced_without_key} {referenced_without_key:table is|tables are} referred to by others but {referenced_without_key:has|have} no primary key."
+   },
+   "why": "Other tables point to rows here, but nothing guarantees a row is unique; a link may find two rows, or none.",
+   "todo": "Decide which column identifies each row of these tables, and declare it."
+  },
+  "code_lists_no_meaning": {
+   "rank": 63,
+   "only_if": "code_lists_without_meanings",
+   "title": "Some codes have no recorded meaning",
+   "found": {
+    "label": "Observed",
+    "facts": [
+     "code_lists_without_meanings"
+    ],
+    "text": "{code_lists_without_meanings} code {code_lists_without_meanings:list has|lists have} values without a recorded meaning."
+   },
+   "why": "A code without a meaning is read differently by each person and each report.",
+   "todo": "Record what each value means."
+  },
+  "master_unconfirmed": {
+   "rank": 64,
+   "only_if": "master_candidates",
+   "title": "Master data candidates wait for confirmation",
+   "found": {
+    "label": "Derived",
+    "facts": [
+     "master_candidates"
+    ],
+    "text": "{master_candidates} {master_candidates:table is a candidate|tables are candidates} for master or reference data, not yet confirmed."
+   },
+   "why": "Master data is the shared truth other data points to; until it is confirmed, no one is responsible for keeping it right.",
+   "todo": "Confirm which candidates are master or reference data, and name an owner for each."
+  }
+ }
+}

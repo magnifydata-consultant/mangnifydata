@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+{# the review queue. Admin only. Values masked; "Show" reveals ONE pair in that response only. #}
+<div class="top"><div><h1>Review -- {{ ent.name }}</h1><div class="sub">Pairs the rules were unsure about. Values are masked; "Show" reveals one pair for you (decrypted if needed, recorded in the audit log). Your decision is remembered -- never asked again.</div></div>
+  <a class="pill-btn" href="/entities">Back to entities</a></div>
+{{ notice(message) }}
+{% if not pairs %}<div class="panel"><div class="label">Nothing to review.</div></div>{% endif %}
+{% for p in pairs %}
+<div class="panel">
+  <h3 style="margin-top:0;">{{ p.a }} ~ {{ p.b }} <span class="label">score {{ p.score }}{% if p.revealed %} &middot; shown to you{% endif %}</span></h3>
+  <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Field</th><th>{{ p.a }}</th><th>{{ p.b }}</th><th>Similarity</th></tr></thead>
+  <tbody>{% for f in p.fields %}<tr><td>{{ f.name }}</td><td>{{ f.a if f.a is not none else '' }}</td><td>{{ f.b if f.b is not none else '' }}</td><td>{{ f.similarity if f.similarity is not none else '' }}</td></tr>{% endfor %}</tbody></table></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+    {% if not p.revealed %}<form method="post" action="/entities/reviews/{{ p.review_id }}/reveal"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Show</button></form>{% endif %}
+    <form method="post" action="/entities/reviews/{{ p.review_id }}/decide" style="display:flex;gap:6px;flex-wrap:wrap;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="label"><input type="radio" name="decision" value="same"> the same</label>
+      <label class="label"><input type="radio" name="decision" value="different"> different</label>
+      <input type="text" name="reason" placeholder="why">
+      <button type="submit" class="pill-btn">Decide</button></form>
+  </div>
+</div>
+{% endfor %}
+<div class="panel">
+  <h3 style="margin-top:0;">Merge or split</h3>
+  <form method="post" action="/entities/{{ ent.entity_id }}/merge" style="display:flex;gap:6px;flex-wrap:wrap;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="master_a" placeholder="M-000001"><input type="text" name="master_b" placeholder="M-000002"><input type="text" name="reason" placeholder="why">
+    <button type="submit" class="pill-btn">Merge (the older id stays)</button></form>
+  <form method="post" action="/entities/{{ ent.entity_id }}/split" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="row" placeholder="schema.table:id"><input type="text" name="reason" placeholder="why">
+    <button type="submit" class="pill-btn">Split this row out</button></form>
+  {% if retired %}<div class="label" style="margin-top:6px;">Retired ids: {% for r in retired %}{{ r.master_id }} -> {{ r.survivor_id }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+</div>
+{% endblock %}

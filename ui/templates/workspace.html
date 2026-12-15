@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Workspace</h1><div class="sub">{{ tenant.tenant_name }} &mdash; defaults for where data is stored, used when a table, layer or connection sets none.</div></div>
+  {% if is_admin %}<div><a class="btn-link" href="/workspaces/new">New workspace</a></div>{% endif %}
+  {% if not is_admin %}<p class="sub">Only administrators change these settings -- you see the current values.</p>{% endif %}
+</div>
+
+{{ notice(message) }}
+
+<section class="panel">
+  {# only the landing settings this edition has; and where landed files go #}
+  <h2>{{ 'Source ingestion target' if edition_has('landing_targets') else 'Landing' }}</h2>
+  {% if edition_has('landing_targets') %}
+  <div class="sub" style="margin-bottom:12px;">Where a SOURCE table's ingested data lands when nothing more specific already says otherwise. SOURCE-only -- transformations never consult this. Only connections tagged <span class="badge badge-accent">TARGET</span> can be chosen here &mdash; leaving this unset falls back to local landing.</div>
+  {% else %}
+  <div class="sub" style="margin-bottom:12px;">A source table's data lands as files on this machine, in the format chosen below.</div>
+  {% endif %}
+  <div class="sub" style="margin-bottom:12px;">Local landing writes into the <code>byod_data</code> folder of this installation.</div>
+  {% if is_admin %}<form method="post" action="/workspace">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% else %}<div class="readonly-settings">{% endif %}
+  <fieldset style="border:0;padding:0;margin:0;min-width:0;" {{ "" if is_admin else "disabled" }}>
+    {% if edition_has('landing_targets') %}
+    <div class="tenant-label" style="margin-bottom:4px;">DEFAULT TARGET CONNECTION (sources)</div>
+    <select aria-label="DEFAULT TARGET CONNECTION (sources)" name="default_target_connection_id" style="max-width:360px;">
+      <option value="">&mdash; none (local landing) &mdash;</option>
+      {% for c in target_connections %}
+      <option value="{{ c.connection_id }}" {{ 'selected' if tenant.default_target_connection_id==c.connection_id else '' }}>{{ c.connection_name }} ({{ c.type }})</option>
+      {% endfor %}
+    </select>
+    {% if not target_connections %}
+    <div class="label" style="margin-top:6px;">No target connection set for this workspace yet &mdash; see Connections.</div>
+    {% endif %}
+    {% endif %}
+
+    <div class="tenant-label" style="margin:{{ '14px' if edition_has('landing_targets') else '0' }} 0 4px;">DEFAULT STORAGE FORMAT (sources, local landing only)</div>
+    <select aria-label="DEFAULT STORAGE FORMAT (sources, local landing only)" name="default_storage_format" style="max-width:360px;">
+      <option value="">&mdash; deployment default &mdash;</option>
+      <option value="parquet" {{ 'selected' if tenant.default_storage_format=='parquet' else '' }}>parquet</option>
+      <option value="csv" {{ 'selected' if tenant.default_storage_format=='csv' else '' }}>csv</option>
+      <option value="iceberg" {{ 'selected' if tenant.default_storage_format=='iceberg' else '' }}>iceberg</option>
+    </select>
+
+    {% if edition_has('transformations') %}
+    <div class="tenant-label" style="margin:20px 0 4px;">DEFAULT TRANSFORMATION TARGET (fallback)</div>
+    <div class="sub" style="margin-bottom:6px;">Used only when a transformation's own layer has no target connection set. Any connection can be chosen here &mdash; not restricted to TARGET-tagged ones, confirmed as a deliberate "no rules for now."</div>
+    <select name="default_transformation_connection_id" aria-label="Default transformation target (fallback)" style="max-width:360px;">
+      <option value="">&mdash; none (local landing) &mdash;</option>
+      {% for c in all_connections %}
+      <option value="{{ c.connection_id }}" {{ 'selected' if tenant.default_transformation_connection_id==c.connection_id else '' }}>{{ c.connection_name }} ({{ c.connection_role }})</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+
+    <div class="tenant-label" style="margin:20px 0 4px;">DEFAULT RETENTION (fallback)</div>
+    <div class="sub" style="margin-bottom:6px;">Used when a table/its layer/its connection sets no retention period of its own. Blank = keep local-landing data forever. 0 = purge immediately after profiling+DQ. N = purge N days after landing.</div>
+    <input type="text" name="default_retention_days" value="{{ tenant.default_retention_days if tenant.default_retention_days is not none else '' }}" placeholder="blank = keep forever" style="max-width:200px;">
+
+    <div class="tenant-label" style="margin:20px 0 4px;">DEFAULT LOW-CARDINALITY THRESHOLD (fallback)</div>
+    <div class="sub" style="margin-bottom:6px;">How many distinct values a column can have before its full value set stops being captured as a fact/profiling attribute. Used when a column/table/connection sets no override of its own. Blank = deployment default (20). 1-50 only -- a hard ceiling applies at every tier.</div>
+    <input type="number" name="default_low_cardinality_threshold" min="1" max="50" value="{{ tenant.default_low_cardinality_threshold if tenant.default_low_cardinality_threshold is not none else '' }}" placeholder="blank = 20 (deployment default)" style="max-width:200px;">
+
+    <div style="margin-top:16px;"><button type="submit" class="primary">Save</button></div>
+  </fieldset>
+  {% if is_admin %}</form>{% else %}</div>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Fact freshness</h2>
+  <div class="label" style="margin-bottom:10px;">
+    How old a precomputed fact may be and still be used to answer a question. A fact older than its limit is not served: Ask MagnifyData answers live instead, and a metric's value is recomputed on the spot (if the source can't be reached, the old value is shown with its age rather than as current). Age is measured from when the value was last checked against the data.
+  </div>
+  {% if is_admin %}<form method="post" action="/workspace/fact-freshness">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% else %}<div class="readonly-settings">{% endif %}
+  <fieldset style="border:0;padding:0;margin:0;min-width:0;" {{ "" if is_admin else "disabled" }}>
+    <table class="table">
+      <thead><tr><th>Fact type</th><th>Limit</th><th>Hours</th><th>Deployment default</th></tr></thead>
+      <tbody>
+        {% for ft, cfg in fact_max_ages.items() %}
+        {% set mode = 'default' if cfg.source == 'default' else ('none' if cfg.hours is none else 'hours') %}
+        <tr>
+          <td>{{ fact_type_labels[ft] }}</td>
+          <td>
+            <select name="{{ ft }}_mode" aria-label="Limit for {{ fact_type_labels[ft] }}">
+              <option value="default" {{ 'selected' if mode == 'default' else '' }}>Use default</option>
+              <option value="hours" {{ 'selected' if mode == 'hours' else '' }}>Custom</option>
+              <option value="none" {{ 'selected' if mode == 'none' else '' }}>No limit</option>
+            </select>
+          </td>
+          <td><input type="number" name="{{ ft }}_hours" aria-label="Hours for {{ fact_type_labels[ft] }}" min="1" max="{{ max_age_limit }}" style="max-width:110px;"
+                     value="{{ cfg.hours if mode == 'hours' else '' }}" placeholder="hours"></td>
+          <td class="mono" style="font-size:12px;">{{ cfg.default }} h{% if cfg.default >= 48 %} ({{ (cfg.default / 24)|round(0)|int }} days){% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="sub" style="margin:6px 0 10px;">Custom limits: 1 to {{ max_age_limit }} hours (one year).</div>
+    <button type="submit" class="primary">Save freshness limits</button>
+  </fieldset>
+  {% if is_admin %}</form>{% else %}</div>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Answer policy</h2>
+  <div class="label" style="margin-bottom:10px;">
+    How Ask MagnifyData decides between answering from a verified, precomputed fact and generating live SQL. A fact answer either matches with high confidence directly, or is checked by a second pass that must cite real fact numbers before it's shown &mdash; never a guess.
+  </div>
+  {% if is_admin %}<form method="post" action="/workspace/answer-policy">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% else %}<div class="readonly-settings">{% endif %}
+  <fieldset style="border:0;padding:0;margin:0;min-width:0;" {{ "" if is_admin else "disabled" }}>
+    {# no config row -> facts_only, safe by default (matches fact_router.DEFAULT_POLICY) -- must stay in sync with that constant. #}
+    {% set policy = answer_policy_config.answer_policy if answer_policy_config else 'facts_only' %}
+    <div class="tenant-label" style="margin-bottom:6px;">POLICY</div>
+    <select aria-label="Policy" name="answer_policy" style="max-width:420px;">
+      <option value="facts_first" {{ 'selected' if policy == 'facts_first' else '' }}>Facts first &mdash; answer from a verified fact when possible, fall back to live SQL</option>
+      <option value="facts_only" {{ 'selected' if policy == 'facts_only' else '' }}>Facts only &mdash; never generate SQL; decline if no fact confidently answers</option>
+      <option value="sql_first" {{ 'selected' if policy == 'sql_first' else '' }}>SQL first &mdash; legacy behavior, only the highest-confidence fact match bypasses SQL</option>
+    </select>
+
+    <div style="margin-top:14px;">
+      <label class="sub" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" name="direct_bypass_disabled" {{ 'checked' if answer_policy_config and answer_policy_config.direct_bypass_disabled else '' }}>
+        Never answer directly on similarity alone &mdash; always run the checked-answer step first, even for a very close match.
+      </label>
+    </div>
+
+    <div class="sub" style="margin-top:14px;">
+      {% if answer_policy_config and answer_policy_config.calibrated_at %}
+      Thresholds last calibrated {{ answer_policy_config.calibrated_at }} &mdash;
+      bypass {{ answer_policy_config.fact_bypass_similarity if answer_policy_config.fact_bypass_similarity is not none else '(direct answers disabled)' }},
+      floor {{ answer_policy_config.fact_floor_similarity if answer_policy_config.fact_floor_similarity is not none else 'default' }}.
+      {% else %}
+      Not yet calibrated for this workspace &mdash; using the default thresholds. An administrator can measure and set this workspace's own from the command line (see the command-line guide).
+      {% endif %}
+    </div>
+
+    <div style="margin-top:16px;"><button type="submit" class="primary">Save answer policy</button></div>
+  </fieldset>
+  {% if is_admin %}</form>{% else %}</div>{% endif %}
+</section>
+{% endblock %}

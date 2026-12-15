@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>SQL Agent</h1><div class="sub">Not connected to a live model yet &mdash; illustrates the intended flow from the product spec.</div></div>
+</div>
+
+<div class="mock-banner">This screen is illustrative only. No SQL-generation backend exists yet.</div>
+
+<div class="panel">
+  <div class="label" style="margin-bottom:8px;">Context loaded: CRM.Customer, fct_orders, Revenue definition</div>
+  <textarea aria-label="Context loaded: CRM.Customer, fct_orders, Revenue definition" disabled rows="6" style="font-family:Consolas,Monaco,monospace;">SELECT customer_name, SUM(net_revenue)
+FROM ...
+-- Help me add a quarter-over-quarter comparison</textarea>
+  <div style="display:flex;gap:8px;margin-top:12px;">
+    <button disabled>Run</button>
+    <button disabled>Explain</button>
+    <button disabled>Optimize</button>
+  </div>
+</div>
+{% endblock %}

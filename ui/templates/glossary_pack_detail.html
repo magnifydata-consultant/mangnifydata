@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div>
+    <h1>{{ pack.pack_name }}</h1>
+    <div class="sub"><span class="mono">{{ pack.pack_id }}</span> &middot; {{ pack.domain }}{% if pack.version %} &middot; v{{ pack.version }}{% endif %}
+      {% if pack.description %}<br>{{ pack.description }}{% endif %}</div>
+  </div>
+  <a href="/glossary-packs"><button>&larr; All packs</button></a>
+</div>
+
+<div class="grid" style="grid-template-columns:1fr 1fr;">
+  <div class="panel">
+    <h2>Assigned in this workspace</h2>
+    {% for c in connections %}<div class="row"><span>Connection</span><span>{{ c.connection_name }}</span></div>{% endfor %}
+    {% for t in table_overrides %}<div class="row"><span>Table (direct)</span><span class="mono">{{ t.table_name }}</span></div>{% endfor %}
+    {% if not connections and not table_overrides %}
+    <div class="label">Not assigned to anything here, so it is not used: no linking, no questions, no pre-built metrics or analyses.</div>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <h2>Used in this workspace</h2>
+    <div class="row"><span class="label">Terms adopted</span><span>{{ usage|map(attribute='glossary_id')|unique|list|length }}</span></div>
+    <div class="row"><span class="label">Confirmed links</span><span>{{ usage|selectattr('link_status', 'equalto', 'confirmed')|list|length }}</span></div>
+    <div class="row"><span class="label">Links awaiting review</span><span>{{ usage|selectattr('link_status', 'equalto', 'pending')|list|length }}</span></div>
+    <div class="row"><span class="label">Metrics bound</span><span>{{ bound.metrics|length }}</span></div>
+    <div class="row"><span class="label">Analyses bound</span><span>{{ bound.analyses|length }}</span></div>
+    <div class="row"><span class="label">Clarification questions</span><span>{{ questions|length }} ({{ questions|selectattr('status', 'equalto', 'open')|list|length }} open)</span></div>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Terms ({{ terms|length }})</h2>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Definition</th><th>Synonyms</th><th>Column-name aliases</th><th>Kind</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in terms %}
+      <tr>
+        <td><strong>{{ t.term }}</strong><div class="mono" style="font-size:10.5px;">{{ t.ref_term_id }}</div></td>
+        <td style="font-size:12px;">{{ t.definition }}</td>
+        <td style="font-size:12px;">{{ t.synonyms or '—' }}</td>
+        <td class="mono" style="font-size:11px;">{{ t.name_aliases or '—' }}</td>
+        <td style="font-size:12px;">{{ t.data_kind }} / {{ t.applies_to }}</td>
+        <td><span class="badge {{ 'badge-good' if t.standard_status == 'standardized' else '' }}"
+             title="{{ t.standard_issues or '' }}">{{ t.standard_status }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Where its terms are linked here</h2>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Table</th><th>Column</th><th>Link</th></tr></thead>
+    <tbody>
+    {% for u in usage %}
+      <tr><td>{{ u.term }}</td><td class="mono">{{ u.table_name or '—' }}</td><td class="mono">{{ u.column_name or ('(table)' if u.table_name else '—') }}</td>
+        <td>{% if u.link_status %}<span class="badge {{ 'badge-good' if u.link_status == 'confirmed' else '' }}">{{ u.link_status }}</span>{% else %}<span class="label">adopted, not linked</span>{% endif %}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="label">None of this pack's terms are used in this workspace yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if questions %}
+<section class="panel">
+  <h2>Clarification questions involving this pack</h2>
+  <table class="table">
+    <thead><tr><th>Table / column</th><th>Question</th><th>Options</th><th>Status</th><th>Answer</th></tr></thead>
+    <tbody>
+    {% for q in questions %}
+      <tr><td class="mono">{{ q.table_name }}.{{ q.column_name or '(table)' }}</td><td style="font-size:12px;">{{ q.question }}</td>
+        <td style="font-size:12px;">{% for o in q.options %}<div>{{ o.key }}) {{ o.term }}</div>{% endfor %}</td>
+        <td>{{ q.status|status }}</td>
+        <td style="font-size:12px;">{% if q.answer %}{{ q.answer }} &mdash; {{ q.applied_result }}{% if q.answered_by %}<div class="label">by {{ q.answered_by|mdc }}</div>{% endif %}{% else %}&mdash;{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<div class="grid" style="grid-template-columns:1fr 1fr;">
+<section class="panel">
+  <h2>Pre-built metrics ({{ ref_metrics|length }})</h2>
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Formula template</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for m in ref_metrics %}
+      <tr><td><strong>{{ m.name }}</strong><div class="label" style="font-size:11.5px;">{{ m.definition }}</div></td>
+        <td class="mono" style="font-size:11px;">{{ m.expression_template or '—' }}{% if m.unit_of_measure %}<div class="label">{{ m.unit_of_measure }}</div>{% endif %}</td>
+        <td><span class="badge {{ 'badge-good' if m.standard_status == 'standardized' else '' }}">{{ m.standard_status }}</span></td></tr>
+    {% else %}<tr><td colspan="3" class="label">None generated for this pack yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if bound.metrics %}
+  <h3 style="margin-top:14px;font-size:14px;">Bound to your tables</h3>
+  {% for m in bound.metrics %}<div class="row"><span>{{ m.metric_name }} <span class="mono label">{{ m.table_name }}</span></span>
+    <span class="badge {{ 'badge-good' if m.ai_eligible else '' }}">{{ 'approved' if m.ai_eligible else ('reviewed' if m.is_reviewed else 'awaiting review') }}</span></div>{% endfor %}
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Pre-built analyses ({{ ref_analyses|length }})</h2>
+  <table class="table">
+    <thead><tr><th>Analysis</th><th>Shape</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in ref_analyses %}
+      <tr><td><strong>{{ a.name }}</strong><div class="label" style="font-size:11.5px;">{{ a.definition }}</div></td>
+        <td class="mono" style="font-size:11px;">{{ a.aggregation or '' }}({{ a.measure_term_id or '—' }}) by {{ a.dimension_term_id or '—' }}</td>
+        <td><span class="badge {{ 'badge-good' if a.standard_status == 'standardized' else '' }}">{{ a.standard_status }}</span></td></tr>
+    {% else %}<tr><td colspan="3" class="label">None generated for this pack yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if bound.analyses %}
+  <h3 style="margin-top:14px;font-size:14px;">Recommended on your facts</h3>
+  {% for a in bound.analyses %}<div class="row"><span>{{ a.name }}</span><span class="mono label">{{ a.table_name or '' }}</span></div>{% endfor %}
+  {% endif %}
+</section>
+</div>
+{% endblock %}

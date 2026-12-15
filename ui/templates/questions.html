@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+{# (the one question register) + (answering once) + (documents to generate again) + (RAID links, the consultant's questions). #}
+<div class="top"><div><h1>Questions to confirm</h1><div class="sub">Every open question from every document, asked once. The same question raised by several documents appears once, with every place it came from. An answer is recorded once, with who gave it and when; "Don't know" keeps the question open.</div></div>
+<div><a class="pill-btn" href="/documents">Back to Documents</a></div></div>
+{{ notice(message) }}
+{% if affected %}
+<div class="panel">
+  <strong>Documents to generate again ({{ affected | length }})</strong>
+  <div class="label">These documents were made before the latest answers. Generating them again shows the answers; nothing changes until you do.</div>
+  <ul>{% for a in affected %}<li><a href="/documents/{{ a.connection_id }}/{{ a.document_id }}">{{ a.document_id }}</a> version {{ a.version }} ({{ a.connection_id }}): {% for q in a.questions %}{{ q.question_ref }} {{ q.change }}{{ ", " if not loop.last }}{% endfor %}; sections {{ a.sections | join(", ") }}</li>{% endfor %}</ul>
+  {% if is_admin %}<form method="post" action="/questions/regenerate"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Generate these documents again</button></form>{% endif %}
+</div>
+{% endif %}
+<div class="panel" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  {% if show_all %}<a class="pill-btn" href="/questions">Show only open questions</a>{% else %}<a class="pill-btn" href="/questions?all=1">Also show questions no document asks any more</a>{% endif %}
+</div>
+{% if not entries %}<div class="panel"><div class="label">No question yet: generate a document on the Documents page, and its open questions appear here.</div></div>{% endif %}
+{% for e in entries %}
+<div class="panel">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <div><span class="mono">{{ e.question_ref }}</span> <strong>{{ e.question }}</strong></div>
+    <div class="label">{{ {"open": "Open", "answered": "Answered", "dont_know": "Don't know -- still open", "not_raised": "No longer asked", "review_due": "Answered -- review due: " ~ ((e.latest_answer.review_reason if e.latest_answer else "") or "older than 12 months")}.get(e.shown_status, e.shown_status) }}</div>
+  </div>
+  {% if e.why %}<div class="label">Why it matters: {{ e.why }}</div>{% endif %}
+  <div class="label">For: {{ "the whole workspace" if e.scope == "tenant" else (e.connection_name or e.connection_id) }}. Who answers: {{ e.roles | join(", ") if e.roles else "not recorded" }}. Best guess: {{ e.best_guess or e.best_guess_note }} Priority: not set.</div>
+  {% if e.raid_refs %}<div class="label">RAID: {% for r in e.raid_refs %}<a href="/raid#{{ r }}">{{ r }}</a>{{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
+  <div class="label">Raised by: {% for o in e.origins %}{% if o.document_id == "CONSULTANT" %}<a href="/consultant">the consultant</a>{% else %}<a href="/documents/{{ o.connection_id or "workspace" }}/{{ o.document_id }}?version={{ o.document_version }}">{{ o.document_id }} {{ o.local_question_id }}</a>{% endif %} (version {{ o.document_version }}{% if e.scope == "tenant" %}, {{ o.connection_name or o.connection_id }}{% endif %}; sections {{ o.sections | join(", ") }}{% if not o.raised %}; no longer asked{% endif %}){{ "; " if not loop.last }}{% endfor %}</div>
+  {% if e.latest_answer %}{% set la = e.latest_answer %}
+  <p style="margin:8px 0 4px;"><strong>Answer:</strong> {{ "Don't know" if la.answer_kind == "dont_know" else la.answer_text }} <span class="label">-- {{ la.answered_by }}, {{ la.answered_at }}</span></p>
+  {% if e.answers | length > 1 %}<details><summary class="label">Earlier answers ({{ e.answers | length - 1 }})</summary>{% for h in e.answers[1:] %}<div class="label">{{ "Don't know" if h.answer_kind == "dont_know" else h.answer_text }} -- {{ h.answered_by }}, {{ h.answered_at }}</div>{% endfor %}</details>{% endif %}
+  {% endif %}
+  {% if e.source == "consultant" %}<p class="label">Answered on the <a href="/consultant">Consultant page</a>, where this question's answer is kept.</p>
+  {% elif is_admin %}
+  <form method="post" action="/questions/answer" style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="question_ref" value="{{ e.question_ref }}">
+    {% if e.options %}<label class="label">Choose <select name="option">{% for o in e.options %}<option value="{{ o }}">{{ o }}</option>{% endfor %}</select></label>
+    <button type="submit" class="pill-btn" name="kind" value="option">Save this option</button>{% endif %}
+    <label class="label" style="flex:1;min-width:240px;">{{ "Or in your own words" if e.options else "Your answer" }}<textarea name="text" rows="2" style="width:100%;"></textarea></label>
+    <button type="submit" class="pill-btn" name="kind" value="custom">Save answer</button>
+    <button type="submit" class="pill-btn" name="kind" value="dont_know">Don't know</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

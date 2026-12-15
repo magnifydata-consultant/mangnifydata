@@ -1,0 +1,407 @@
+{
+ "template_id": "SAR-11",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "Solution Architect Workbench v1, SAR-11 guide and template (DECISIONS.md #445, #449); open-source scope only: the as-is model, dictionary, relationships, reference codes and proposed landing mappings, all computed by code. The target model, transformations and metric definitions are added when Enterprise is built.; writing layer v2 (DECISIONS.md #551, #554)",
+ "document_id": "SAR-11",
+ "title": "Data architecture and source-to-target mapping",
+ "phase": "3 Design",
+ "owner_role": "Data architect",
+ "approver_role": "Data owner",
+ "related_documents": [
+  "SAR-01",
+  "SAR-08",
+  "SAR-12",
+  "SAR-13",
+  "SAR-14"
+ ],
+ "section_aliases": {
+  "SAR-11.S03": "SAR-11.S05",
+  "SAR-11.S19": "SAR-11.S16"
+ },
+ "sections": [
+  {
+   "section_id": "SAR-11.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "{tables:table|tables} with {columns} {columns:column|columns}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Derived",
+       "facts": [
+        "subject_areas"
+       ],
+       "text": "{subject_areas:group|groups} of tables found by following their links"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Measured",
+       "facts": [
+        "value_proposals"
+       ],
+       "text": "{value_proposals:relationship|relationships} found by matching values, not yet confirmed"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "tables_with_key",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table declares|tables declare} a primary key"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S02",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns",
+        "declared_relationships"
+       ],
+       "text": "This connection holds {tables} {tables:table|tables} and {columns} {columns:column|columns}; the database declares {declared_relationships} {declared_relationships:relationship|relationships} between them."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Derived",
+       "facts": [
+        "subject_areas",
+        "standalone_tables"
+       ],
+       "text": "Joined together, the tables form {subject_areas} {subject_areas:group|groups} that {subject_areas:is|are} proposed as subject areas; {standalone_tables} {standalone_tables:table joins|tables join} to nothing.",
+       "when_zero": "No two tables are joined, so no subject area can be proposed from the joins."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "relationships_unconfirmed",
+      "keys_missing",
+      "standalone_tables",
+      "undocumented_columns"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S05",
+   "title": "Scope, mapping rules, conventions and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection as they are today, read from the database's catalog and measured by MagnifyData; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S05-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so a change in any of them makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S06",
+   "title": "Conceptual/domain model and subject areas",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "subject_areas"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Derived",
+       "facts": [
+        "subject_areas"
+       ],
+       "only_if": "subject_areas",
+       "text": "The {subject_areas} subject {subject_areas:area is|areas are} groups of tables that reach each other through declared or measured joins, named after the table with the most joins."
+      },
+      {
+       "claim_id": "C-S06-2",
+       "label": "Decision required",
+       "raid_ref": "Q-001",
+       "facts": [],
+       "only_if": "subject_areas",
+       "text": "Whether these groups are the business's real subject areas, and what they are called, is to be confirmed (Q-001)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S09",
+   "title": "Source inventory cross-reference and source-to-target mapping register",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "dictionary"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S09-1",
+       "label": "Measured",
+       "facts": [
+        "columns_with_evidence",
+        "columns"
+       ],
+       "text": "{columns_with_evidence} of {columns} {columns:column|columns} {columns_with_evidence:has|have} a measured verdict on what they hold.",
+       "when_missing": "Not assessed yet: no column has a measured verdict on what it holds."
+      },
+      {
+       "claim_id": "C-S09-2",
+       "label": "Observed",
+       "facts": [
+        "columns_without_comment"
+       ],
+       "text": "{columns_without_comment} {columns_without_comment:column carries|columns carry} no comment in the source.",
+       "when_zero": "Every column carries a comment in the source."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S10",
+   "title": "Proposed landing mapping: source column to landing column and type",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "landing"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S10-1",
+       "label": "Recommendation",
+       "facts": [
+        "landing_columns"
+       ],
+       "only_if": "landing_columns",
+       "text": "{landing_columns} {landing_columns:column has|columns have} a proposed landing name and type, from MagnifyData's naming and type rules."
+      },
+      {
+       "claim_id": "C-S10-2",
+       "label": "Decision required",
+       "raid_ref": "Q-002",
+       "facts": [],
+       "only_if": "landing_columns",
+       "text": "The proposed landing names and types are to be confirmed before anything is built on them (Q-002)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S11",
+   "title": "Keys, relationships, join candidates vs confirmed relationships, cardinality and match evidence",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "joins"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S11-1",
+       "label": "Observed",
+       "facts": [
+        "tables_with_key",
+        "tables"
+       ],
+       "text": "{tables_with_key} of {tables} {tables:table|tables} {tables_with_key:declares|declare} a primary key."
+      },
+      {
+       "claim_id": "C-S11-2",
+       "label": "Measured",
+       "facts": [
+        "measured_joins",
+        "joins_not_full"
+       ],
+       "text": "{measured_joins} {measured_joins:join was|joins were} measured; {joins_not_full} of them do not find a match for every row.",
+       "when_zero": "No join has been measured yet."
+      },
+      {
+       "claim_id": "C-S11-3",
+       "label": "Measured",
+       "facts": [
+        "value_proposals"
+       ],
+       "only_if": "value_proposals",
+       "text": "{value_proposals} further {value_proposals:relationship was|relationships were} found by matching values and wait for a person's confirmation."
+      },
+      {
+       "claim_id": "C-S11-4",
+       "label": "Decision required",
+       "raid_ref": "Q-003",
+       "facts": [],
+       "only_if": "value_proposals",
+       "text": "Whether the relationships found by matching values are real joins is to be confirmed (Q-003)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S13",
+   "title": "Reference codes stated by the database",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "code_lists"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S13-1",
+       "label": "Observed",
+       "facts": [
+        "code_list_columns"
+       ],
+       "text": "{code_list_columns} {code_list_columns:column lists|columns list} their codes and meanings in the database's own comments.",
+       "when_zero": "No column lists its codes in the database's comments."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S16",
+   "title": "Unmapped fields, rejected mappings and open questions",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "subject_areas",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-11.S06"
+       ],
+       "question": "Are the proposed groups of tables the business's subject areas, and what are they called?",
+       "why": "Subject areas organise the model, ownership and the documents that follow.",
+       "topic": "model.subject_areas",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "landing_columns",
+       "owner_role": "Data architect",
+       "affects": [
+        "SAR-11.S10"
+       ],
+       "question": "Are the proposed landing names and types right?",
+       "why": "Everything built later reads the landed names and types.",
+       "topic": "mapping.landing_names_types",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "value_proposals",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-11.S11"
+       ],
+       "question": "Are the relationships found by matching values real joins?",
+       "why": "Confirmed joins shape the data model and every report built on it.",
+       "topic": "relationships.value_matched_joins",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-11.S07",
+   "title": "3. System context and data flow by source, process and consumer",
+   "edition": "enterprise",
+   "purpose": "For: how data moves from each source through each process to each consumer.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-11.S08",
+   "title": "4. Layer contracts: purpose, allowed content, lifecycle and access",
+   "edition": "enterprise",
+   "purpose": "For: what each data layer may hold, how long, and who may use it.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-11.S12",
+   "title": "8. History, CDC, late-arriving data, deduplication and deletion semantics",
+   "edition": "enterprise",
+   "purpose": "For: how changes, late data, duplicates and deletions are carried into the target.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-11.S14",
+   "title": "10. Semantic definitions and metric dependencies",
+   "edition": "enterprise",
+   "purpose": "For: the business definitions and metrics, and which tables and columns each depends on.",
+   "blocks": []
+  },
+  {
+   "section_id": "SAR-11.S15",
+   "title": "11. Lineage coverage and gaps; machine-readable export status",
+   "edition": "enterprise",
+   "purpose": "For: how much of the flow is traced end to end, what is not, and the lineage export.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Metrics</h1><div class="sub">Business metrics you define for this workspace -- name, definition, and the base table they're computed from. Definitions only: this page does not evaluate a metric against real data. Confirmed, eligible metrics are used to give consistent, governed answers to common business questions.</div></div>
+</div>
+
+{{ notice(message) }}
+{{ notice(error, 'error') }}
+
+<section class="panel">
+  <h2>Suggest Metrics</h2>
+  <div class="label" style="margin-bottom:10px;">
+    The Magnify Data Consultant proposes candidate metrics for tables with measure-role columns and no metric yet (metadata only). Real cost -- runs a chat call per eligible table. Suggestions are NOT usable until confirmed below.
+  </div>
+  <form method="post" action="/metrics/suggest" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="secondary">Suggest Metrics</button>
+  </form>
+</section>
+
+{% if suggested_metrics %}
+<section class="panel">
+  <h2>Suggested (needs review)</h2>
+  <div class="sub" style="margin-bottom:10px;">Not usable for retrieval until confirmed.</div>
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Base table</th><th>Definition</th><th>Aggregation</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for m in suggested_metrics %}
+      <tr>
+        <td>{{ m.metric_name }}<div class="sub" style="margin-top:2px;">{{ m.business_description or m.ai_business_description or '' }}</div></td>
+        <td class="mono">{{ m.base_table_name or '\u2014' }}</td>
+        <td style="max-width:260px;">{{ m.business_definition or '\u2014' }}</td>
+        <td>{{ m.aggregation_method or '\u2014' }}</td>
+        <td style="white-space:nowrap;">
+          <form method="post" action="/metrics/{{ m.metric_id }}" style="display:inline;">
+            <input type="hidden" name="action" value="confirm">
+            <button type="submit" class="pill-btn">Confirm</button>
+          </form>
+          <form method="post" action="/metrics/{{ m.metric_id }}" style="display:inline;" onsubmit="return confirm('Reject this suggested metric?');">
+            <input type="hidden" name="action" value="reject">
+            <button type="submit" class="pill-btn">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="panel">
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Base table</th><th>Definition</th><th>Aggregation</th><th>Unit</th><th>Domain</th><th>Eligible</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for m in metrics %}
+      <tr>
+        <td>{{ m.metric_name }}<div class="sub" style="margin-top:2px;">{{ m.business_description or '' }}</div></td>
+        <td class="mono">{{ m.base_table_name or '\u2014' }}</td>
+        <td style="max-width:260px;">{{ m.business_definition or m.sql_expression or '\u2014' }}</td>
+        <td>{{ m.aggregation_method or '\u2014' }}</td>
+        <td>{{ m.unit_of_measure or '\u2014' }}</td>
+        <td>{{ m.business_domain or '\u2014' }}</td>
+        <td>
+          <form method="post" action="/metrics/{{ m.metric_id }}" style="display:inline;">
+            <input type="hidden" name="action" value="toggle-ai-eligible">
+            <button type="submit" class="pill-btn">{{ 'Yes' if m.ai_eligible else 'No' }}</button>
+          </form>
+        </td>
+        <td><span class="status"><i class="dot {{ '' if m.active_flag else 'bad' }}"></i>{{ 'Active' if m.active_flag else 'Inactive' }}</span></td>
+        <td>
+          <form method="post" action="/metrics/{{ m.metric_id }}" onsubmit="return confirm('{{ 'Deactivate' if m.active_flag else 'Reactivate' }} this metric?');">
+            <input type="hidden" name="action" value="{{ 'deactivate' if m.active_flag else 'reactivate' }}">
+            <button type="submit" class="pill-btn">{{ 'Deactivate' if m.active_flag else 'Reactivate' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="label">No metrics defined yet for this workspace.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Add a metric</h2>
+  <form method="post" action="/metrics">
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">NAME<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="metric_name" placeholder="e.g. Total Revenue" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">BASE TABLE</div>
+        <select aria-label="Base table" name="base_table_id">
+          <option value="">&mdash; none &mdash;</option>
+          {% for t in tables %}
+          <option value="{{ t.table_id }}">{{ t.table_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">BUSINESS DOMAIN</div>
+        <input type="text" name="business_domain" placeholder="e.g. Finance">
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">AGGREGATION METHOD</div>
+        <input type="text" name="aggregation_method" placeholder="e.g. sum">
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">UNIT OF MEASURE</div>
+        <input type="text" name="unit_of_measure" placeholder="e.g. USD">
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">BUSINESS DESCRIPTION</div>
+        <input type="text" name="business_description" placeholder="Plain-language, one sentence" style="width:100%;">
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">BUSINESS DEFINITION</div>
+        <input type="text" name="business_definition" placeholder="How this is computed, in words" style="width:100%;">
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SQL EXPRESSION (optional)</div>
+        <input type="text" name="sql_expression" placeholder="e.g. SUM(amount)" style="width:100%;" class="mono">
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SYNONYMS (comma-separated, helps retrieval)</div>
+        <input type="text" name="synonyms" placeholder="e.g. sales, gross revenue" style="width:100%;">
+      </div>
+    </div>
+    <div style="margin-top:14px;"><button type="submit" class="primary">Add metric</button></div>
+  </form>
+</section>
+{% endblock %}

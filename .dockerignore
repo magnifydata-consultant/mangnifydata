@@ -1,0 +1,13 @@
+# never build secrets or local data into the image -- before this file, `COPY. .`
+# copied `.env` (the database password and the credential key) into the image layers.
+.env
+.env.*
+!.env.example
+exports/
+files/
+# landed data -- never built into the image
+byod_data/
+review_workbooks/*.xlsx
+**/__pycache__/
+**/.pytest_cache/
+.git/

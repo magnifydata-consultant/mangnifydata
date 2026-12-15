@@ -1,0 +1,805 @@
+{
+ "source": "DECISIONS.md #428 (the user, 2026-10-15): the open governance line and the locked teaser for both catalogs; extracted for #534 -- change the decision first, then this file",
+ "solutioning": [
+  {
+   "id": "SAR-00",
+   "title": "Architecture principles",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-01",
+   "title": "Current-state assessment",
+   "kind": "open_evidence",
+   "open_part": "technical half (+ business half lite with the AI option)"
+  },
+  {
+   "id": "SAR-02",
+   "title": "Business case and use-case definition",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-03",
+   "title": "High-level design (HLD)",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-04",
+   "title": "Options analysis",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-05",
+   "title": "Non-functional requirements",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-06",
+   "title": "Cost model and estimation",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-07",
+   "title": "Roadmap and phasing plan",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-08",
+   "title": "RAID log",
+   "kind": "open_evidence",
+   "open_part": "open questions register only"
+  },
+  {
+   "id": "SAR-09",
+   "title": "Architecture Decision Records",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-10",
+   "title": "Low-level design",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-11",
+   "title": "Data architecture and STTM",
+   "kind": "open_evidence",
+   "open_part": "as-is data model and dictionary only"
+  },
+  {
+   "id": "SAR-12",
+   "title": "Data contracts",
+   "kind": "open_evidence",
+   "open_part": "drafts + one ODCS file per table"
+  },
+  {
+   "id": "SAR-13",
+   "title": "Security and privacy architecture",
+   "kind": "open_evidence",
+   "open_part": "privacy and security findings only"
+  },
+  {
+   "id": "SAR-14",
+   "title": "Data governance framework",
+   "kind": "open_evidence",
+   "open_part": "quality and documentation findings, suggested rule catalogue"
+  },
+  {
+   "id": "SAR-15",
+   "title": "Infrastructure and deployment",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-16",
+   "title": "Test strategy",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-17",
+   "title": "AI-readiness design",
+   "kind": "open_evidence",
+   "open_part": "the 'before' scorecard with top fixes"
+  },
+  {
+   "id": "SAR-18",
+   "title": "As-built architecture",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-19",
+   "title": "Operations runbooks",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-20",
+   "title": "Support model and SLA",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-21",
+   "title": "Data product documentation",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-22",
+   "title": "Knowledge transfer plan",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-23",
+   "title": "Closure report and lessons learned",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-24",
+   "title": "Test summary report",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-25",
+   "title": "UAT sign-off records",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-26",
+   "title": "Release notes",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "SAR-27",
+   "title": "Data release strategy",
+   "kind": "locked",
+   "open_part": null
+  }
+ ],
+ "governance": [
+  {
+   "id": "DOC-011",
+   "title": "Compliance Obligations Register",
+   "group": "G0 Foundations",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-017",
+   "title": "Approval & Sign-off Register",
+   "group": "G0 Foundations",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-018",
+   "title": "Document Control & Revision History",
+   "group": "G0 Foundations",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-065",
+   "title": "Penetration Test & Vulnerability Reports",
+   "group": "G0 Evidence Vault",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-020",
+   "title": "Data Tooling Inventory & Capability Statement",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-021",
+   "title": "Business Glossary",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "draft terms"
+  },
+  {
+   "id": "DOC-022",
+   "title": "Data Dictionary",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-023",
+   "title": "Data Asset Inventory",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-024",
+   "title": "Metadata Standard & Metamodel",
+   "group": "G1 Exports",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-026",
+   "title": "Metadata Change Log",
+   "group": "G1 Exports",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-027",
+   "title": "Metadata Coverage Report",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-028",
+   "title": "Information Systems Inventory",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-029",
+   "title": "Data Architecture (Current & Target)",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "current state only (target = enterprise)"
+  },
+  {
+   "id": "DOC-030",
+   "title": "Data Models (Enterprise, Conceptual, Logical, Physical)",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "as-is logical and physical only"
+  },
+  {
+   "id": "DOC-032",
+   "title": "Data Lineage & Data Flow Maps",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "inside the database only (which views read which tables)"
+  },
+  {
+   "id": "DOC-035",
+   "title": "Data Quality Rules Catalogue",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "suggested rules, unconfirmed"
+  },
+  {
+   "id": "DOC-036",
+   "title": "Data Profiling & Quality Assessment Report",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-037",
+   "title": "Data Quality Scorecard & Trends",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "today's score only (trends = enterprise)"
+  },
+  {
+   "id": "DOC-038",
+   "title": "Data Quality Issue & Remediation Log",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "findings as the initial issue list (remediation tracking = enterprise)"
+  },
+  {
+   "id": "DOC-053",
+   "title": "Data Classification Policy & Classified Asset Register",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "the register part (the policy = enterprise)"
+  },
+  {
+   "id": "DOC-070",
+   "title": "Data Storage Architecture",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-074",
+   "title": "Integration Standards & Interface Register",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": null
+  },
+  {
+   "id": "DOC-077",
+   "title": "Master Data Register & Matching Rules",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "candidates from keys and relationships (matching = enterprise)"
+  },
+  {
+   "id": "DOC-078",
+   "title": "Reference Data Register (Code Lists)",
+   "group": "G1 Exports",
+   "kind": "open_evidence",
+   "open_part": "code lists found (allowed values, small value sets)"
+  },
+  {
+   "id": "DOC-083",
+   "title": "Certified Reports & Dashboards Catalog",
+   "group": "G1 Exports",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-042",
+   "title": "Records of Processing Activities (RoPA)",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-043",
+   "title": "Personal Data Inventory & Data Map",
+   "group": "G2 Compliance Center",
+   "kind": "open_evidence",
+   "open_part": "counts and categories only, never values"
+  },
+  {
+   "id": "DOC-044",
+   "title": "Lawful Basis Register & Legitimate Interest Assessments",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-045",
+   "title": "Consent Records",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-046",
+   "title": "Data Protection Impact Assessments (DPIA / PIA)",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-047",
+   "title": "Cross-Border Transfer Register & Transfer Assessments",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-048",
+   "title": "Vendor & Processor Register with Data Processing Agreements",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-049",
+   "title": "Data Subject Rights Procedure & Request Log",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-050",
+   "title": "Data Breach Response Plan & Breach Register",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-051",
+   "title": "Privacy Officer Appointment & Regulator Registrations",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-059",
+   "title": "Regulatory Privacy Audit Report / Return",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-066",
+   "title": "Data Retention Schedule & Policy",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-067",
+   "title": "Data Disposal & Deletion Procedure",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-069",
+   "title": "Data Residency & Sovereignty Policy",
+   "group": "G2 Compliance Center",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-001",
+   "title": "Data Management Strategy",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-002",
+   "title": "Data Governance Charter & Operating Model",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-003",
+   "title": "Data Roles, Responsibilities & RACI Matrix",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-006",
+   "title": "Data Management Policy",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-007",
+   "title": "Data Governance Process Manual",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-014",
+   "title": "Communication, Awareness & Change Plan",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-016",
+   "title": "Data Ethics Framework",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-025",
+   "title": "Data Catalog Policy & Maintenance Process",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-031",
+   "title": "Data Modelling Standards & Model Management Process",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-034",
+   "title": "Data Quality Policy & Standard",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-039",
+   "title": "Data Quality Improvement Plan & Cleansing Procedure",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-040",
+   "title": "Data Privacy Policy (internal)",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-041",
+   "title": "Privacy Notices (external)",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-052",
+   "title": "Privacy by Design Guidelines",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-055",
+   "title": "Anonymization, Pseudonymization & Masking Standard",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-056",
+   "title": "Test & Development Data Standard",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-057",
+   "title": "Sensitive Data Handling Standard",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-058",
+   "title": "Children's Data & Age Assurance Procedure",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-060",
+   "title": "Information Security Policy",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-061",
+   "title": "Encryption & Key Management Standard",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-062",
+   "title": "Audit Logging & Monitoring Standard",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-063",
+   "title": "Security Incident Response Plan",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-064",
+   "title": "Security Risk Assessment & Statement of Applicability",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-068",
+   "title": "Data Lifecycle Policy",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-071",
+   "title": "Backup & Recovery Plan with Test Results",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-072",
+   "title": "Disaster Recovery & Business Continuity Plan with Test Results",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-075",
+   "title": "Open Data Policy, Release Plan & Dataset Register",
+   "group": "G3 Studio",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-076",
+   "title": "Master & Reference Data Policy and Plan",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-079",
+   "title": "Master & Reference Data Change Procedure",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-080",
+   "title": "Records & Content Management Policy",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-081",
+   "title": "Document Standards (Formats, Templates, Versioning)",
+   "group": "G3 Studio",
+   "kind": "open_template",
+   "open_part": null
+  },
+  {
+   "id": "DOC-004",
+   "title": "Data Role Appointment Register",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-005",
+   "title": "Data Committee Mandate & Meeting Records",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-008",
+   "title": "Data Roadmap, Implementation Plan & Progress Report",
+   "group": "G4 Workspace",
+   "kind": "open_template",
+   "open_part": "template only, no tracking"
+  },
+  {
+   "id": "DOC-009",
+   "title": "Data KPI Catalogue & Performance Report",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-010",
+   "title": "Data Risk Framework & Risk Register",
+   "group": "G4 Workspace",
+   "kind": "open_template",
+   "open_part": "framework template, no register"
+  },
+  {
+   "id": "DOC-012",
+   "title": "Compliance Audit Reports & Corrective Action Tracker",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-013",
+   "title": "Policy Exception & Waiver Register",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-015",
+   "title": "Training Plan & Attendance Records",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-033",
+   "title": "Architecture Decisions Log",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-073",
+   "title": "Data Sharing Policy & Agreements Register",
+   "group": "G4 Workspace",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-082",
+   "title": "Analytics Strategy & Use-Case Portfolio",
+   "group": "G4 Workspace",
+   "kind": "open_template",
+   "open_part": "template only"
+  },
+  {
+   "id": "DOC-019",
+   "title": "Data Maturity Self-Assessment",
+   "group": "G5 Assessments",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-084",
+   "title": "Responsible AI Policy",
+   "group": "G6 AI Governance",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-085",
+   "title": "AI System Inventory & Risk Classification",
+   "group": "G6 AI Governance",
+   "kind": "open_evidence",
+   "open_part": "the AI exposure report only"
+  },
+  {
+   "id": "DOC-086",
+   "title": "AI Impact & Risk Assessment",
+   "group": "G6 AI Governance",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-087",
+   "title": "AI Technical Documentation & Model Cards",
+   "group": "G6 AI Governance",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-088",
+   "title": "Training Data Governance Record",
+   "group": "G6 AI Governance",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-089",
+   "title": "Automated Decision Transparency & Human Oversight Procedure",
+   "group": "G6 AI Governance",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-090",
+   "title": "AI Usage, Monitoring & Incident Log",
+   "group": "G6 AI Governance",
+   "kind": "locked",
+   "open_part": null
+  },
+  {
+   "id": "DOC-054",
+   "title": "Access Control Policy & Access Review Reports",
+   "group": "H3 Access Review",
+   "kind": "open_evidence",
+   "open_part": "the access review report from the database's grants (the policy = enterprise)"
+  }
+ ]
+}

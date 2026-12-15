@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top"><div><h1>{{ c.connection_name }}</h1>
+  <div class="sub">{{ app.name }} &middot; <span class="mono">{{ o.service_url }}</span> &middot; lands into <span class="mono">{{ o.landing_target }}.{{ o.landing_schema }}</span>
+  {% if landed %}&middot; landed tables are in <span class="mono">{{ landed.connection_id }}</span>{% endif %}</div></div>
+  <a href="/connections"><button>Back to connections</button></a></div>
+{{ notice(message) }}
+
+<div class="panel">
+  <h3 style="margin-top:0;">What is synced</h3>
+  {% if o.entities %}<table class="table"><thead><tr><th>Entity</th><th>How</th></tr></thead><tbody>
+    {% for k, v in o.entities|dictsort %}<tr><td class="mono">{{ k }}</td><td>{{ 'only changes, by ' ~ v.modified_field if v.mode == 'incremental' else 'in full (replaced each time)' }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<div class="label">Nothing selected yet.</div>{% endif %}
+  {% if o.app == 'salesforce' %}<div class="label" style="margin-top:6px;">Records deleted in Salesforce are kept and marked (<span class="mono">_deleted</span>, <span class="mono">_deleted_at</span>) by the "only changes" sync; a full sync simply leaves them out.</div>{% endif %}
+  {% if is_admin %}
+  <div style="display:flex;gap:8px;margin-top:10px;">
+    <form method="post" action="/api-connections/{{ c.connection_id }}/catalog"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Load the catalog</button></form>
+    {% if o.entities %}<form method="post" action="/api-connections/{{ c.connection_id }}/sync"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit">Sync now</button></form>{% endif %}
+  </div>
+  {% else %}<div class="label" style="margin-top:8px;">An administrator chooses what to sync and runs it.</div>{% endif %}
+</div>
+
+{% if catalog %}
+<div class="panel">
+  <h3 style="margin-top:0;">Catalog -- {{ catalog.entity_sets|length }} available</h3>
+  {% for n in catalog.notes or [] %}<div class="mock-banner">{{ n }}</div>{% endfor %}
+  <form method="post" action="/api-connections/{{ c.connection_id }}/select">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <table class="table"><thead><tr><th><span class="sr-only">Include</span></th><th>Entity</th><th>Columns</th><th>Key</th><th>Sync</th></tr></thead><tbody>
+    {% for e in catalog.entity_sets %}
+      <tr><td><input type="hidden" name="shown" value="{{ e.entity_set }}"><input type="checkbox" name="entity" value="{{ e.entity_set }}" {{ 'checked' if e.selected else '' }}></td>
+        <td><span class="mono">{{ e.entity_set }}</span>{% if e.label and e.label != e.entity_set %} <span class="label">{{ e.label }}</span>{% endif %}{% if e.custom %} <span class="badge">custom object</span>{% endif %}</td>
+        <td>{{ e.columns|length if e.get('described', True) else 'described when chosen' }}</td><td class="mono">{{ e.key|join(', ') or '-' }}</td>
+        <td><select aria-label="How {{ e.entity_set }} is landed" name="mode_{{ e.entity_set }}"><option value="full">in full</option>
+          {% if e.modified_field or not e.get('described', True) %}<option value="incremental" {{ 'selected' if e.selected and e.selected.mode == 'incremental' else '' }}>only changes{{ (' (' ~ e.modified_field ~ ')') if e.modified_field else '' }}</option>{% endif %}</select></td></tr>
+    {% endfor %}</tbody></table>
+    <button type="submit">Save the selection</button>
+  </form>
+</div>
+{% endif %}
+
+{% if o.app == 'hubspot' %}
+<div class="panel">
+  <h3 style="margin-top:0;">Links between records</h3>
+  <div class="label">Each pair lands as its own table (<span class="mono">from__to</span>: the two record ids and the kind of link), rebuilt in full on every sync for the records that have landed.</div>
+  {% if is_admin %}
+  <form method="post" action="/api-connections/{{ c.connection_id }}/associations" style="margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for a in o.associations or [] %}
+    <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" name="keep" value="{{ a.from }}:{{ a.to }}" checked> <span class="mono">{{ a.from }} &rarr; {{ a.to }}</span> <span class="label">table {{ a.from }}__{{ a.to }}</span></label>
+    {% endfor %}
+    {% if o.entities %}
+    <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+      <span class="label">Add</span>
+      <select aria-label="Add a link from" name="add_from"><option value=""></option>{% for k in o.entities|sort %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select>
+      <span>&rarr;</span>
+      <select aria-label="Add a link to" name="add_to"><option value=""></option>{% for k in link_targets %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select>
+    </div>
+    {% else %}<div class="label" style="margin-top:6px;">Choose the objects to sync first -- links are read for records that have landed.</div>{% endif %}
+    <button type="submit" class="pill-btn" style="margin-top:8px;">Save the links</button>
+  </form>
+  {% else %}
+    {% for a in o.associations or [] %}<div class="mono">{{ a.from }} &rarr; {{ a.to }}</div>{% else %}<div class="label">No links chosen.</div>{% endfor %}
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <h3 style="margin-top:0;">Runs</h3>
+  <table class="table"><thead><tr><th>When</th><th>Entity</th><th>How</th><th>Status</th><th>Rows</th><th>Since</th><th>Why</th></tr></thead><tbody>
+  {% for r in log %}<tr><td>{{ r.finished_at.strftime('%Y-%m-%d %H:%M') if r.finished_at else '' }}</td><td class="mono">{{ r.entity_set }}</td><td>{{ r.mode }}</td>
+    <td>{{ r.status|status }}</td><td>{{ '{:,}'.format(r.rows_landed) if r.rows_landed is not none else '' }}</td>
+    <td class="mono">{{ r.watermark or '' }}</td><td class="label">{{ r.reason or '' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="label">No runs yet.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

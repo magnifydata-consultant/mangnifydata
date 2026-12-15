@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Implementation journey</h1>
+  <div class="sub">How {{ tenant.tenant_name }} was set up -- every run as a row of its steps, oldest at the top.
+  Between two runs you see what people did (answers, sign-offs, edits). Click a step to see everything it did.</div></div>
+  <a href="/implementation"><button>Run Implementation &rarr;</button></a>
+</div>
+
+<style>
+  /* the journey as a graph */
+  .jg-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-dim);margin:4px 0 14px;}
+  .jg-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+  .jg-run{border:1px solid var(--border-soft);border-radius:12px;padding:12px 14px;background:var(--surface);}
+  .jg-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .jg-title{font-weight:700;font-size:15px;}
+  .jg-meta{font-size:12px;color:var(--text-dim);}
+  .jg-outcome{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--border-soft);}
+  .jg-row{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:6px;}
+  .jg-node{flex:0 0 auto;width:178px;border:1px solid var(--border-soft);border-top:4px solid var(--text-dim);
+           border-radius:10px;padding:8px 9px;cursor:pointer;background:var(--bg,transparent);font-size:12px;}
+  .jg-node:hover,.jg-node.on{box-shadow:0 0 0 2px var(--accent);}
+  .jg-node .nm{font-weight:600;font-size:12.5px;text-transform:capitalize;}
+  .jg-node .st{font-size:10.5px;color:var(--text-dim);margin:1px 0 4px;}
+  .jg-node .sm{font-size:11px;color:var(--text-dim);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  .jg-arrow{flex:0 0 auto;align-self:center;color:var(--text-dim);padding:0 4px;font-size:16px;}
+  .s-done{border-top-color:var(--good);} .s-failed{border-top-color:var(--bad);} .s-paused{border-top-color:var(--warn);}
+  .s-warn{border-top-color:var(--warn);} .s-skipped{border-top-color:var(--text-mute);opacity:.75;}
+  .o-completed{color:var(--good);border-color:var(--good);} .o-failed{color:var(--bad);border-color:var(--bad);} .o-paused{color:var(--warn);border-color:var(--warn);}
+  .jg-down{text-align:center;color:var(--text-dim);font-size:18px;line-height:1;margin:6px 0;}
+  .jg-between{margin:0 auto;max-width:960px;border:1px dashed var(--border-soft);border-radius:10px;padding:8px 12px;font-size:12px;}
+  .jg-between summary{cursor:pointer;color:var(--accent);}
+  .jg-ev{padding:3px 0;border-bottom:1px solid var(--border-soft);} .jg-ev:last-child{border-bottom:none;}
+  .jg-why{font-size:12.5px;margin:-4px 0 6px;padding:5px 9px;border-left:3px solid var(--accent);background:var(--accent-dim,rgba(80,160,255,.08));border-radius:4px;}
+  .jg-node .qn{font-size:11px;color:var(--accent);margin-bottom:3px;}
+  .jg-q{border:1px solid var(--border-soft);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:12.5px;}
+  .jg-q .meta{font-size:11px;color:var(--text-dim);}
+  .jg-q .ans{margin-top:4px;padding:4px 8px;border-radius:6px;background:var(--good-dim);}
+  .jg-q .ans.open{background:var(--warn-dim);}
+  .jg-q ol{margin:4px 0 0 18px;padding:0;} .jg-q li.bg{font-weight:600;}
+  .jg-detail{display:none;margin-top:10px;border-top:1px solid var(--border-soft);padding-top:10px;}
+  .jr-line{font-family:Consolas,Monaco,monospace;font-size:11.5px;white-space:pre-wrap;word-break:break-word;color:var(--text-dim);}
+  .jr-line.lvl-ERROR{color:var(--bad);}.jr-line.lvl-WARN{color:var(--warn);}.jr-line.lvl-ACTION{color:var(--accent);font-weight:600;}
+</style>
+
+<section class="panel">
+  <div class="jg-legend">
+    <span><span class="jg-dot" style="background:var(--good)"></span>done</span>
+    <span><span class="jg-dot" style="background:var(--warn)"></span>waiting for people</span>
+    <span><span class="jg-dot" style="background:var(--warn)"></span>done with warnings</span>
+    <span><span class="jg-dot" style="background:var(--bad)"></span>failed</span>
+    <span><span class="jg-dot" style="background:var(--text-mute)"></span>skipped (already done)</span>
+    <span>&middot; {{ graph|length }} run(s)</span>
+  </div>
+  {% if not graph %}<div class="label">No implementation run has been logged for this workspace yet.</div>{% endif %}
+  {% if graph and graph[0].before %}
+  <details class="jg-between" style="margin-bottom:10px;"><summary>Before the first run: {{ graph[0].before|length }} event(s)</summary>
+    {% for e in graph[0].before %}<div class="jg-ev">{{ e.happened_at.strftime('%Y-%m-%d %H:%M') }} &middot; {{ e.kind }} &middot; {{ e.summary|mdc|public }}{% if e.actor %} <span class="label">({{ e.actor|mdc }})</span>{% endif %}</div>{% endfor %}
+  </details>
+  {% endif %}
+  {% for run in graph %}
+  <div class="jg-run" id="run-{{ run.n }}">
+    <div class="jg-head">
+      <div><span class="jg-title">Run {{ run.n }}</span>
+        <span class="jg-meta">&middot; {{ run.started_at.strftime('%Y-%m-%d %H:%M') }} &rarr; {{ run.last_at.strftime('%H:%M') }}
+        &middot; {{ (run.seconds // 60) }} min {{ run.seconds % 60 }} s &middot; {{ run.nodes|length }} step(s) &middot; {{ run.lines }} log lines</span></div>
+      <span class="jg-outcome o-{{ run.outcome.split(' ')[0] }}">{{ run.outcome }}</span>
+    </div>
+    {% if run.why %}<div class="jg-why"><strong>Why this run:</strong> {{ run.why|mdc|public }}</div>{% endif %}
+    {% if run.started_by %}<div class="jg-meta" style="margin:-2px 0 8px;">{{ run.started_by|mdc|public }}</div>{% endif %}
+    <div class="jg-row">
+      {% for nd in run.nodes %}
+      <div class="jg-node s-{{ nd.status }}" data-run="{{ run.run_id }}" data-step="{{ nd.step_id }}" data-n="{{ run.n }}"
+           title="{{ nd.stage }} -- click for every line">
+        <div class="nm">{{ nd.label }}</div>
+        <div class="st">{{ nd.stage }} &middot; {{ nd.seconds // 60 }}m {{ nd.seconds % 60 }}s &middot; {{ nd.lines }} lines{% if nd.warn %} &middot; {{ nd.warn }} warn{% endif %}{% if nd.errors %} &middot; {{ nd.errors }} err{% endif %}</div>
+        {% if nd.questions %}<div class="qn">&#10067; {{ nd.questions.asked }} asked &middot; {{ nd.questions.answered }} answered or assumed</div>{% endif %}
+        <div class="sm">{{ (nd.summary or ('waiting for people' if nd.status == 'paused' else ('failed -- click for details' if nd.status == 'failed' else '')))|mdc|public }}</div>
+      </div>
+      {% if not loop.last %}<div class="jg-arrow">&rarr;</div>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="jg-detail" id="detail-{{ run.n }}">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <strong class="jg-dtitle"></strong><a href="#" class="label jg-close">close</a></div>
+      <div class="jg-djournal" style="margin:6px 0;"></div>
+      <div class="jg-dquestions"></div>
+      <div class="jg-dlines"></div>
+    </div>
+  </div>
+  {% if run.between %}
+  <div class="jg-down">&darr;</div>
+  <details class="jg-between"><summary>Between Run {{ run.n }} and {{ 'Run ' ~ (run.n + 1) if not loop.last else 'now' }}: {{ run.between|length }} thing(s) people and the app did</summary>
+    {% for e in run.between %}<div class="jg-ev">{{ e.happened_at.strftime('%Y-%m-%d %H:%M') }} &middot; {{ e.kind }} &middot; {{ e.summary|mdc|public }}{% if e.actor %} <span class="label">({{ e.actor|mdc }})</span>{% endif %}</div>{% endfor %}
+  </details>
+  {% endif %}
+  {% if not loop.last %}<div class="jg-down">&darr;</div>{% endif %}
+  {% endfor %}
+</section>
+
+<script>
+  //a click on a step shows its journal entries at once and loads every log line of that step in that run.
+  var JOURNAL = {
+  {% for run in graph %}{% for nd in run.nodes %}"{{ run.run_id }}|{{ nd.step_id }}": [{% for e in nd.journal %}{"t": "{{ e.happened_at.strftime('%H:%M:%S') }}", "k": {{ e.kind|tojson }}, "s": {{ (e.summary|mdc|public)|tojson }}, "a": {{ (e.actor or '')|tojson }}}{% if not loop.last %},{% endif %}{% endfor %}],
+  {% endfor %}{% endfor %}};
+  document.querySelectorAll('.jg-node').forEach(function(node){
+    node.addEventListener('click', function(){
+      var n = node.dataset.n, box = document.getElementById('detail-' + n);
+      //a second click on the same step closes it again
+      if (node.classList.contains('on') && box.style.display === 'block') {
+        node.classList.remove('on'); box.style.display = 'none'; return;
+      }
+      document.querySelectorAll('#run-' + n + ' .jg-node').forEach(function(x){ x.classList.remove('on'); });
+      node.classList.add('on');
+      box.style.display = 'block';
+      box.querySelector('.jg-dtitle').textContent = node.querySelector('.nm').textContent + ' -- ' + node.querySelector('.st').textContent;
+      var js = JOURNAL[node.dataset.run + '|' + node.dataset.step] || [], jd = box.querySelector('.jg-djournal');
+      jd.innerHTML = '';
+      js.forEach(function(e){ var d = document.createElement('div'); d.className = 'jg-ev';
+        d.textContent = e.t + ' · ' + e.k + ' · ' + e.s + (e.a ? ' (' + e.a + ')' : ''); jd.appendChild(d); });
+      var qd = box.querySelector('.jg-dquestions'); qd.innerHTML = '';
+      var ld = box.querySelector('.jg-dlines'); ld.textContent = 'Loading every line...';
+      fetch('/implementation/journey/node?run=' + encodeURIComponent(node.dataset.run) + '&step=' + encodeURIComponent(node.dataset.step))
+        .then(function(r){ return r.json(); }).then(function(d){
+          //what was asked, the options, the best guess, and how it was answered -- by whom and when
+          if (d.questions && d.questions.length) {
+            var h = document.createElement('div'); h.innerHTML = '<strong>Business questions (' + d.questions.length + ')</strong>';
+            qd.appendChild(h);
+            d.questions.forEach(function(q){
+              var box2 = document.createElement('div'); box2.className = 'jg-q';
+              var meta = document.createElement('div'); meta.className = 'meta';
+              meta.textContent = q.connection + ' · ' + q.topic + (q.impact ? ' · ' + q.impact + ' impact' : '') + ' · asked ' + q.asked;
+              var qt = document.createElement('div'); qt.textContent = q.question;
+              box2.appendChild(meta); box2.appendChild(qt);
+              if (q.options && q.options.length) {
+                var ol = document.createElement('ol'); ol.type = 'A';
+                q.options.forEach(function(o, i){ var li = document.createElement('li'); li.textContent = o;
+                  if (q.best_guess === String.fromCharCode(65 + i)) { li.className = 'bg'; li.textContent += '  (best guess)'; }
+                  ol.appendChild(li); });
+                box2.appendChild(ol);
+              }
+              var an = document.createElement('div');
+              if (q.status === 'open') { an.className = 'ans open'; an.textContent = 'Not answered yet.'; }
+              else { an.className = 'ans'; an.textContent = (q.status === 'assumed' ? 'Assumed: ' : q.status === 'dismissed' ? 'Closed: ' : 'Answer: ')
+                     + (q.answer || '-') + (q.by ? ' -- ' + q.by : '') + (q.answered ? ' (' + q.answered + ')' : ''); }
+              box2.appendChild(an); qd.appendChild(box2);
+            });
+          }
+          ld.innerHTML = '';
+          d.lines.forEach(function(l){ var x = document.createElement('div'); x.className = 'jr-line lvl-' + l.level;
+            x.textContent = l.ts + '  ' + l.line; ld.appendChild(x); });
+          if (!d.lines.length) ld.textContent = 'No log lines.';
+        });
+    });
+  });
+  document.querySelectorAll('.jg-close').forEach(function(a){ a.addEventListener('click', function(ev){
+    ev.preventDefault(); a.closest('.jg-detail').style.display = 'none'; }); });
+</script>
+
+<section class="panel">
+  <h2>Glossary clarifications &mdash; what was asked and what you answered</h2>
+  <table class="table">
+    <thead><tr><th>Asked</th><th>Table / column</th><th>Question</th><th>Why</th><th>Options</th><th>Answer</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for q in clarifications %}
+      <tr>
+        <td style="font-size:11.5px;white-space:nowrap;">{{ q.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td class="mono">{{ q.table_name }}.{{ q.column_name or '(table)' }}</td>
+        <td style="font-size:12px;">{{ q.question }}</td>
+        <td style="font-size:12px;">{{ q.reason }}</td>
+        <td style="font-size:12px;">{% for o in q.options %}<div>{{ o.key }}) {{ o.term }}</div>{% endfor %}</td>
+        <td>{% if q.status == 'open' %}<span class="badge" style="color:var(--warn);">waiting</span>{% else %}{{ q.answer or q.status }}{% if q.answered_by %}<div class="label" style="font-size:10.5px;">{{ q.answered_by|mdc }}</div>{% endif %}{% endif %}</td>
+        <td style="font-size:12px;">{{ q.applied_result or '—' }}{% if q.answer_note %}<div class="label">note: {{ q.answer_note }}</div>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="label">No clarification questions have been asked in this workspace.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>What the implementation produced</h2>
+  <div class="grid grid-3">
+    <div><h3 style="font-size:13px;">Glossary links</h3>
+      {% for r in produced.links %}<div class="row"><span class="label">{{ r.source|mdc }} &middot; {{ r.status }}</span><span>{{ r.n }}</span></div>{% else %}<div class="label">none</div>{% endfor %}</div>
+    <div><h3 style="font-size:13px;">Glossary terms</h3>
+      {% for r in produced.terms %}<div class="row"><span class="label">{{ (r.term_source or 'human')|mdc }} &middot; {{ 'approved' if (r.is_reviewed and r.active_flag) else ('rejected' if r.is_reviewed else 'pending') }}</span><span>{{ r.n }}</span></div>{% else %}<div class="label">none</div>{% endfor %}</div>
+    <div><h3 style="font-size:13px;">Metrics</h3>
+      {% for r in produced.metrics %}<div class="row"><span class="label">{{ r.metric_source|mdc }} &middot; {{ 'approved' if (r.is_reviewed and r.active_flag) else ('rejected' if r.is_reviewed else 'pending') }}{{ '' if r.has_expression else ' · no formula' }}</span><span>{{ r.n }}</span></div>{% else %}<div class="label">none</div>{% endfor %}</div>
+    <div><h3 style="font-size:13px;">Facts</h3>
+      {% for r in produced.facts %}<div class="row"><span class="label">{{ r.fact_type }}</span><span>{{ r.active }} active / {{ r.total }}</span></div>{% else %}<div class="label">none</div>{% endfor %}</div>
+    <div><h3 style="font-size:13px;">Column descriptions</h3>
+      {% for r in produced.descriptions %}<div class="row"><span class="label">{{ r.source|mdc }}</span><span>{{ r.n }}</span></div>{% else %}<div class="label">none</div>{% endfor %}</div>
+    <div><h3 style="font-size:13px;">Who approved what</h3>
+      {% for r in produced.reviewers[:12] %}<div class="row"><span class="label" style="font-size:11px;">{{ r.action|mdc }} &middot; {{ r.actor|mdc }}</span><span>{{ r.n }}</span></div>{% else %}<div class="label">none</div>{% endfor %}</div>
+  </div>
+</section>
+<section class="panel" style="margin-top:14px;">
+  <h2 style="margin-top:0;">Engagement journal</h2>
+  <div class="label" style="font-size:11.5px;margin-bottom:8px;">The permanent story of this implementation: what each step
+    produced, what was decided and answered, what went wrong, every reset. Kept across re-runs, resets and upgrades &mdash;
+    later steps are briefed from it.</div>
+  {% set ns = namespace(stage=None) %}
+  {% for e in journal %}
+    {% if e.stage and e.stage != ns.stage %}{% set ns.stage = e.stage %}<h3 style="font-size:13px;margin:12px 0 4px 0;">{{ e.stage }}</h3>{% endif %}
+    <div style="font-size:12px;margin:3px 0;display:flex;gap:8px;">
+      <span class="mono label" style="white-space:nowrap;">{{ e.happened_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      <span class="label" style="min-width:64px;{% if e.kind == 'problem' %}color:var(--bad);{% endif %}">{{ e.kind }}</span>
+      <span>{{ e.summary|mdc|public }}{% if e.actor %} <span class="label">({{ e.actor|mdc }})</span>{% endif %}</span>
+    </div>
+  {% else %}
+    <div class="label">Nothing recorded yet.</div>
+  {% endfor %}
+</section>
+{% endblock %}

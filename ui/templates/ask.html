@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div>
+    <h1>Ask MagnifyData</h1>
+    <div class="sub">Ask in your own words. MagnifyData finds the right tables across every active connection, answers from checked facts where it can, and tells you which table answered.</div>
+  </div>
+</div>
+
+{% if not llm_enabled %}
+<div class="notice notice-error" role="alert">
+  The Magnify Data Consultant is turned off for this workspace &mdash; turn it on on the <a href="/ai-layer" style="color:var(--bad);">AI Configuration</a> page first.
+</div>
+{% endif %}
+
+<section class="panel" style="padding:0;display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:420px;">
+  <div id="chat-log" style="flex:1;overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;gap:16px;">
+    <div class="chat-row assistant">
+      <div class="chat-bubble assistant">
+        Ask me anything about your data &mdash; e.g. <em>"How many active customers do we have?"</em> or <em>"What is our total revenue?"</em>
+        I'll search every connected database myself and tell you which table actually answered.
+      </div>
+    </div>
+  </div>
+
+  <form id="chat-form" style="display:flex;gap:10px;align-items:flex-end;padding:16px 20px;border-top:1px solid var(--border-soft);background:var(--surface);">
+    <textarea aria-label="Your question" id="chat-input" rows="1" placeholder="{{ 'Type your question...' if llm_enabled else 'Enable Magnify Data Consultant mode to ask a question' }}"
+      style="flex:1;resize:none;max-height:140px;" {{ 'disabled' if not llm_enabled else '' }}></textarea>
+    <button type="submit" class="primary" id="chat-send" {{ 'disabled' if not llm_enabled else '' }}>Ask</button>
+  </form>
+</section>
+
+<style>
+.chat-row{display:flex;}
+.chat-row.user{justify-content:flex-end;}
+.chat-row.assistant{justify-content:flex-start;}
+.chat-bubble{max-width:78%;padding:12px 15px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;}
+.chat-bubble.user{background:var(--accent);color:var(--md-text-inverse);border-bottom-right-radius:4px;}
+.chat-bubble.assistant{background:var(--surface-hi);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border-soft);}
+.chat-bubble.assistant.pending{color:var(--text-dim);font-style:italic;}
+.chat-bubble.assistant.blocked{border-color:var(--warn);}
+.chat-bubble.assistant.failure{border-color:var(--bad);}
+.chat-caption{font-size:11px;color:var(--text-mute);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.chat-caption .badge{font-size:10px;padding:2px 7px;}
+.chat-summary{margin-top:8px;font-size:13px;line-height:1.5;}
+.chat-classified{margin-top:8px;padding:6px 10px;border-left:3px solid var(--warn);background:var(--surface);font-size:12.5px;}
+.ask-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;}
+.ask-kpi{border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
+.ask-kpi-label{font-size:11px;color:var(--text-mute);}
+.ask-kpi-value{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;}
+.ask-kpi-note{font-size:11px;color:var(--text-mute);overflow-wrap:anywhere;}
+.ask-table td.num,.ask-table th.num{text-align:right;font-variant-numeric:tabular-nums;}
+.ask-sort{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;}
+.ask-sort:focus-visible,.ask-more button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ask-more{font-size:12px;color:var(--text-mute);margin-top:6px;}
+.ask-more .btn-link{background:none;border:0;padding:0 4px;color:var(--accent);cursor:pointer;font:inherit;}
+.chat-details{margin-top:8px;}
+.chat-details summary{cursor:pointer;font-size:11.5px;color:var(--text-dim);}
+.chat-details summary:hover{color:var(--text);}
+.chat-sql{margin-top:6px;background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:8px;padding:8px 10px;font-family:Consolas,Monaco,monospace;font-size:11.5px;color:var(--text-dim);white-space:pre-wrap;word-break:break-word;}
+/* the checked-answer/facts-only fact lists reuse .chat-sql's card look for visual consistency, as a <ul> instead of preformatted text. */
+.chat-fact-list{margin:6px 0 0;padding:8px 10px 8px 24px;background:var(--bg-elev);border:1px solid var(--border-soft);border-radius:8px;font-size:11.5px;color:var(--text-dim);}
+.chat-fact-list li{margin:3px 0;}
+.chat-fact-age{color:var(--text-dim);opacity:.75;font-size:10.5px;}
+.chat-table-wrap{overflow-x:auto;margin-top:10px;}
+#chat-input{background:var(--bg-elev);}
+</style>
+
+<script>
+// <ask-answer-model> (the "Adaptive Rich Answers" pack, stages 2-3 part 1): the presentation model
+// for a SQL answer -- pure functions, no page access, so they can be tested on their own. Rules from the pack: data
+// only from the result rows the server sent (already masked for the person); KPI cards only from the summary numbers
+// the server computed (summary_values) -- the page never computes a statistic itself; every value escaped as text.
+var AskAnswer = (function(){
+  var PAGE = 20;
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function isNum(v){ return typeof v === 'number' && isFinite(v); }
+  function fmt(v){
+    if (!isNum(v)) return String(v == null ? '' : v);
+    if (Math.abs(v - Math.round(v)) < 1e-9) return Math.round(v).toLocaleString('en-US');
+    return v.toLocaleString('en-US', {maximumFractionDigits: 2});
+  }
+  function words(name){ return String(name || '').replace(/[_\-]+/g, ' ').trim(); }
+  function columnsOf(result){
+    var rows = result.rows || [];
+    var cols = result.columns || (rows[0] ? Object.keys(rows[0]) : []);
+    return cols.map(function(c){
+      var vals = rows.map(function(r){ return r[c]; }).filter(function(v){ return v !== null && v !== undefined && v !== ''; });
+      return {field: c, label: words(c), numeric: vals.length > 0 && vals.every(isNum)};  // a hidden value is text
+    });
+  }
+  function sortRows(rows, col, desc){
+    var copy = rows.slice();
+    copy.sort(function(a, b){
+      var x = a[col.field], y = b[col.field];
+      var xn = x === null || x === undefined || x === '', yn = y === null || y === undefined || y === '';
+      if (xn || yn) return xn === yn ? 0 : (xn ? 1 : -1);             // empty values always last
+      var c = col.numeric ? (x - y) : String(x).localeCompare(String(y), undefined, {numeric: true, sensitivity: 'base'});
+      return desc ? -c : c;
+    });
+    return copy;
+  }
+  function kpis(result){
+    var v = result.summary_values;
+    if (!v || typeof v !== 'object' || !isNum(v.rows)) return [];
+    var out = [{label: 'Rows', value: v.complete === false ? fmt(v.rows) + '+' : fmt(v.rows),
+                note: v.label_column ? 'one per ' + v.label_column : ''}];
+    if (isNum(v.total)) out.push({label: 'Total ' + (v.measure || ''), value: fmt(v.total), note: 'all rows'});
+    if (isNum(v.highest)) out.push({label: 'Highest', value: fmt(v.highest), note: v.highest_label == null ? '' : String(v.highest_label)});
+    return out;
+  }
+  function model(result){
+    if (!result || result.status !== 'success' || (result.mode !== 'single_table' && result.mode !== 'multi_table')) return null;
+    if (!Array.isArray(result.rows) || !result.rows.length) return null;
+    return {columns: columnsOf(result), rows: result.rows.slice(), kpis: kpis(result), sort: null, desc: false, visible: PAGE};
+  }
+  function renderKpis(m){
+    if (!m || !m.kpis.length) return '';
+    return '<div class="ask-kpis">' + m.kpis.map(function(k){
+      return '<div class="ask-kpi"><div class="ask-kpi-label">' + esc(k.label) + '</div><div class="ask-kpi-value">' +
+             esc(k.value) + '</div>' + (k.note ? '<div class="ask-kpi-note">' + esc(k.note) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function renderTable(m, id){
+    var col = null;
+    m.columns.forEach(function(c){ if (c.field === m.sort) col = c; });
+    var rows = col ? sortRows(m.rows, col, m.desc) : m.rows;
+    var shown = rows.slice(0, m.visible);
+    var html = '<div class="chat-table-wrap"><table class="table ask-table"><thead><tr>';
+    m.columns.forEach(function(c){
+      var state = c.field === m.sort ? (m.desc ? 'descending' : 'ascending') : 'none';
+      var mark = state === 'ascending' ? ' &#9650;' : state === 'descending' ? ' &#9660;' : '';
+      html += '<th scope="col" aria-sort="' + state + '"' + (c.numeric ? ' class="num"' : '') + '>' +
+              '<button type="button" class="ask-sort" data-ask-id="' + esc(id) + '" data-ask-sort="' + esc(c.field) + '">' +
+              esc(c.label) + mark + '</button></th>';
+    });
+    html += '</tr></thead><tbody>';
+    shown.forEach(function(r){
+      html += '<tr>';
+      m.columns.forEach(function(c){
+        html += '<td' + (c.numeric ? ' class="num"' : '') + '>' + esc(c.numeric ? fmt(r[c.field]) : r[c.field]) + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    if (rows.length > shown.length) {
+      html += '<div class="ask-more">Showing ' + fmt(shown.length) + ' of ' + fmt(rows.length) + ' rows here. ' +
+              '<button type="button" class="btn-link" data-ask-id="' + esc(id) + '" data-ask-more="1">Show ' +
+              Math.min(PAGE, rows.length - shown.length) + ' more</button> ' +
+              '<button type="button" class="btn-link" data-ask-id="' + esc(id) + '" data-ask-all="1">Show all</button></div>';
+    }
+    return html;
+  }
+  return {PAGE: PAGE, model: model, renderKpis: renderKpis, renderTable: renderTable, sortRows: sortRows, fmt: fmt, esc: esc};
+})();
+// </ask-answer-model>
+</script>
+<script>
+(function(){
+  const log = document.getElementById('chat-log');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send');
+  if (!form) return;
+
+  function scrollToBottom(){ log.scrollTop = log.scrollHeight; }
+
+  function addBubble(role, html, extraClass){
+    const row = document.createElement('div');
+    row.className = 'chat-row ' + role;
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble ' + role + (extraClass ? ' ' + extraClass : '');
+    bubble.innerHTML = html;
+    row.appendChild(bubble);
+    log.appendChild(row);
+    scrollToBottom();
+    return bubble;
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function renderProvenance(parts){
+    return '<div class="chat-caption">' + parts.filter(Boolean).join('') + '</div>';
+  }
+
+  function badge(text, extra){ return '<span class="badge' + (extra ? ' ' + extra : '') + '">' + esc(text) + '</span>'; }
+
+  //the sortable, expandable table and the KPI cards; any error falls back to the plain table below
+  // -- a rich-rendering error never blanks a valid answer
+  const answers = {};
+  let answerSeq = 0;
+  function renderKpis(result){
+    try { const m = AskAnswer.model(result); return m ? AskAnswer.renderKpis(m) : ''; } catch (err) { return ''; }
+  }
+  function renderRowsTable(result){
+    if (!result.rows || !result.rows.length) return '';
+    try {
+      const m = AskAnswer.model(result);
+      if (m) {
+        const id = 'ans' + (++answerSeq);
+        answers[id] = m;
+        return '<div class="ask-rich" data-ask-table="' + id + '">' + AskAnswer.renderTable(m, id) + '</div>';
+      }
+    } catch (err) { /* fall back to the plain table */ }
+    const cols = result.columns || Object.keys(result.rows[0]);
+    let html = '<div class="chat-table-wrap"><table class="table"><thead><tr>';
+    cols.forEach(function(c){ html += '<th>' + esc(c) + '</th>'; });
+    html += '</tr></thead><tbody>';
+    result.rows.forEach(function(r){
+      html += '<tr>';
+      cols.forEach(function(c){ html += '<td>' + esc(r[c]) + '</td>'; });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  function renderDetails(result){
+    const lines = [];
+    if (result.first_sql) lines.push('First query (not used):\n' + result.first_sql);
+    if (result.generated_sql) lines.push('Generated SQL:\n' + result.generated_sql);
+    if (result.executed_sql && result.executed_sql !== result.generated_sql) lines.push('Executed SQL:\n' + result.executed_sql);
+    if (!lines.length) return '';
+    return '<details class="chat-details"><summary>Show query</summary><div class="chat-sql">' + esc(lines.join('\n\n')) + '</div></details>';
+  }
+
+  function renderResult(result){
+    // Mirrors layer5_execution.run()'s real modes -- one render path per
+    // {status, mode} combination it actually returns, nothing invented.
+    if (result.status === 'success' && result.mode === 'fact_bypass') {
+      //match differentiates a DIRECT high-confidence
+      // fact (original bypass) from an ADJUDICATED one (facts-first's
+      // checked-answer step -- an LLM selected/phrased it, but every number
+      // was verified against the cited facts before this ever reached the
+      // person; see fact_answer_check.py). Same render path either way,
+      // different badge, since the person deserves to know which happened.
+      const f = result.fact || {};
+      const adjudicated = f.match === 'adjudicated';
+      let html = esc(f.fact_text);
+      const parts = [
+        adjudicated
+          ? badge('checked against ' + (f.facts ? f.facts.length : 1) + ' verified fact' + ((f.facts && f.facts.length !== 1) ? 's' : ''), 'badge-accent')
+          : badge('verified fact', 'badge-accent'),
+        f.fact_subtype ? badge(f.fact_subtype) : '',
+        f.computed_at ? '<span>computed ' + esc(f.computed_at) + '</span>' : ''
+      ];
+      html += renderProvenance(parts);
+      if (adjudicated && f.facts && f.facts.length) {
+        const items = f.facts.map(function(c){
+          return '<li>' + esc(c.fact_text) + (c.computed_at ? ' <span class="chat-fact-age">(' + esc(c.computed_at) + ')</span>' : '') + '</li>';
+        }).join('');
+        html += '<details class="chat-details"><summary>Show the ' + f.facts.length + ' fact' + (f.facts.length !== 1 ? 's' : '') + ' used</summary><ul class="chat-fact-list">' + items + '</ul></details>';
+      }
+      return { html: html, cls: '' };
+    }
+    if (result.mode === 'catalog') {
+      //"what details do you have for X?" -- answered from the semantic layer, never from a fact
+      if (result.status !== 'success') return { html: esc(result.reason || 'Which subject do you mean?'), cls: 'blocked' };
+      const c = result.catalog || {};
+      let html = 'For <strong>' + esc(c.business_name || c.table) + '</strong>, the details available are:';
+      html += '<ul class="chat-fact-list">' + (c.columns || []).map(function(col){
+        const d = (col.description || '').split('. ')[0];
+        return '<li><strong>' + esc(col.business_name || col.name) + '</strong>' + (d ? ' -- ' + esc(d) : '') + '</li>';
+      }).join('') + '</ul>';
+      html += renderProvenance([badge('from the data catalog', 'badge-accent'), '<span>' + (c.columns || []).length + ' field(s), AI-approved only</span>']);
+      return { html: html, cls: '' };
+    }
+    if (result.status === 'success' && result.mode === 'metric_bypass') {
+      const vf = result.value_fact || {}, m = result.metric || {};
+      let html = esc(vf.fact_text);
+      html += renderProvenance([
+        badge('confirmed metric: ' + (m.metric_name || ''), 'badge-accent'),
+        vf.computed_at ? '<span>computed ' + esc(vf.computed_at) + (result.refreshed_live ? ' (refreshed just now)' : '') + '</span>' : ''
+      ]);
+      if (vf.fact_value && vf.fact_value.executed_sql) html += renderDetails({ executed_sql: vf.fact_value.executed_sql });
+      return { html: html, cls: '' };
+    }
+    if (result.status === 'blocked' && result.mode === 'metric_bypass') {
+      const m = result.metric || {};
+      let html = 'I found a matching metric ("' + esc(m.metric_name) + '") but ' + esc(result.reason);
+      return { html: html, cls: 'blocked' };
+    }
+    if (result.status === 'success' && (result.mode === 'single_table' || result.mode === 'multi_table')) {
+      //a joined answer is shown like a one-table answer (it used to fall through unshown)
+      //a sentence when one passed the number check (every number from the rows shown below)
+      //say how many there are (and when only the first ones are shown), and summarise them all
+      const found = result.rows_note || ('Found ' + result.row_count + ' row' + (result.row_count === 1 ? '' : 's') + '.');
+      let html = result.answer ? esc(result.answer) + '<div class="chat-caption">' + esc(found) + '</div>' : esc(found);
+      if (result.summary) html += '<div class="chat-summary">' + esc(result.summary) + '</div>';
+      //an answer that used classified data says so, plainly
+      if (result.classified_note) html += '<div class="chat-classified" role="note">&#9888; ' + esc(result.classified_note) + '</div>';
+      //the first query was refused and a corrected one answered -- said, not hidden
+      if (result.repair_note) html += '<div class="chat-caption">' + esc(result.repair_note) + '</div>';
+      if (result.join_note) html += '<div class="chat-caption">' + esc(result.join_note) + '</div>';
+      if (result.bridge_note) html += '<div class="chat-caption">' + esc(result.bridge_note) + '</div>';
+      html += renderKpis(result);   //only from the server's summary numbers
+      html += renderRowsTable(result);
+      html += renderProvenance([
+        result.answer_checked ? badge('checked against the result', 'badge-accent') : '',
+        result.join_note ? badge('joined on a suggested relationship') : '',
+        result.table_name ? badge(result.table_name + (result.connection_name ? ' (' + result.connection_name + ')' : ''), 'badge-accent') : '',
+        badge(result.security_status || 'masked'),   //'nothing hidden' or what was
+        '<span>' + (result.total_time_ms || 0) + 'ms</span>',
+        result.used_landed_copy ? badge('served from landed copy') : ''
+      ]);
+      html += renderDetails(result);
+      return { html: html, cls: '' };
+    }
+    if (result.status === 'blocked' && result.mode === 'declined' && result.closest_facts && result.closest_facts.length) {
+      //facts_only's "nothing covers this" decline
+      // shown as its own case (not the generic 'blocked' below) so the
+      // closest facts render as a real list, not buried in escaped prose.
+      let html = esc(result.reason ? result.reason.split(' Closest facts:')[0] : 'No verified fact covers this question.');
+      const items = result.closest_facts.map(function(c){ return '<li>' + esc(c.fact_text) + '</li>'; }).join('');
+      html += '<div class="chat-provenance">' + badge('facts-only workspace', 'badge-accent') + '</div>';
+      html += '<details class="chat-details" open><summary>Closest facts (none confidently answer this)</summary><ul class="chat-fact-list">' + items + '</ul></details>';
+      return { html: html, cls: 'blocked' };
+    }
+    if (result.status === 'blocked') {
+      let html = esc(result.reason || 'Declined.');
+      html += renderDetails(result);
+      return { html: html, cls: 'blocked' };
+    }
+    if (result.status === 'failure') {
+      let html = esc(result.error || 'Something went wrong.');
+      html += renderDetails(result);
+      return { html: html, cls: 'failure' };
+    }
+    return { html: esc(JSON.stringify(result)), cls: 'failure' };
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+    addBubble('user', esc(question));
+    input.value = '';
+    input.style.height = 'auto';
+    input.disabled = true;
+    sendBtn.disabled = true;
+    const pending = addBubble('assistant', 'Thinking&hellip;', 'pending');
+
+    fetch('/ask/api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question })
+    })
+    .then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); })
+    .then(function(res){
+      const rendered = renderResult(res.data);
+      pending.className = 'chat-bubble assistant' + (rendered.cls ? ' ' + rendered.cls : '');
+      pending.innerHTML = rendered.html;
+      scrollToBottom();
+    })
+    .catch(function(err){
+      pending.className = 'chat-bubble assistant failure';
+      pending.innerHTML = 'Network error: ' + esc(err.message || err);
+    })
+    .finally(function(){
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.focus();
+    });
+  });
+
+  //sort by a column (numbers as numbers), show more rows -- re-rendered from the stored model
+  log.addEventListener('click', function(e){
+    const b = e.target.closest('[data-ask-sort],[data-ask-more],[data-ask-all]');
+    if (!b) return;
+    const id = b.getAttribute('data-ask-id'), m = answers[id];
+    const wrap = log.querySelector('[data-ask-table="' + id + '"]');
+    if (!m || !wrap) return;
+    let focus = null;
+    if (b.hasAttribute('data-ask-sort')) {
+      const f = b.getAttribute('data-ask-sort');
+      const col = m.columns.filter(function(c){ return c.field === f; })[0];
+      if (m.sort === f) m.desc = !m.desc; else { m.sort = f; m.desc = !!(col && col.numeric); }
+      focus = '[data-ask-sort="' + f.replace(/"/g, '\\"') + '"]';
+    } else if (b.hasAttribute('data-ask-more')) { m.visible += AskAnswer.PAGE; focus = '[data-ask-more]'; }
+    else { m.visible = m.rows.length; }
+    wrap.innerHTML = AskAnswer.renderTable(m, id);
+    const again = focus && wrap.querySelector(focus);
+    if (again) again.focus();
+  });
+
+  input.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true}));
+    }
+  });
+  input.addEventListener('input', function(){
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+  });
+  input.focus();
+})();
+</script>
+{% endblock %}

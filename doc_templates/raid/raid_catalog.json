@@ -1,0 +1,91 @@
+{
+ "_about": "DECISIONS.md #487 -- which register questions ARE or AFFECT a risk, assumption, issue or dependency (#459: never automatic). Each mapping is explicit data; the RAID entry it creates records only what is known -- likelihood, impact, owner, response, trigger and dates stay 'not recorded' until a person gives them. Questions not listed here create no RAID entry.",
+ "version": "1.0",
+ "topics": {
+  "ownership.table_owners": {
+   "type": "Issue",
+   "title": "Tables without a recorded owner",
+   "statement": "Observed: some in-scope tables have no owner recorded in MagnifyData, so nobody is accountable for approving their changes or accepting their quality."
+  },
+  "ownership.table_stewards": {
+   "type": "Issue",
+   "title": "Tables without a recorded steward",
+   "statement": "Observed: some in-scope tables have no steward recorded in MagnifyData to look after their definitions and quality day to day."
+  },
+  "classification.unclassified_tables": {
+   "type": "Issue",
+   "title": "Tables without a sensitivity class",
+   "statement": "Observed: some in-scope tables have no sensitivity class recorded, so who may see their data is not defined."
+  },
+  "security.unencrypted_stored_login": {
+   "type": "Issue",
+   "title": "A stored login kept without encryption",
+   "statement": "Observed: MagnifyData keeps the login of a connection without encryption; anyone who can read the store can read it."
+  },
+  "contracts.unlisted_allowed_values": {
+   "type": "Issue",
+   "title": "Values outside their documented code lists",
+   "statement": "Measured: some code-list columns hold values their comments do not list, so their allowed values cannot be stated in a contract."
+  },
+  "privacy.suggested_personal_data": {
+   "type": "Risk",
+   "title": "Unconfirmed personal data",
+   "statement": "Cause: columns suggested as personal data are not confirmed or rejected. Event: personal data is handled without the protection it needs. Consequence: exposure of personal data and failure of privacy obligations."
+  },
+  "change.contract_change_policy": {
+   "type": "Risk",
+   "title": "Breaking changes without notice",
+   "statement": "Cause: no agreed change policy for data contracts. Event: a source change breaks consumers without warning. Consequence: failed loads and wrong reports downstream."
+  },
+  "change.source_change_approval": {
+   "type": "Risk",
+   "title": "Unapproved source schema changes",
+   "statement": "Cause: no declared approval of source schema changes. Event: a schema change reaches consumers unreviewed. Consequence: broken pipelines and contracts."
+  },
+  "security.read_only_access_review": {
+   "type": "Risk",
+   "title": "MagnifyData's access not confirmed as read-only",
+   "statement": "Cause: whether MagnifyData's login can only read, and who reviews access, is not recorded. Event: the login is used with more rights than needed. Consequence: an unnecessary path to change source data."
+  },
+  "security.certificate_verification": {
+   "type": "Risk",
+   "title": "Connections that do not check the server certificate",
+   "statement": "Cause: a connection is not configured to verify the server certificate and name. Event: traffic is read or redirected on the way. Consequence: exposure of data in transit."
+  },
+  "security.encryption_at_rest_keys": {
+   "type": "Risk",
+   "title": "Encryption at rest not declared",
+   "statement": "Cause: whether the source is encrypted at rest, and who manages its keys, is not declared. Event: disks or backups are exposed. Consequence: data readable outside its controls."
+  },
+  "contracts.delivery_commitments": {
+   "type": "Dependency",
+   "title": "Producer delivery commitments",
+   "statement": "Consumers depend on the producer committing to a delivery method, cadence, freshness and completeness; none is agreed."
+  },
+  "contracts.consumers_and_signoff": {
+   "type": "Dependency",
+   "title": "Contract sign-off by producer and consumers",
+   "statement": "Each data contract depends on its consumers being named and on both sides signing it."
+  },
+  "security.policy_and_risk_owner": {
+   "type": "Dependency",
+   "title": "The customer's security policy and risk owner",
+   "statement": "Security controls depend on the customer naming the applicable policy and who accepts the remaining risk."
+  },
+  "privacy.jurisdictions_and_laws": {
+   "type": "Dependency",
+   "title": "Permitted jurisdictions and applicable laws",
+   "statement": "Where the data may be stored and processed depends on the customer declaring the jurisdictions and laws that apply."
+  },
+  "privacy.dpia_status": {
+   "type": "Dependency",
+   "title": "Privacy impact assessment status",
+   "statement": "Processing personal data may depend on a privacy impact assessment; whether one is needed and done is not declared."
+  },
+  "governance.decision_rights_raci": {
+   "type": "Dependency",
+   "title": "Governance decision rights and RACI",
+   "statement": "Approving anything in these documents depends on the customer naming who decides, in which forum, and the RACI."
+  }
+ }
+}

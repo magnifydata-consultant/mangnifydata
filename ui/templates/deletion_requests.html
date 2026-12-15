@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+{# deletion requests (right to be forgotten). Admin only. The person's value is typed into a
+   hidden field and never shown back. #}
+<div class="top">
+  <div><h1>Deletion requests</h1><div class="sub">Erase one person from what MagnifyData keeps: Raw, its snapshots, every data layer table that carries them, their history and quarantine. First a preview (nothing changes), then erase with the same value typed again. Later loads skip the person. The value you type is never stored or shown.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">1. Preview</h2>
+  {% if not tables %}
+  <div class="label">No table lands into Raw in this workspace -- nothing is kept here to erase.</div>
+  {% else %}
+  <form method="post" action="/deletion-requests/preview" style="display:flex;flex-direction:column;gap:6px;max-width:640px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="label">Table and the column that identifies the person
+      <select name="choice" style="width:100%;">
+        {% for t in tables %}<optgroup label="{{ t.table_name }}">
+          {% for c in t.columns %}<option value="{{ t.table_id }}|{{ c.name }}"{% if not c.searchable %} disabled{% endif %}>{{ t.table_name }}: {{ c.name }}{% if c.key %} (key){% endif %}{% if c.mode == 'deterministic' %} (encrypted -- matched by its token){% endif %}{% if not c.searchable %} (randomized -- cannot be searched){% endif %}</option>{% endfor %}
+        </optgroup>{% endfor %}
+      </select></label>
+    {% for t in tables %}{% for c in t.columns %}{% if not c.searchable %}<div class="label">{{ c.name }} (randomized -- cannot be searched) in {{ t.table_name }}</div>{% endif %}{% endfor %}{% endfor %}
+    <label class="label">The person's value <input type="password" name="value" autocomplete="off" style="width:100%;"></label>
+    <label class="label">Why (the request's reference -- kept) <input type="text" name="reason" style="width:100%;"></label>
+    <button type="submit" class="pill-btn">Preview -- nothing changes</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if current %}{% set p = current.preview or {} %}
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">2. {{ 'Erased' if current.status == 'erased' else 'What erasing would delete' }} <span class="label mono">{{ current.request_id }}</span></h2>
+  <div class="label">{{ current.table_name }}.{{ current.column_name }} &middot; {{ current.reason }} &middot; asked by {{ current.requested_by }}</div>
+  <div style="overflow-x:auto;"><table class="table">
+    <thead><tr><th>Table</th><th>Rows</th></tr></thead>
+    <tbody>{% for t in p.tables or [] %}<tr><td class="mono">{{ t.table }}</td><td>{{ t.rows }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if p.not_traceable %}<div class="mock-banner">Reached only through computed values -- not traceable row by row; the person's contribution leaves these on their next full rebuild: {{ p.not_traceable|join(', ') }}</div>{% endif %}
+  {% if p.source_files %}<div class="mock-banner">The original files that held the person are still in the connection's archive -- delete or replace them there: {{ p.source_files|join(', ') }}</div>{% endif %}
+  <div class="label">{{ source_note }}</div>
+  {% if current.status == 'previewed' %}
+  <form method="post" action="/deletion-requests/{{ current.request_id }}/erase" style="display:flex;flex-direction:column;gap:6px;max-width:640px;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="label">Type the same value again <input type="password" name="value" autocomplete="off" style="width:100%;"></label>
+    <label class="label"><input type="checkbox" name="confirm" value="1"> I understand this deletes these rows for good</label>
+    <button type="submit" class="pill-btn">Erase</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Requests</h2>
+  {% if not requests %}<div class="label">None yet.</div>{% else %}
+  <div style="overflow-x:auto;"><table class="table">
+    <thead><tr><th>Request</th><th>Table.column</th><th>Why</th><th>Status</th><th>Rows</th><th>Asked</th><th>Erased</th></tr></thead>
+    <tbody>{% for r in requests %}{% set src = r.result.erased if r.result else None %}<tr>
+      <td class="mono"><a href="/deletion-requests?request={{ r.request_id }}">{{ r.request_id }}</a></td>
+      <td>{{ r.table_name }}.{{ r.column_name }}</td><td>{{ r.reason }}</td><td>{{ r.status|status }}</td>
+      <td>{% if src %}{{ src.values()|sum }}{% elif r.preview %}{{ r.preview.tables|sum(attribute='rows') }}{% endif %}</td>
+      <td>{{ r.requested_by }} {{ r.requested_at.strftime('%Y-%m-%d %H:%M') if r.requested_at else '' }}</td>
+      <td>{% if r.erased_at %}{{ r.erased_by }} {{ r.erased_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>{% endif %}
+</div>
+{% endblock %}

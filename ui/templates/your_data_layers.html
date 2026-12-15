@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+{# the generation stage's sign-off: the consultant writes, code checks, the data proves, a person approves #}
+<div class="top">
+  <div><h1>Your Data Layers</h1><div class="sub">Each table above Raw is made by one query: written by the consultant, checked by code, traced column by column and proved on your data. Nothing runs until a person approves it; a change upstream puts what depends on it on hold.</div></div>
+</div>
+
+{{ notice(message) }}
+
+{% set status_label = {'draft': 'Failed its checks', 'attention': 'Needs attention', 'held': 'On hold', 'proposed': 'Proposed', 'approved': 'Approved', 'rejected': 'Rejected'} %}
+
+{% for l in view %}
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">{{ l.layer.sequence }}. {{ l.layer.layer_name }} <span class="label">schema {{ l.schema }} &middot; {{ l.counts.attention }} need attention &middot; {{ l.counts.proposed }} proposed &middot; {{ l.counts.approved }} approved</span></h2>
+  <div class="label">{{ l.layer.description }}</div>
+  {% if is_admin and l.counts.proposed %}
+  <form method="post" action="/your-data-layers/approve-all" style="margin:8px 0;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="layer_id" value="{{ l.layer.layer_id }}">
+    <button type="submit" class="pill-btn">Approve all proposed in {{ l.layer.layer_name }} ({{ l.counts.proposed }})</button>
+  </form>
+  {% endif %}
+  {% for q in l.queries %}{% set v = q.current %}
+  <div style="border-top:1px solid var(--line);padding:10px 0;">
+    <div><span class="mono">{{ l.schema }}.{{ q.output_name }}</span>
+      <span class="badge {{ 'badge-good' if q.status in ('approved', 'proposed') else 'badge-internal' }}">{{ status_label.get(q.status, q.status) }}</span>
+      <span class="label">version {{ q.current_version }}{% if q.approved_version %} &middot; approved: version {{ q.approved_version }}{% endif %}{% if v %} &middot; {{ v.origin }}{% if v.model %} by {{ v.model }}{% endif %}{% if v.author %} ({{ v.author }}){% endif %}{% endif %}</span></div>
+    {% if q.hold_reason %}<div class="mock-banner">{{ q.hold_reason }}</div>{% endif %}
+    {% if v %}
+      {% for p in v.checks.problems %}<div class="mock-banner">{{ p }}</div>{% endfor %}
+      {% if v.proof %}
+        <div class="label">{% for t, n in v.proof.rows_in.items() %}{{ "{:,}".format(n) }} rows in ({{ t }}) &middot; {% endfor %}{{ "{:,}".format(v.proof.rows_out) }} rows out{% if v.proof.key_unique is not none %} &middot; key {{ 'unique' if v.proof.key_unique else 'NOT unique' }}{% endif %}</div>
+        {% for w in v.proof.warnings %}<div class="mock-banner">{{ w }}</div>{% endfor %}
+      {% endif %}
+      <pre class="mono" style="white-space:pre-wrap;max-width:100%;">{{ v.sql_text }}</pre>
+      {% if v.lineage %}<div class="label">Lineage: {% for c, srcs in v.lineage.items() %}{% set node = (l.schema ~ '.' ~ q.output_name ~ '.' ~ c)|lower %}<a class="mono" href="/lineage/column?node={{ node }}">{{ c }}{% if personal.get(node) and personal[node].personal %} (personal){% endif %}</a> &larr; {{ srcs|join(', ') or 'computed' }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</div>{% endif %}
+    {% endif %}
+    {# the version's run mode #}
+    <div class="label">Mode: {{ 'incremental' if v and v.mode == 'incremental' else 'full rebuild' }}{% if v and v.mode == 'incremental' %} (only new and changed rows, upserted by key; deletions flagged){% endif %}</div>
+    {# how long a full rebuild should take -- from this query's own history #}
+    {% if q.approved_version and estimates.get(q.query_id) %}<div class="label">Full rebuild: {{ estimates[q.query_id].text }}</div>{% endif %}
+    {# history (SCD2) beside the table -- part of the version #}
+    {% set hcfg = v.history if v and v.history else none %}{% set hp = v.proof.history if v and v.proof and v.proof.history else none %}
+    <div class="label" style="margin-top:4px;">History: {% if hcfg and hcfg.on %}on (kept in {{ l.schema }}.{{ q.output_name }}__history -- valid from / to per row){% if hp %} &middot; key: {{ hp.key|join(', ') }} &middot; tracked: {{ hp.tracked|join(', ') or 'none' }}{% if hp.ignored %} &middot; ignored: {{ hp.ignored|join(', ') }}{% endif %}{% if hp.untracked_encrypted %} &middot; not tracked (encrypted): {{ hp.untracked_encrypted|join(', ') }} -- these change on every load and are never decrypted{% endif %}{% endif %}{% else %}off (current rows only){% endif %}
+      {% if q.last_history %}<br>Last run: {{ q.last_history.new }} new, {{ q.last_history.changed }} changed, {{ q.last_history.removed }} removed, {{ q.last_history.returned }} returned &middot; {{ q.last_history.current }} current of {{ q.last_history.versions }} history rows{% endif %}</div>
+    {# the version's hard rules -- rows breaking one go to quarantine #}
+    <div class="label" style="margin-top:4px;">Hard rules:
+      {% if v and v.rules %}{% for r in v.rules %}<span class="mono">{{ r.name }}</span> ({{ r.condition }}){% if v.proof and v.proof.quarantine %} -- would set aside {{ v.proof.quarantine.get(r.name, 0) }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}{% else %}none{% endif %}</div>
+    {% for c in q.comments %}<div class="label">&#128172; {{ c.author }} (version {{ c.version }}): {{ c.body }}</div>{% endfor %}
+    {% if is_admin %}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+      {% if q.status in ('proposed', 'attention') %}
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/approve"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        {% if q.status == 'attention' %}<label class="label"><input type="checkbox" name="accept_warnings" value="1"> I have looked at the warnings</label>{% endif %}
+        <button type="submit" class="pill-btn">Approve</button></form>
+      {% endif %}
+      {% if q.approved_version and q.status != 'held' %}
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/run"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Run approved version</button></form>
+      {% endif %}
+      {% if q.approved_version and (q.status != 'held' or (q.hold_reason or '').startswith('Drift:')) %}
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/run"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="full_rebuild" value="1"><button type="submit" class="pill-btn">Full rebuild</button></form>
+      {% endif %}
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/mode" style="display:flex;gap:4px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <select aria-label="Rebuild mode" name="mode"><option value="full">full rebuild</option><option value="incremental">incremental</option></select><button type="submit" class="pill-btn">Set mode</button></form>
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/prove"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Re-prove</button></form>
+      {% if q.status != 'rejected' %}
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/reject" onsubmit="return confirm('Reject this suggestion? It will not be proposed again.')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="text" name="reason" placeholder="why reject"><button type="submit" class="pill-btn">Reject</button></form>
+      {% endif %}
+    </div>
+    <details style="margin-top:6px;"><summary class="label">Edit or comment</summary>
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/edit"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <textarea aria-label="SQL (edit or comment)" name="sql" rows="5" style="width:100%;" class="mono">{{ v.sql_text if v else '' }}</textarea>
+        <input type="text" name="comment" placeholder="what you changed and why" style="width:100%;">
+        <button type="submit" class="pill-btn">Save as a new version</button></form>
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/rules" style="margin-top:6px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <textarea aria-label="Rules (one per line)" name="rules" rows="3" style="width:100%;" class="mono" placeholder="one per line -- name: condition -- reason">{% if v and v.rules %}{% for r in v.rules %}{{ r.name }}: {{ r.condition }} -- {{ r.reason }}
+{% endfor %}{% endif %}</textarea>
+        <button type="submit" class="pill-btn">Save the hard rules (a new version)</button></form>
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/history" style="margin-top:6px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="label"><input type="checkbox" name="on" value="1"{% if hcfg and hcfg.on %} checked{% endif %}> keep history</label>
+        <input type="text" name="ignore" placeholder="columns not to track, comma-separated" value="{{ hcfg.ignore|join(', ') if hcfg and hcfg.ignore else '' }}">
+        <input type="text" name="reason" placeholder="why (the business's words)">
+        <button type="submit" class="pill-btn">Set history (a new version)</button></form>
+      <form method="post" action="/your-data-layers/{{ q.query_id }}/comment" style="margin-top:6px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="text" name="body" placeholder="a comment" style="width:70%;"><button type="submit" class="pill-btn">Comment</button></form>
+    </details>
+    {% endif %}
+  </div>
+  {% else %}<div class="label" style="margin-top:6px;">No queries in this layer yet.</div>{% endfor %}
+</div>
+{% endfor %}
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Joins proposed with evidence</h2>
+  <div class="label">Measured on your data: about every row finds its match and the cardinality is clear. Confirm them together; questions are answered one by one.</div>
+  {% if joins.proposed %}
+  <form method="post" action="/your-data-layers/joins/confirm"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for j in joins.proposed %}
+    <label style="display:block;"><input type="checkbox" name="rel" value="{{ j.relationship_id }}" checked {{ '' if is_admin else 'disabled' }}> <span class="mono">{{ j.child }}.{{ j.source_column }} &rarr; {{ j.parent }}.{{ j.target_column }}</span> <span class="label">{{ (j.match_rate * 100)|round|int }}% matched &middot; {{ j.measured_cardinality }}</span></label>
+    {% endfor %}
+    {% if is_admin %}<button type="submit" class="pill-btn" style="margin-top:6px;">Confirm the ticked joins</button>{% endif %}
+  </form>
+  {% else %}<div class="label">None waiting.</div>{% endif %}
+  {% if joins.questions %}
+  <h4>Questions</h4>
+  {% for j in joins.questions %}<div><span class="mono">{{ j.child }}.{{ j.source_column }} &rarr; {{ j.parent }}.{{ j.target_column }}</span> <span class="label">{{ (j.join_tier_reason or '').split(': ', 1)[-1] }}</span></div>{% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

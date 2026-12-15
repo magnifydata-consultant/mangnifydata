@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.note{font-size:11px;color:var(--text-mute)}
+.ftable td,.ftable th{font-size:12px}
+.cols input[type=text]{padding:4px 6px;font-size:12px}
+.cols select{padding:4px 6px;font-size:12px}
+.q{margin:6px 0;padding:8px 10px;border:1px solid var(--warn);border-radius:8px;font-size:12px}
+</style>
+<div class="top">
+  <div><h1>{{ s.connection_name }}</h1>
+    <div class="sub">Files land into <span class="mono">{{ s.options.landing_target }}.{{ s.options.landing_schema }}</span>
+      {% if s.landed_connection_id %}&middot; landed tables are in the connection <span class="mono">{{ s.landed_connection_id }}</span>{% endif %}
+      &middot; files changed in the last {{ s.options.stable_seconds }} s are left alone</div></div>
+  <a href="/connections"><button>Back to connections</button></a>
+</div>
+{{ notice(message) }}
+{{ notice(error, 'error') }}{# e.g. a failed location test #}
+{% if s.options.location != 'managed_folder' %}
+<div class="panel">
+  <div>Files come from: <strong>{{ s.options.location_name }}</strong>
+    <span class="mono">{{ s.options.host or s.options.bucket or s.options.container or '' }}{{ ('/' ~ (s.options.folder or s.options.prefix)) if (s.options.folder or s.options.prefix) else '' }}</span>
+    &middot; afterwards: {{ {'leave':'left where they are','move':'moved to a "processed" folder','delete':'deleted'}[s.options.after_action or 'leave'] }}
+    {% if s.options.location == 'sftp' %}&middot; server key: {{ s.options.host_key_fingerprint or 'not accepted yet' }}{% endif %}</div>
+  {% if is_admin %}
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+    <form method="post" action="/files/{{ s.connection_id }}/test-location"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Test location</button></form>
+    {% if fingerprint %}<form method="post" action="/files/{{ s.connection_id }}/accept-host-key"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="fingerprint" value="{{ fingerprint }}"><button type="submit" class="pill-btn">Accept this server key: {{ fingerprint }}</button></form>{% endif %}
+  </div>
+  <div class="note">Check for new files first fetches new files from here into the inbox (each version once).</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <h3 style="margin-top:0;">1. Upload</h3>
+  <form method="post" action="/files/{{ s.connection_id }}/upload" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input aria-label="Upload files" type="file" name="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.json,.jsonl,.ndjson,.zip">
+    <button type="submit">Upload</button>
+    <span class="note">CSV / TSV, Excel .xlsx, Parquet, JSON / JSON Lines, or a .zip of them &middot; up to {{ max_mb }} MB each &middot; nothing lands until a person confirms the layout and an administrator checks</span>
+  </form>
+  <h3>In the inbox</h3>
+  <table class="table ftable">
+    <thead><tr><th>File</th><th>Size</th><th>Changed</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for f in inbox %}
+      <tr><td class="mono">{{ f.file }}</td><td>{{ '{:,}'.format(f.size) }} bytes</td><td>{{ f.modified.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{% if f.ready and f.tables %}<span class="badge badge-good">ready</span>{% elif f.ready %}<span class="badge badge-warn">needs a layout</span>{% else %}<span class="badge">waiting</span>{% endif %} <span class="note">{{ f.note }}</span></td></tr>
+      {% else %}<tr><td colspan="4" class="label">The inbox is empty.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="/files/{{ s.connection_id }}/explore" style="margin-top:10px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button type="submit">2. Explore the files</button> <span class="note">reads them (nothing lands) and proposes tables, columns and types with their reasons</span>
+  </form>
+</div>
+
+<div class="panel">
+  <h3 style="margin-top:0;">3. Review and confirm</h3>
+  {% for t in tables %}
+  <div style="border-top:1px solid var(--border-soft);padding-top:10px;margin-top:10px;">
+    <strong class="mono">{{ t.table }}</strong>
+    {% if t.confirmed %}<span class="badge badge-good">confirmed v{{ t.confirmed.version }}</span> <span class="note">by {{ t.confirmed.confirmed_by }} {{ t.confirmed.confirmed_at.strftime('%Y-%m-%d %H:%M') if t.confirmed.confirmed_at else '' }}</span>{% endif %}
+    {% if t.draft %}<span class="badge badge-warn">proposal waiting</span>{% endif %}
+    <a class="label" href="/files/{{ s.connection_id }}/layout/{{ t.table }}.json" style="margin-left:8px;">download layout (JSON)</a>
+    {% set lay = t.draft or t.confirmed %}
+    {% for n in lay.notes or [] %}<div class="note">&middot; {{ n }}</div>{% endfor %}
+    {% if t.draft and lay.structure_choices %}
+    <form method="post" action="/files/{{ s.connection_id }}/structure/{{ lay.format.group }}" style="margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:10px;">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div style="font-size:12px;margin-bottom:6px;"><strong>Structure</strong> <span class="note">-- how each list and object of these JSON records becomes tables; change it first, then confirm each table</span></div>
+      <div style="font-size:12px;margin-bottom:6px;">One record is identified by
+        <select aria-label="One record is identified by" name="record_key">{% for o in lay.json.key_options %}<option value="{{ o }}" {{ 'selected' if (lay.json.root_key[0].name == o) or (o == 'record number' and lay.json.root_key[0].name == 'record_no') else '' }}>{{ o }}</option>{% endfor %}</select>
+        {% if not lay.json.key_found %}<span class="badge badge-warn">no field identifies a record -- please choose</span>{% endif %}</div>
+      <table class="table ftable">
+        <thead><tr><th>Path</th><th>What it is</th><th>Becomes</th></tr></thead>
+        <tbody>{% for c in lay.structure_choices %}
+          <tr><td class="mono">{{ c.path }}</td><td class="note">{{ c.evidence }}</td>
+            <td>{% for o in c.options %}<label style="margin-right:10px;"><input type="radio" name="st_{{ c.path }}" value="{{ o }}" {{ 'checked' if o == c.choice else '' }}> {{ {'table':'a table','json':'a JSON column','flatten':'columns here'}[o] }}</label>{% endfor %}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+      <button type="submit" class="pill-btn">Save the structure and propose again</button>
+    </form>
+    {% endif %}
+    {% if t.draft %}
+    <form method="post" action="/files/{{ s.connection_id }}/confirm/{{ t.table }}" class="cols">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div style="margin:8px 0;">Table name <input aria-label="Table name" type="text" name="table_name" value="{{ lay.table }}">
+        &middot; files: <span class="mono">{{ lay.source.pattern }}</span></div>
+      {% for q in lay.questions or [] %}
+      {% set qi = loop.index0 %}
+      <div class="q">{{ q.ask }}<br>{% for o in q.options %}<label style="margin-right:12px;"><input type="radio" name="q_{{ qi }}" value="{{ o }}"> {{ o }}</label>{% endfor %}</div>
+      {% endfor %}
+      <table class="table ftable">
+        <thead><tr><th>{{ 'Path in the record' if lay.format.type == 'json' else 'Column in the file' }}</th><th>Name</th><th>Type</th><th>May be empty</th><th>Why</th></tr></thead>
+        <tbody>
+          {% for c in lay.columns %}
+          {% set i = loop.index0 %}
+          <tr><td>{{ c.source }}</td>
+            <td><input aria-label="Column name for {{ c.source }}" type="text" name="col_name_{{ i }}" value="{{ c.name }}"></td>
+            <td><select aria-label="Type for {{ c.source }}" name="col_type_{{ i }}">{% for ty in types %}<option value="{{ ty }}" {{ 'selected' if ty == c.type else '' }}>{{ ty }}</option>{% endfor %}</select></td>
+            <td><input type="checkbox" name="col_nullable_{{ i }}" {{ 'checked' if c.nullable else '' }}></td>
+            <td class="note">{{ c.evidence }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;">
+        Each new file: <select aria-label="Each new file" name="mode">{% for m in modes %}<option value="{{ m }}" {{ 'selected' if m == lay.mode else '' }}>{{ {'append':'adds its rows','replace':'replaces everything (a full snapshot)','merge':'updates rows by key'}[m] }}</option>{% endfor %}</select>
+        Key (for merge): <input type="text" name="key" value="{{ (lay.key or [])|join(', ') }}" placeholder="column names, comma-separated">
+        A corrected re-send: <select aria-label="A corrected re-send" name="on_resend">{% for o in on_resend %}<option value="{{ o }}" {{ 'selected' if o == lay.on_resend else '' }}>{{ {'hold':'hold for a person','reprocess':'replace the earlier file'}[o] }}</option>{% endfor %}</select>
+      </div>
+      <button type="submit">Confirm this table</button> <span class="note">recorded under your name</span>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="label">No proposals yet -- upload files and press Explore.</div>
+  {% endfor %}
+  <form method="post" action="/files/{{ s.connection_id }}/layout-upload" enctype="multipart/form-data" style="margin-top:14px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <span class="label">Or confirm a layout from a JSON file (e.g. one the customer sent):</span>
+    <input aria-label="Or confirm a layout from a JSON file (e.g. one the customer sent)" type="file" name="layout" accept=".json"> <button type="submit" class="pill-btn">Confirm the uploaded layout</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h3 style="margin-top:0;">4. Land</h3>
+  {% if is_admin %}
+  <form method="post" action="/files/{{ s.connection_id }}/check">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button type="submit">Check for new files</button> <span class="note">lands every ready file through its confirmed layout; each file is processed once</span>
+  </form>
+  {% else %}<div class="label">An administrator checks for new files and lands them.</div>{% endif %}
+  <h3>What happened to each file</h3>
+  <table class="table ftable">
+    <thead><tr><th>When</th><th>File</th><th>Table</th><th>Status</th><th>Rows</th><th>Why</th>{% if is_admin %}<th><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for r in ledger %}
+      <tr><td>{{ r.processed_at.strftime('%Y-%m-%d %H:%M') }}</td><td class="mono">{{ r.file_name }}</td><td class="mono">{{ r.table_name or '' }}</td>
+        <td>{{ r.status|status }}</td>
+        <td>{{ '{:,}'.format(r.rows_landed) if r.rows_landed is not none else '' }}</td><td class="note">{{ r.reason or '' }}</td>
+        {% if is_admin %}<td>
+          {% if r.status == 'landed' %}<form method="post" action="/files/{{ s.connection_id }}/undo/{{ r.file_id }}" onsubmit="return confirm('Remove the rows this file landed?');"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Undo</button></form>
+          {% elif r.status in ('held', 'quarantined') %}<form method="post" action="/files/{{ s.connection_id }}/put-back/{{ r.file_id }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Put back in inbox</button></form>{% endif %}
+        </td>{% endif %}</tr>
+      {% else %}<tr><td colspan="7" class="label">No files processed yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

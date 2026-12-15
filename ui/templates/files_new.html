@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>New file connection</h1><div class="sub">Files dropped or uploaded here are explored, proposed as tables, confirmed by a person, and only then landed into a schema of a PostgreSQL target.</div></div>
+  <a href="/connections/new"><button>Back</button></a>
+</div>
+{{ notice(error, 'error') }}
+{% if not targets %}
+<div class="mock-banner">There is no active PostgreSQL TARGET connection to land into yet -- create one first ("+ New connection", role TARGET).</div>
+{% else %}
+<form method="post" action="/files/new" style="display:grid;grid-template-columns:200px 1fr;gap:8px 12px;align-items:center;max-width:760px;font-size:13px;">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <span class="label">Name<span class="req" aria-hidden="true">*</span></span><input aria-label="Name" type="text" name="name" value="{{ values.name or '' }}" required>
+  <span class="label">Land into</span>
+  <select aria-label="Land into" name="landing_target">{% for t in targets %}<option value="{{ t.connection_id }}" {{ 'selected' if values.landing_target == t.connection_id else '' }}>{{ t.connection_name }}</option>{% endfor %}</select>
+  <span class="label">Landing schema<span class="req" aria-hidden="true">*</span></span><input type="text" name="landing_schema" value="{{ values.landing_schema or '' }}" placeholder="e.g. files_sales (lower-case letters, digits, _)" required>
+  <span class="label">Where the files are</span>
+  <select aria-label="Where the files are" name="location" id="location" onchange="showLoc()">
+    {% for l in locations %}<option value="{{ l.id }}" {{ 'selected' if values.location == l.id else '' }}>{{ l.name }}</option>{% endfor %}
+  </select>
+  {% for l in locations %}
+    {% for f in l.fields %}
+    <span class="label loc-{{ l.id }}">{{ f[1] }}</span><input aria-label="{{ f[1] }}" class="loc-{{ l.id }}" type="text" name="loc_{{ f[0] }}" value="">
+    {% endfor %}
+    {% if l.logins %}
+    <span class="label loc-{{ l.id }}">Login</span>
+    <select aria-label="Login" class="loc-{{ l.id }}" name="login_method" onchange="showLogin(this.value)">{% for m in l.logins %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}</select>
+    {% for m in l.logins %}{% for f in m.fields %}
+    <span class="label loc-{{ l.id }} login-{{ m.id }}">{{ f.label }}</span>
+    {% if f.name in ('private_key', 'key_json') %}<textarea aria-label="{{ f.label }}" class="loc-{{ l.id }} login-{{ m.id }}" name="cred_{{ f.name }}" rows="4"></textarea>
+    {% else %}<input aria-label="{{ f.label }}" class="loc-{{ l.id }} login-{{ m.id }}" type="{{ 'password' if f.secret else 'text' }}" name="cred_{{ f.name }}" value="" autocomplete="new-password">{% endif %}
+    {% endfor %}{% endfor %}
+    <span class="label loc-{{ l.id }}">After processing, the remote file is</span>
+    <select aria-label="After processing, the remote file is" class="loc-{{ l.id }}" name="after_action"><option value="leave">left where it is</option><option value="move">moved to a "processed" folder</option><option value="delete">deleted</option></select>
+    {% endif %}
+  {% endfor %}
+  <span class="label">File pattern <span class="label">(optional)</span></span><input type="text" name="pattern" value="{{ values.pattern or '' }}" placeholder="* (every file)">
+  <span class="label">Wait (seconds)</span><input aria-label="Wait (seconds)" type="text" name="stable_seconds" value="{{ values.stable_seconds or '60' }}">
+  <span></span><span class="label">A file changed more recently than this is left alone -- it may still be being written.</span>
+  <span></span><span class="label">Secrets are stored encrypted and never shown again. Moving or deleting remote files needs write rights there.</span>
+  <span></span><button type="submit" style="justify-self:start;">Create</button>
+</form>
+<script>
+function showLoc(){
+  var loc = document.getElementById('location').value;
+  document.querySelectorAll('[class*="loc-"]').forEach(function(el){
+    var on = el.classList.contains('loc-' + loc);
+    el.style.display = on ? '' : 'none';
+    if (el.tagName !== 'SPAN') { el.disabled = !on; }
+  });
+  var sel = document.querySelector('select.loc-' + loc + '[name=login_method]');
+  if (sel) { showLogin(sel.value); }
+}
+function showLogin(m){
+  var loc = document.getElementById('location').value;
+  document.querySelectorAll('.loc-' + loc + '[class*="login-"]').forEach(function(el){
+    var on = el.classList.contains('login-' + m);
+    el.style.display = on ? '' : 'none';
+    if (el.tagName !== 'SPAN') { el.disabled = !on; }
+  });
+}
+showLoc();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{#-: Home = what needs attention in this workspace, and where to resolve it.#}
+{% block content %}
+{% set c = home.counts %}
+{% macro n(v) %}{{ '\u2014' if v is none else '{:,}'.format(v) }}{% endmacro %}
+<div class="top">
+  <div><h1>Home</h1><div class="sub">What needs your attention in this workspace, and where to resolve it.</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn-link" href="/ask">Ask MagnifyData</a>
+    {% if is_admin %}<a class="btn-link primary" href="/connections/new">Add a connection</a>{% endif %}
+  </div>
+</div>
+
+<div class="strip" aria-label="Coverage">
+  <div><div class="v">{{ n(c.connections_active) }}{% if c.connections_total is not none %} <small>of {{ n(c.connections_total) }}</small>{% endif %}</div><div class="l">Connections</div><div class="h">active of all registered</div></div>
+  <div><div class="v">{{ n(c.tables) }}</div><div class="l">Tables catalogued</div><div class="h">across all connections</div></div>
+  <div><div class="v">{{ n(c.tables_described) }}</div><div class="l">Tables described</div><div class="h">description confirmed by a person</div></div>
+  <div><div class="v">{{ n(c.tables_profiled) }}</div><div class="l">Tables profiled</div><div class="h">at least once</div></div>
+</div>
+
+<div class="cols-main">
+  <section class="panel flush" aria-labelledby="queue-h">
+    <div class="panel-h"><div><h2 id="queue-h">Needs attention</h2><p class="hint">One list from every area. Each row opens the page where it is resolved.</p></div></div>
+    {% if home.queue %}
+    <div style="overflow-x:auto"><table class="table">
+      <thead><tr><th scope="col">Area</th><th scope="col">What</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
+      <tbody>
+      {% for q in home.queue %}
+        <tr><td><span class="area">{{ q.area }}</span></td><td>{{ q.text }}</td>
+            <td><span class="st {{ q.tone }}">{{ q.status }}</span></td>
+            <td><a class="next" href="{{ q.link }}">{{ q.next }}</a></td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}
+    <div class="empty-state"><h3>Nothing needs your attention</h3>
+      <p>Open quality issues, questions from the Magnify Data Consultant, terms waiting for sign-off, schema changes, declined questions, holds and matches to review appear here as they happen.</p>
+      {% if '/runs' in nav_routes %}<a class="btn-link" href="/runs">See recent runs</a>{% endif %}</div>
+    {% endif %}
+    {% if home.unavailable %}
+    <div class="panel-b" style="border-top:1px solid var(--md-border)"><span class="st warn">Could not be checked just now: {{ home.unavailable|join(', ') }}.</span> <span class="note">The rest of this page is up to date.</span></div>
+    {% endif %}
+  </section>
+
+  <div>
+    <section class="panel flush">
+      <div class="panel-h"><h2>Metadata gaps</h2><a class="next" href="/catalog">Open catalog</a></div>
+      <div class="panel-b">
+        {% for g in home.gaps %}
+        <div class="gap"><div class="gl"><a href="{{ g.link }}">{{ g.label }}</a><span>{{ '{:,}'.format(g.missing) }} of {{ '{:,}'.format(g.total) }}</span></div>
+          <div class="bar-track" role="img" aria-label="{{ g.pct_done }}% done"><div class="bar-fill" style="width:{{ g.pct_done }}%"></div></div></div>
+        {% else %}
+        <p class="note" style="margin:0">Shown once tables are catalogued.</p>
+        {% endfor %}
+      </div>
+    </section>
+    {# landing runs are full-version -- no runs panel in the open edition #}
+    {% if '/runs' in nav_routes %}
+    <section class="panel flush">
+      <div class="panel-h"><h2>Recent runs</h2><a class="next" href="/runs">All runs</a></div>
+      <div class="panel-b">
+        {% for r in home.recent_runs %}
+        <div class="row"><div><div>{{ r.connection }}{% if r.mode %} <span class="note">· {{ r.mode }}</span>{% endif %}</div>
+          <div class="note">{{ r.when.strftime('%d %b %Y, %H:%M') if r.when else '' }}</div></div>
+          <a href="/runs/{{ r.run_id }}" style="text-decoration:none"><span class="st {{ r.tone }}">{{ r.status }}</span></a></div>
+        {% else %}
+        <p class="note" style="margin:0">No runs yet. Runs appear here once data is loaded from a connection.</p>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

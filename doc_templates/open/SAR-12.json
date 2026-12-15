@@ -1,0 +1,537 @@
+{
+ "template_id": "SAR-12",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "Solution Architect Workbench v1, SAR-12 guide and template (DECISIONS.md #445, #453); open-source scope (#449, #450): one data contract per table with the source's terms stated once (#427, #445 C5), filled only from the evidence; ODCS v3.2.0 files generated from this document's stored registers (doc_odcs.py). Owners, commitments, change policy and sign-offs are asked, never invented.; writing layer v2 (DECISIONS.md #551, #554)",
+ "document_id": "SAR-12",
+ "title": "Data contracts",
+ "phase": "3 Design",
+ "owner_role": "Data architect",
+ "approver_role": "Data owner",
+ "related_documents": [
+  "SAR-01",
+  "SAR-08",
+  "SAR-11",
+  "SAR-14"
+ ],
+ "evidence": [
+  "contracts"
+ ],
+ "section_aliases": {
+  "SAR-12.S03": "SAR-12.S05",
+  "SAR-12.S04": "SAR-12.S05",
+  "SAR-12.S17": "SAR-12.S06",
+  "SAR-12.S19": "SAR-12.S15"
+ },
+ "sections": [
+  {
+   "section_id": "SAR-12.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "draft {tables:contract|contracts}, one per table"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Derived",
+       "facts": [
+        "odcs_files_valid",
+        "odcs_files"
+       ],
+       "text": "of {odcs_files} contract {odcs_files:file passes|files pass} the ODCS schema"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "required_columns",
+        "columns"
+       ],
+       "text": "of {columns} {columns:column is|columns are} required to be filled"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner"
+       ],
+       "text": "{tables_without_owner:contract has|contracts have} no owner"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S02",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "One data contract is drafted for each of the {tables} {tables:table|tables} of this connection, covering {columns} {columns:column|columns}; the source's own terms are stated once, in a source-level contract every table contract refers to."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Derived",
+       "facts": [
+        "odcs_files_valid",
+        "odcs_files"
+       ],
+       "text": "{odcs_files_valid} of {odcs_files} contract {odcs_files:file|files} {odcs_files_valid:passes|pass} the check against the Open Data Contract Standard's schema.",
+       "when_missing": "Not assessed: the contract files were not checked against the standard's schema (the checker is not installed)."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Owners, delivery commitments, change notice and sign-offs are not in the evidence; every contract stays a draft until they are agreed (Q-005).",
+       "raid_ref": "Q-005"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "no_owner",
+      "personal_unreviewed",
+      "allowed_value_conflicts",
+      "keys_missing",
+      "contract_files_invalid"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S05",
+   "title": "Contract scope and chosen unit of contract",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "contract_source"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection as they are today, read from the database's catalog and measured by MagnifyData; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Recommendation",
+       "facts": [],
+       "text": "Proposed unit of contract: one contract per table; the source's terms (server, database, schema) are stated once in the source-level contract above and referred to, never repeated (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S06",
+   "title": "Contract index: stable ID, producer, consumer, object, owner, version, lifecycle state",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "contract_index"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner"
+       ],
+       "text": "Every contract is a draft. {tables_without_owner} {tables_without_owner:table has|tables have} no owner recorded in the source, so their contracts name no owner until one is confirmed (Q-002).",
+       "only_if": "tables_without_owner",
+       "raid_ref": "Q-002"
+      },
+      {
+       "claim_id": "C-S06-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The consumers of each contract are not in the evidence (Q-007).",
+       "raid_ref": "Q-007"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S07",
+   "title": "Schema, identifiers, types, required/nullable fields and allowed values",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "contract_fields"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-1",
+       "label": "Observed",
+       "facts": [
+        "required_columns",
+        "columns"
+       ],
+       "text": "{required_columns} of {columns} {columns:column|columns} {required_columns:is|are} required: the source does not allow them to be empty."
+      },
+      {
+       "claim_id": "C-S07-2",
+       "label": "Observed",
+       "facts": [
+        "tables_with_key",
+        "tables"
+       ],
+       "text": "{tables_with_key} of {tables} {tables:table|tables} {tables_with_key:has|have} a primary key; the contracts state it with its column order."
+      },
+      {
+       "claim_id": "C-S07-3",
+       "label": "Observed",
+       "facts": [
+        "contract_references"
+       ],
+       "text": "{contract_references} {contract_references:reference|references} between columns {contract_references:is|are} written into the contracts: those the database declares or a person confirmed.",
+       "when_zero": "No reference between columns is declared or confirmed, so the contracts state none."
+      },
+      {
+       "claim_id": "C-S07-4",
+       "label": "Derived",
+       "facts": [
+        "columns"
+       ],
+       "text": "The logical type of each column (text, whole number, decimal number, date, time stamp, true or false) is derived from its type in the source."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S08",
+   "title": "Semantics, classification, quality rules and examples (synthetic/redacted)",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "allowed_values"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S08-1",
+       "label": "Observed",
+       "facts": [
+        "code_list_columns"
+       ],
+       "text": "{code_list_columns} {code_list_columns:column has|columns have} allowed values stated by the database's comments.",
+       "when_zero": "The database's comments state no allowed values."
+      },
+      {
+       "claim_id": "C-S08-2",
+       "label": "Measured",
+       "facts": [
+        "allowed_values_checked"
+       ],
+       "text": "{allowed_values_checked} of them had their values captured and checked against the comment.",
+       "only_if": "code_list_columns",
+       "when_zero": "Their values were not captured, so the allowed values are taken as the comments state them, unchecked against the data."
+      },
+      {
+       "claim_id": "C-S08-3",
+       "label": "Measured",
+       "facts": [
+        "allowed_value_conflicts"
+       ],
+       "text": "{allowed_value_conflicts} of them hold values their comment does not list; their allowed values are left out of the contracts until confirmed (Q-003).",
+       "only_if": "allowed_value_conflicts",
+       "raid_ref": "Q-003"
+      },
+      {
+       "claim_id": "C-S08-4",
+       "label": "Customer-confirmed",
+       "facts": [
+        "pii_columns_reviewed"
+       ],
+       "text": "{pii_columns_reviewed} {pii_columns_reviewed:column is|columns are} confirmed as personal data and classified so in the contracts.",
+       "when_zero": "No column is confirmed as personal data, so no contract classifies one."
+      },
+      {
+       "claim_id": "C-S08-5",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate} more {pii_columns_candidate:column is|columns are} suggested as personal data; they are not classified in the contracts until a person confirms them (Q-004).",
+       "only_if": "pii_columns_candidate",
+       "raid_ref": "Q-004"
+      },
+      {
+       "claim_id": "C-S08-6",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Quality rules: none is agreed. Profiling figures stay observations in the current-state assessment (SAR-01); they are not written into the contracts as promises."
+      },
+      {
+       "claim_id": "C-S08-7",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Examples: none are included; real values are not copied into a contract."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S09",
+   "title": "Delivery method, cadence, freshness/latency and completeness commitments",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S09-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "No delivery commitment is in the evidence: how and how often the data is delivered, and how fresh and complete it must be, is for the producer and the consumers to agree. What was observed is not a promise (Q-005).",
+       "raid_ref": "Q-005"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S10",
+   "title": "Compatibility rules and breaking/non-breaking change policy",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S10-1",
+       "label": "Recommendation",
+       "facts": [],
+       "text": "Proposed rule: adding a column the source allows to be empty does not break a contract; removing or renaming a column, changing its type, making it required or narrowing its allowed values does, and needs a new contract version (Q-006).",
+       "raid_ref": "Q-006"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S11",
+   "title": "Versioning, deprecation notice, approval and effective date",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S11-1",
+       "label": "Derived",
+       "facts": [
+        "contract_fingerprint"
+       ],
+       "text": "Each contract file carries this document's version and its evidence fingerprint {contract_fingerprint}, so every file traces to the document it came from."
+      },
+      {
+       "claim_id": "C-S11-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The notice given before a breaking change, who approves a new contract version and from when it applies are not in the evidence (Q-006).",
+       "raid_ref": "Q-006"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S15",
+   "title": "Producer/consumer sign-offs and unresolved clauses",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S15-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "No producer or consumer has signed a contract; every contract is a draft until both sides sign (Q-007).",
+       "raid_ref": "Q-007"
+      }
+     ]
+    },
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "question": "Is one contract per table, with the source's terms stated once, the right unit of contract?",
+       "why": "The unit decides who signs what and how changes are versioned.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-12.S05"
+       ],
+       "topic": "contracts.unit_of_contract",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "question": "Who owns each table that has no owner recorded?",
+       "why": "A contract needs an accountable owner to approve its changes.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-12.S06"
+       ],
+       "only_if": "tables_without_owner",
+       "topic": "ownership.table_owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "question": "For the columns holding values their comment does not list, which values are allowed?",
+       "why": "A contract that leaves out real values would reject the data it describes.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-12.S08"
+       ],
+       "only_if": "allowed_value_conflicts",
+       "topic": "contracts.unlisted_allowed_values",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "question": "Are the columns suggested as personal data really personal data?",
+       "why": "Classification decides who may see the data and how it is protected.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-12.S08"
+       ],
+       "only_if": "pii_columns_candidate",
+       "topic": "privacy.suggested_personal_data",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-005",
+       "question": "What delivery method, cadence, freshness and completeness will the producer commit to?",
+       "why": "Consumers can rely only on what is promised; what was observed is not a promise.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-12.S02",
+        "SAR-12.S09"
+       ],
+       "topic": "contracts.delivery_commitments",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-006",
+       "question": "Which changes break a contract, how much notice is given before one, and who approves a new version?",
+       "why": "Without a change policy a change in the source can break every consumer without warning.",
+       "owner_role": "Data architect",
+       "affects": [
+        "SAR-12.S10",
+        "SAR-12.S11"
+       ],
+       "topic": "change.contract_change_policy",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-007",
+       "question": "Who consumes each contract, and who signs it for the producer and for the consumers?",
+       "why": "A contract binds only once both sides have signed it.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-12.S06",
+        "SAR-12.S15"
+       ],
+       "topic": "contracts.consumers_and_signoff",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S16",
+   "title": "Machine-readable ODCS artifact status, schema/version and validation result",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "contract_files"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S16-1",
+       "label": "Derived",
+       "facts": [
+        "odcs_files_valid",
+        "odcs_files"
+       ],
+       "text": "{odcs_files_valid} of {odcs_files} {odcs_files:file|files} {odcs_files_valid:passes|pass} the standard's schema check; the files are produced from this stored version of the document, so they always match it.",
+       "when_missing": "Not assessed: the files were not checked against the standard's schema (the checker is not installed); they are produced from this stored version of the document."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-12.S12",
+   "title": "8. Security, permitted purpose, retention and access constraints",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: who may use the data and for what purpose, how long it is kept, and how access is granted."
+  },
+  {
+   "section_id": "SAR-12.S13",
+   "title": "9. Failure/breach response, quarantine, escalation, replay and reconciliation",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: what happens when a delivery breaks its contract: quarantine, escalation, replay and reconciliation."
+  },
+  {
+   "section_id": "SAR-12.S14",
+   "title": "10. Contract test coverage and enforcement point",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: which contract checks run, where they are enforced, and how a failure is reported."
+  }
+ ],
+ "style": "v2"
+}

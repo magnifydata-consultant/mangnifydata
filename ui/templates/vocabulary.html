@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Your business vocabulary</h1>
+  <div class="sub">The words your business uses, each tied to the exact data behind it -- drafted by the Magnify Data
+  Consultant from its understanding, your answers and your databases. Review it, then sign it off: items that need you
+  come first; confirm the rest in one go; edit any term, definition or synonyms; reject with a reason. Nothing here is
+  used to answer questions until you publish it.</div></div>
+</div>
+{{ notice(message) }}
+{{ notice(error, 'error', 'Not done: ') }}
+{% if not by_conn %}<div class="panel">No vocabulary drafted yet.</div>{% endif %}
+{% for cid, rows in by_conn.items() %}{% set st = stats.get(cid, {}) %}
+<div class="panel">
+  <h2>{{ rows[0].connection_name }}</h2>
+  <div class="sub">{{ st.confirmed }} confirmed &middot; {{ st.rejected }} rejected &middot; {{ st.undecided }} to decide
+    ({{ st.need_attention }} need your attention) &middot; {{ st.published }} published
+    {% if st.open_important_questions %}&middot; <strong>{{ st.open_important_questions }} important question(s) open</strong> --
+    answer them on <a href="/consultant">Business Understanding</a>{% endif %}</div>
+  <div style="margin:10px 0; display:flex; gap:8px;">
+    <form method="post" action="/vocabulary/connection/{{ cid }}/confirm-all"><button type="submit">Confirm all that need nothing</button></form>
+    <form method="post" action="/vocabulary/connection/{{ cid }}/publish"><button type="submit">Sign off and publish</button></form>
+  </div>
+  <table class="table">
+    <tr><th>Kind</th><th>Term, definition, synonyms</th><th>Formula &amp; test result</th><th>Decision</th></tr>
+    {% for r in rows %}
+    <tr id="v-{{ r.draft_id }}">
+      <td>{{ r.kind }}{% if r.published_at %}<br><span class="label">published</span>{% endif %}</td>
+      <td>
+        {% if r.attention and not r.decision %}<div style="color:var(--warn);">&#9888; {{ r.attention|join('; ') }}</div>{% endif %}
+        {% if r.notes and not r.published_at %}<div class="label">{{ r.notes|join('; ') }}</div>{% endif %}{# a note, never a blocker #}
+        <form method="post" action="/vocabulary/{{ r.draft_id }}">
+          <input aria-label="Term" name="term" value="{{ r.term }}" style="width:100%;font-weight:600;" {% if r.published_at %}disabled{% endif %}>
+          <textarea aria-label="Definition of {{ r.term }}" name="definition" rows="2" style="width:100%;" {% if r.published_at %}disabled{% endif %}>{{ r.definition or '' }}</textarea>
+          <input name="synonyms" value="{{ r.synonyms or '' }}" style="width:100%;" placeholder="synonyms, comma-separated" {% if r.published_at %}disabled{% endif %}>
+          {% if r.pack_term_id %}<div class="label">pre-built term: {{ r.pack_term_id }}</div>{% endif %}
+      </td>
+      <td class="mono" style="font-size:12px;">{{ r.formula }}<br>{{ r.check_result or r.check_error or '' }}</td>
+      <td>
+          {% if r.decision %}{{ r.decision|status }}{% if r.decision_reason %}<br><span class="label">{{ r.decision_reason }}</span>{% endif %}{% endif %}
+          {% if not r.published_at %}
+          <select aria-label="Decision on {{ r.term }}" name="decision"><option value="">-- keep --</option><option value="confirm">confirm</option><option value="reject">reject</option></select>
+          <input name="reason" placeholder="reason (needed to reject)" style="width:100%;">
+          <button type="submit">Save</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

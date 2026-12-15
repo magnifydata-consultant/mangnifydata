@@ -1,0 +1,2 @@
+-- query: enums
+-- not supported: Databricks has no enumerated types

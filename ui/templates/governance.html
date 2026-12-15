@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Governance</h1><div class="sub">Classification, access policy, and masking &mdash; enforced before results return, not shown as a warning after.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<div class="cards">
+  <div class="card"><div class="label">Restricted columns</div><div class="value">{{ stats.restricted }}</div></div>
+  <div class="card"><div class="label">Confidential columns</div><div class="value">{{ stats.confidential }}</div></div>
+  <div class="card"><div class="label">Sensitive tables</div><div class="value">{{ stats.sensitive_tables }}</div></div>
+  {% if edition_on('access_control') %}<div class="card"><div class="label">Active policies</div><div class="value">{{ stats.policies }}</div></div>{% endif %}
+</div>
+
+<div class="panel" style="margin-top:16px;">
+  <h2>Classified columns</h2>
+  <table class="table">
+    <thead><tr><th>Table</th><th>Column</th><th>Classification</th><th>Category</th></tr></thead>
+    <tbody>
+      {% for c in classified_columns %}
+      <tr>
+        <td>{{ c.table_name }}</td>
+        <td class="mono">{{ c.column_name }}</td>
+        <td><span class="badge badge-{{ c.classification|lower }}">&#128274; {{ c.classification }}</span></td>
+        <td>{{ c.sensitivity_category or '\u2014' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="label">No sensitive columns classified yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# access policies (masking) are full-version #}
+{% if edition_on('access_control') %}
+<div class="panel">
+  <h2>Access policies</h2>
+  <table class="table">
+    <thead><tr><th>Table</th><th>Type</th><th>Grants</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for p in policies %}
+      <tr>
+        <td>{{ table_names_by_id.get(p.table_id, p.table_id) }}</td>
+        <td><span class="badge badge-accent">{{ p.policy_type }}</span></td>
+        <td class="mono">{{ p.policy_expression }}</td>
+        <td>
+          <form method="post" action="/governance/policy/{{ p.policy_id }}/revoke" onsubmit="return confirm('Revoke this policy?');">
+            <button type="submit">Revoke</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="label">No access policies granted yet &mdash; every role sees only Public/Internal columns by default (secure by default).</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Grant a new access policy</h2>
+  <form method="post" action="/governance/policy" id="policy-form">
+    <div class="grid grid-4" style="gap:12px;align-items:end;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TABLE<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="Table" name="table_id" required>
+          {% for t in tables %}
+          <option value="{{ t.table_id }}">{{ t.table_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">ROLE<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="role" placeholder="e.g. analyst" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">POLICY TYPE</div>
+        <select aria-label="Policy type" name="policy_type" id="policy-type-select" onchange="
+          document.getElementById('policy-sensitivity-field').style.display = this.value === 'table' ? 'block' : 'none';
+          document.getElementById('policy-columns-field').style.display = this.value === 'column' ? 'block' : 'none';
+        ">
+          <option value="table">Table (sensitivity ceiling)</option>
+          <option value="column">Column (explicit allowlist)</option>
+        </select>
+      </div>
+      <div id="policy-sensitivity-field">
+        <div class="tenant-label" style="margin-bottom:4px;">MAX CLASSIFICATION</div>
+        <select aria-label="Max classification" name="max_classification">
+          <option value="Public">Public</option>
+          <option value="Internal" selected>Internal</option>
+          <option value="Confidential">Confidential</option>
+          <option value="Restricted">Restricted</option>
+        </select>
+      </div>
+      <div id="policy-columns-field" style="display:none;grid-column:span 2;">
+        <div class="tenant-label" style="margin-bottom:4px;">ALLOWED COLUMNS (comma-separated)</div>
+        <input type="text" name="allowed_columns" placeholder="e.g. customer_id, order_date">
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <button type="submit" class="primary">Grant policy</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
