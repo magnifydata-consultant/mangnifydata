@@ -1,0 +1,2 @@
+-- query: session_encrypted
+-- not supported: a local SQLite file has no network connection to encrypt

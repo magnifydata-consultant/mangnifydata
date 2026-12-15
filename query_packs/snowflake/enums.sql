@@ -1,0 +1,2 @@
+-- query: enums
+-- not supported: Snowflake has no enumerated types

@@ -1,0 +1,268 @@
+{
+ "template_id": "DOC-077",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-077 Master Data Management Strategy & Golden Record Rules -- the candidates part (DECISIONS.md #428: open evidence, key and relationship analysis; #513): by the rule agreed with the user -- a table another table refers to, with a primary key, one reference being enough -- each candidate with the evidence a person needs to decide. Matching, merging, golden records, hierarchies and change control are not available in this version. Supports DAMA-DMBOK and DCAM (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #557)",
+ "document_id": "DOC-077",
+ "title": "Master data candidates",
+ "phase": "Governance: master and reference data",
+ "owner_role": "Data steward",
+ "approver_role": "Data owner",
+ "related_documents": [
+  "SAR-12",
+  "DOC-022",
+  "DOC-078"
+ ],
+ "evidence": [
+  "master_candidates"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-077.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Derived",
+       "facts": [
+        "master_candidates"
+       ],
+       "text": "master data {master_candidates:candidate|candidates}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "references_found"
+       ],
+       "text": "{references_found:link|links} between tables"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "referenced_without_key"
+       ],
+       "text": "referred to without a key"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Derived",
+       "facts": [
+        "master_candidates"
+       ],
+       "text": "{master_candidates} {master_candidates:table is a master data candidate|tables are master data candidates}.",
+       "when_zero": "No table meets the rule for a master data candidate.",
+       "only_if": "references_found"
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "references_found"
+       ],
+       "text": "{references_found} {references_found:link between tables was|links between tables were} found.",
+       "when_zero": "No table is a master data candidate: no table refers to another one."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "referenced_without_key",
+      "master_unconfirmed"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S02",
+   "title": "The rule, scope and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "The rule: a master data candidate is a table another table refers to, with a primary key; one reference is enough, as for a gender table. A reference is a declared foreign key or a link a person confirmed; a suggested link does not count. Scope: the {tables} {tables:table|tables} of this connection."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "MagnifyData does not decide which tables are master data: each candidate is listed with the evidence a person needs, and stays a candidate until a person confirms it. A small table that refers to no other table and holds codes is often reference data; a large table that refers to others is often a record of transactions."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a link, a key or a role makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S03",
+   "title": "Candidates and their evidence",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "master_candidates"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which candidates really are master or reference data is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "master_candidates"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each confirmed master or reference table is to be set (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "master_candidates"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S04",
+   "title": "Tables referred to without a primary key",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "referenced_without_key"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "referenced_without_key"
+       ],
+       "text": "{referenced_without_key} {referenced_without_key:table is|tables are} referred to but {referenced_without_key:has|have} no primary key, so {referenced_without_key:it is|they are} not a candidate.",
+       "only_if": "referenced_without_key"
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which column identifies each row of these tables is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "referenced_without_key"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "master_candidates",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-077.S03"
+       ],
+       "question": "Which of the candidate tables really are master or reference data?",
+       "why": "Master and reference data need one owner, one trusted version and controlled changes; transactions do not.",
+       "topic": "master.confirm_candidates",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "master_candidates",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "DOC-077.S03"
+       ],
+       "question": "Who owns each confirmed master or reference table?",
+       "why": "Every system that uses the table depends on someone keeping it correct.",
+       "topic": "master.owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "referenced_without_key",
+       "owner_role": "Data steward",
+       "affects": [
+        "DOC-077.S04"
+       ],
+       "question": "Which column identifies each row of the tables that are referred to but have no primary key?",
+       "why": "Without a key, a reference cannot be checked and the table cannot be trusted as master data.",
+       "topic": "master.missing_keys",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-077.S05",
+   "title": "4. Matching, merging and the golden record",
+   "edition": "enterprise",
+   "purpose": "For: how duplicate records of the same customer, product or code are found and merged into one trusted record.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-077.S06",
+   "title": "5. Master data hierarchies and change control",
+   "edition": "enterprise",
+   "purpose": "For: how master records are grouped, who may add or change one, and the history of every change.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

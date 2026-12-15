@@ -1,0 +1,378 @@
+{
+ "template_id": "SAR-08",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "subject": "tenant",
+ "basis": "Solution Architect Workbench v1, SAR-08 guide and template (DECISIONS.md #459, #487): one RAID log for the workspace, the single source of truth for risks, assumptions, issues and dependencies, linked by stable ids to the one question register. Entries come only from the RAID catalog's mapping of question topics; likelihood, impact, owners, responses and dates are recorded by people, never invented.; writing layer v2 (DECISIONS.md #551, #555)",
+ "document_id": "SAR-08",
+ "title": "RAID log",
+ "phase": "Cross-phase",
+ "owner_role": "Delivery lead",
+ "approver_role": "Sponsor",
+ "related_documents": [
+  "SAR-01",
+  "SAR-11",
+  "SAR-12",
+  "SAR-13",
+  "SAR-14"
+ ],
+ "section_aliases": {
+  "SAR-08.S03": "SAR-08.S05",
+  "SAR-08.S04": "SAR-08.S05",
+  "SAR-08.S14": "SAR-08.S06",
+  "SAR-08.S15": "SAR-08.S10",
+  "SAR-08.S16": "SAR-08.S13"
+ },
+ "sections": [
+  {
+   "section_id": "SAR-08.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "raid_open"
+       ],
+       "text": "{raid_open:entry|entries} open in the log"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "raid_risks_open"
+       ],
+       "text": "{raid_risks_open:risk|risks} open"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "questions_open"
+       ],
+       "text": "{questions_open:question|questions} open"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "raid_closed"
+       ],
+       "text": "{raid_closed:entry|entries} closed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S02",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "raid_open",
+        "raid_risks_open",
+        "raid_issues_open",
+        "raid_dependencies_open",
+        "raid_assumptions_open"
+       ],
+       "text": "{raid_open} {raid_open:entry is|entries are} open in the log: {raid_risks_open} {raid_risks_open:risk|risks}, {raid_issues_open} {raid_issues_open:issue|issues}, {raid_dependencies_open} {raid_dependencies_open:dependency|dependencies} and {raid_assumptions_open} {raid_assumptions_open:assumption|assumptions}.",
+       "when_zero": "No risk, assumption, issue or dependency is open."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "questions_open",
+        "questions_answered",
+        "questions_dont_know"
+       ],
+       "text": "{questions_open} {questions_open:question is|questions are} open across the documents, {questions_answered} {questions_answered:is|are} answered and {questions_dont_know} {questions_dont_know:has|have} a \"don't know\".",
+       "when_zero": "No question is open across the documents."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "How severe each entry is, how often the log is reviewed and when to escalate are not agreed (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "raid_unrecorded",
+      "questions_unanswered"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S05",
+   "title": "Register rules, severity model, review cadence and escalation thresholds",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "raid_catalog_topics"
+       ],
+       "text": "Entries come only from the {raid_catalog_topics} question {raid_catalog_topics:topic|topics} the RAID catalog maps to a risk, assumption, issue or dependency; each keeps a stable id and links to its questions in the one question list."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Likelihood, impact, owners, responses and dates are recorded only when a person gives them; until then they read \"not recorded\". An entry is closed only by a person, with a reason."
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The severity scale, the review cadence and the escalation thresholds are for the sponsor to set (Q-001).",
+       "raid_ref": "Q-001"
+      },
+      {
+       "claim_id": "C-S05-4",
+       "label": "Derived",
+       "facts": [
+        "raid_fingerprint"
+       ],
+       "text": "The content of the log and the question list at the cut-off has the fingerprint {raid_fingerprint}, so any change makes a new version of this document."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S06",
+   "title": "Risk register: cause, event, consequence, likelihood, impact, score, response, owner, trigger",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "raid_risks"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Observed",
+       "facts": [
+        "raid_risks_open"
+       ],
+       "text": "{raid_risks_open} {raid_risks_open:risk is|risks are} open.",
+       "when_zero": "No risk is open."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S07",
+   "title": "Assumption register: statement, rationale, evidence, confidence, impact if false, validation",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "raid_assumptions"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-1",
+       "label": "Observed",
+       "facts": [
+        "raid_assumptions_open"
+       ],
+       "text": "{raid_assumptions_open} {raid_assumptions_open:assumption is|assumptions are} open.",
+       "when_zero": "No assumption is recorded: the documents state an assumption only where they make one."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S08",
+   "title": "Issue register: observed fact, impact, containment, corrective action, owner/date, status",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "raid_issues"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S08-1",
+       "label": "Observed",
+       "facts": [
+        "raid_issues_open"
+       ],
+       "text": "{raid_issues_open} {raid_issues_open:issue is|issues are} open.",
+       "when_zero": "No issue is open."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S09",
+   "title": "Dependency register: provider, consumer, required-by date, consequence, fallback",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "raid_dependencies"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S09-1",
+       "label": "Observed",
+       "facts": [
+        "raid_dependencies_open"
+       ],
+       "text": "{raid_dependencies_open} {raid_dependencies_open:dependency is|dependencies are} open.",
+       "when_zero": "No dependency is open."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S10",
+   "title": "Unknowns / questions mapped to customer question IDs",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "raid_questions"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S10-1",
+       "label": "Observed",
+       "facts": [
+        "questions_open"
+       ],
+       "text": "{questions_open} {questions_open:question is|questions are} open; each is listed once, with the documents that ask it and the RAID entries it affects.",
+       "when_zero": "No question is open; answered questions stay listed with their answers."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S11",
+   "title": "Materialized/closed item history and decision references",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "raid_history"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S11-1",
+       "label": "Observed",
+       "facts": [
+        "raid_closed"
+       ],
+       "text": "{raid_closed} {raid_closed:entry is|entries are} closed; every close, reopen and recorded value is listed with who made it and why.",
+       "when_zero": "No entry has been closed yet; recorded values and reopenings are listed here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S12",
+   "title": "Risk heatmap or priority view, if supported",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S12-1",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "No heatmap is drawn: it needs a likelihood and an impact for each risk, and none is invented."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-08.S13",
+   "title": "What to confirm / overdue items",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S13-1",
+       "label": "Observed",
+       "facts": [
+        "raid_not_recorded"
+       ],
+       "text": "{raid_not_recorded} open {raid_not_recorded:entry has|entries have} no owner or due date recorded (Q-002).",
+       "only_if": "raid_not_recorded",
+       "raid_ref": "Q-002"
+      }
+     ]
+    },
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "question": "What severity scale, review cadence and escalation thresholds apply to the RAID log?",
+       "why": "Without them nobody knows which entry needs action first or when to escalate.",
+       "owner_role": "Sponsor",
+       "affects": [
+        "SAR-08.S02",
+        "SAR-08.S05"
+       ],
+       "topic": "raid.severity_model_and_cadence",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "question": "Who owns each open entry, and by when must it be resolved?",
+       "why": "An entry without an owner and a date is not managed.",
+       "owner_role": "Delivery lead",
+       "affects": [
+        "SAR-08.S13"
+       ],
+       "only_if": "raid_not_recorded",
+       "topic": "raid.owners_and_dates",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "style": "v2"
+}

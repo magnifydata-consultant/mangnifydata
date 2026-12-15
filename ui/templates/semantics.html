@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Semantics</h1><div class="sub">Business meaning layer &mdash; what the data means, not just what it contains.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<div class="panel">
+  <h2>Suggest Glossary Terms</h2>
+  <div class="label" style="margin-bottom:10px;">
+    The Magnify Data Consultant proposes candidate business terms from table/column metadata, real chat cost. Not usable for retrieval until confirmed below.
+  </div>
+  <form method="post" action="/semantics/glossary-term/suggest" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="secondary">Suggest Terms</button>
+  </form>
+</div>
+
+{% if glossary_packs %}
+<div class="panel">
+  <h2>Reference glossary links</h2>
+  <p class="label" style="font-size:12px;margin-top:0;">
+    Link tables and columns to the pre-built glossary of the domains assigned to their connection or table.
+    Exact name matches are proposed directly; everything else is suggested from a short list of candidates.
+    Every link waits for review below before it is used.
+  </p>
+  <form method="post" action="/semantics/reference-links/run" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <select aria-label="Connection" name="connection_id">
+      <option value="">All active connections</option>
+      {% for c in connections %}<option value="{{ c.connection_id }}">{{ c.connection_name }}</option>{% endfor %}
+    </select>
+    <label style="display:flex;gap:4px;align-items:center;font-size:12px;"><input type="checkbox" name="deterministic_only" value="1"> Exact matches only (no AI)</label>
+    <button type="submit" class="secondary">Find links</button>
+  </form>
+  {% if pending_links %}
+  <table class="table" style="margin-top:12px;">
+    <thead><tr><th>Table / Column</th><th>Term</th><th>Proposed by</th><th>Confidence</th><th>Why</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for l in pending_links %}
+      <tr>
+        <td class="mono">{{ l.table_name }}{{ '.' + l.column_name if l.column_name else ' (table)' }}</td>
+        <td><span style="font-weight:600;">{{ l.term }}</span><div class="label" style="font-size:11px;">{{ l.definition }}</div></td>
+        <td><span class="badge">{{ 'exact match' if l.source == 'deterministic' else ('suggested by the Magnify Data Consultant' if l.source == 'llm' else l.source) }}</span></td>
+        <td>{{ '%.2f'|format(l.confidence) if l.confidence is not none else '\u2014' }}</td>
+        <td style="font-size:12px;">{{ l.reason or '\u2014' }}</td>
+        <td style="white-space:nowrap;">
+          <form method="post" action="/semantics/glossary-link/{{ l.mapping_id }}/confirm" style="display:inline;"><button type="submit" class="pill-btn">Confirm</button></form>
+          <form method="post" action="/semantics/glossary-link/{{ l.mapping_id }}/reject" style="display:inline;" onsubmit="return confirm('Reject this suggestion? It will not be proposed again.')"><button type="submit" class="pill-btn">Reject</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="label" style="font-size:12px;">No links waiting for review.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if suggested_glossary %}
+<div class="panel">
+  <h2>Suggested Glossary Terms <span class="label" style="font-size:11px;">(needs review)</span></h2>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Definition</th><th>Table / Column</th><th>Domain</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for g in suggested_glossary %}
+      <tr>
+        <td style="font-weight:600;">{{ g.term }}</td>
+        <td>{{ g.definition }}</td>
+        <td class="mono">{{ g.table_name or '\u2014' }}{{ '.' + g.column_name if g.column_name else '' }}</td>
+        <td><span class="badge">{{ g.business_domain or '\u2014' }}</span></td>
+        <td style="white-space:nowrap;">
+          <form method="post" action="/semantics/glossary-term/{{ g.glossary_id }}/confirm" style="display:inline;">
+            <button type="submit" class="pill-btn">Confirm</button>
+          </form>
+          <form method="post" action="/semantics/glossary-term/{{ g.glossary_id }}/reject" style="display:inline;" onsubmit="return confirm('Reject this suggested term?');">
+            <button type="submit" class="pill-btn">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Business glossary</h2>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Definition</th><th>Domain</th></tr></thead>
+    <tbody>
+      {% for g in glossary %}
+      <tr>
+        <td style="font-weight:600;">{{ g.term }}</td>
+        <td>{{ g.definition }}</td>
+        <td><span class="badge">{{ g.business_domain or '\u2014' }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="label">No business glossary terms defined yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:20px;">Add a term</h2>
+  <form method="post" action="/semantics/glossary-term">
+    <div class="grid" style="grid-template-columns:1fr 2fr 1fr;gap:12px;align-items:end;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TERM<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="term" placeholder="e.g. Active Customer" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">DEFINITION<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="definition" placeholder="Plain-language meaning" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">DOMAIN (optional)</div>
+        <input type="text" name="business_domain" placeholder="e.g. Sales">
+      </div>
+    </div>
+    <div style="margin-top:12px;"><button type="submit" class="primary">Add term</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Suggest Business Rules</h2>
+  <div class="label" style="margin-bottom:10px;">
+    The Magnify Data Consultant proposes evaluatable conditions for glossary terms mapped to a table but with no rule yet -- e.g. turning "Active Customer" into a real condition. Uses real sample data where governance allows. Needs at least one CONFIRMED glossary term to have anything to propose against.
+  </div>
+  <form method="post" action="/semantics/rule/suggest" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="secondary">Suggest Rules</button>
+  </form>
+</div>
+
+{% if suggested_rules %}
+<div class="panel">
+  <h2>Suggested Business Rules <span class="label" style="font-size:11px;">(needs review)</span></h2>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Rule</th><th>Table</th><th>Conditions</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for r in suggested_rules %}
+      <tr>
+        <td style="font-weight:600;">{{ r.glossary_term }}</td>
+        <td>{{ r.rule_name }}</td>
+        <td class="mono">{{ r.table_name }}</td>
+        <td class="mono" style="font-size:12px;">{{ r.conditions_summary }}</td>
+        <td style="white-space:nowrap;">
+          <form method="post" action="/semantics/rule/{{ r.rule_id }}/confirm" style="display:inline;">
+            <button type="submit" class="pill-btn">Confirm</button>
+          </form>
+          <form method="post" action="/semantics/rule/{{ r.rule_id }}/reject" style="display:inline;" onsubmit="return confirm('Reject this suggested rule?');">
+            <button type="submit" class="pill-btn">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Business rules</h2>
+  <div class="sub" style="margin-bottom:12px;">Evaluatable definitions attached to a glossary term &mdash; e.g. what "Active Customer" means against real data. Single-table conditions only in this version.</div>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Rule</th><th>Table</th><th>Conditions</th><th>Last run</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for r in rules %}
+      <tr>
+        <td style="font-weight:600;">{{ r.glossary_term }}</td>
+        <td>{{ r.rule_name }}</td>
+        <td class="mono">{{ r.table_name }}</td>
+        <td class="mono" style="font-size:12px;">{{ r.conditions_summary }}</td>
+        <td>
+          {% if r.latest_execution %}
+            {% if r.latest_execution.status == 'success' %}
+            <span class="badge badge-good">{{ r.latest_execution.matched_row_count }}/{{ r.latest_execution.total_row_count }} ({{ r.latest_execution.match_pct }}%)</span>
+            {% else %}
+            <span class="badge badge-bad" title="{{ r.latest_execution.error_message }}">Error</span>
+            {% endif %}
+          {% else %}
+          <span class="label">Never run</span>
+          {% endif %}
+        </td>
+        <td style="display:flex;gap:6px;">
+          <form method="post" action="/semantics/rule/{{ r.rule_id }}/run">
+            <button type="submit" class="pill-btn">Run</button>
+          </form>
+          <form method="post" action="/semantics/rule/{{ r.rule_id }}/deactivate" onsubmit="return confirm('Deactivate this rule?');">
+            <button type="submit" class="pill-btn">Deactivate</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="label">No business rules defined yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:20px;">Create a rule</h2>
+  <form method="post" action="/semantics/rule">
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">GLOSSARY TERM<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="Glossary term" name="glossary_id" required>
+          {% for g in glossary %}
+          <option value="{{ g.glossary_id }}">{{ g.term }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TABLE<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="Table" name="table_id" required>
+          {% for t in tables %}
+          <option value="{{ t.table_id }}">{{ t.table_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">RULE NAME<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="rule_name" placeholder="e.g. Active Customer" required>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="tenant-label" style="margin-bottom:4px;">DESCRIPTION (optional)</div>
+      <input type="text" name="description" placeholder="Short note on what this rule means" style="width:100%;">
+    </div>
+    <div style="margin-top:12px;">
+      <div class="tenant-label" style="margin-bottom:4px;">
+        CONDITIONS (JSON array, ANDed together &mdash; column must exist on the selected table)
+      <span class="req" aria-hidden="true">*</span></div>
+      <textarea aria-label="Conditions (JSON array)" name="conditions" rows="4" style="width:100%;font-family:monospace;font-size:12px;" placeholder='[{"column": "order_date", "operator": "gte", "value": 90, "value_type": "days_ago"}]' required></textarea>
+      <div class="label" style="margin-top:4px;font-size:11px;">
+        Operators: eq, neq, gt, gte, lt, lte, in, not_in, is_null, is_not_null, contains, starts_with, ends_with.
+        value_type: literal (default), date, days_ago, months_ago, years_ago.
+      </div>
+    </div>
+    <div style="margin-top:12px;"><button type="submit" class="primary">Create rule</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Tables with business context</h2>
+  <table class="table">
+    <thead><tr><th>Table</th><th>Business name</th><th>Description</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for t in semantic_tables %}
+      <tr>
+        <td class="mono">{{ t.table_name }}</td>
+        <td>{{ t.business_name or '\u2014' }}</td>
+        <td>{{ t.business_description or '\u2014' }}</td>
+        <td><a href="/catalog/{{ t.table_id }}" style="color:var(--accent);text-decoration:none;">Edit &rarr;</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="label">No tables discovered yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

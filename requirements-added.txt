@@ -1,0 +1,26 @@
+# libraries added AFTER the base (requirements.txt). Installed in their own, small step after
+# the base, so a new library rebuilds only this step -- the base stays cached. Put every NEW library here (never
+# in requirements.txt); once in a while, on a quiet occasion, they are folded into requirements.txt (one planned
+# full rebuild) and this file starts empty again.
+
+# (.1) -- Oracle connects through python-oracledb in THIN mode (pure pip, no Oracle client).
+# offered it but no requirements file named it (installed by hand in the build sandbox).
+# 26.0.1 is the version proven against the Oracle stand-in on the user's machine.
+oracledb>=26.0,<27.0
+
+# the web UI now runs in THIS image (one container): its own libraries, named once.
+Flask>=3.0,<4.0
+authlib
+bcrypt
+
+# Word export of the lifecycle documents (doc_export.render_docx). MIT licence.
+python-docx>=1.1,<2.0
+
+# SAR-12's data contracts: the ODCS v3.2.0 files are written as YAML and checked against the
+# standard's JSON schema (doc_odcs.py). Both MIT licence.
+jsonschema>=4.18,<5.0
+PyYAML>=6.0,<7.0
+
+# (Phase 1 QA) -- the production web server (docker/start_web.sh): one process, threads.
+# 23.0.0 checked with pip-audit (no known vulnerabilities, 2026-10-23).
+gunicorn>=23.0,<24.0

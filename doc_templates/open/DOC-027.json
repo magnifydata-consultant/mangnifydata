@@ -1,0 +1,360 @@
+{
+ "template_id": "DOC-027",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-027 Metadata Coverage Report (DECISIONS.md #428: open evidence; #495): the share of a connection's tables and columns that are described (the database's own comment, #466), owned, stewarded, placed in a domain, classified (the enforced classification) and keyed, per element and per table; elements the engine cannot expose are left out, never counted missing. Links to business terms are not assessable in this edition. Coverage over time and across sources is added when Enterprise is built. Supports government data standards, DCAM and DAMA-DMBOK (catalog entry); no compliance claim is made. (#496: the enforced classification -- columns as masked, tables as the highest of their columns); writing layer v2 (DECISIONS.md #551, #556)",
+ "document_id": "DOC-027",
+ "title": "Metadata coverage report",
+ "phase": "Governance: metadata and catalog",
+ "owner_role": "Data governance lead",
+ "approver_role": "Chief data officer",
+ "related_documents": [
+  "SAR-14",
+  "SAR-17",
+  "DOC-022",
+  "DOC-023"
+ ],
+ "evidence": [
+  "governance",
+  "dictionary",
+  "coverage"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-027.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Derived",
+       "facts": [
+        "tables_incomplete",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table is|tables are} incomplete"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table has|tables have} no owner"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "tables_without_steward"
+       ],
+       "text": "{tables_without_steward:table has|tables have} no steward"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "columns_without_meaning",
+        "columns"
+       ],
+       "text": "of {columns} {columns:column has|columns have} no recorded meaning"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Derived",
+       "facts": [
+        "tables_incomplete",
+        "tables"
+       ],
+       "text": "{tables_incomplete} of {tables} {tables:table|tables} {tables_incomplete:lacks|lack} at least one element of metadata this report checks.",
+       "when_zero": "Every table carries every element of metadata this report checks."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables"
+       ],
+       "text": "{tables_without_owner} of {tables} {tables:table|tables} {tables_without_owner:has|have} no owner recorded.",
+       "when_zero": "Every table has an owner recorded."
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "columns_without_meaning",
+        "columns"
+       ],
+       "text": "{columns_without_meaning} of {columns} {columns:column|columns} {columns_without_meaning:has|have} no database comment.",
+       "when_zero": "Every column has a database comment.",
+       "when_missing": "Not assessed: column comments cannot be read from this kind of source."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "no_owner",
+      "no_steward",
+      "tables_unclassified",
+      "no_domain",
+      "columns_without_meaning"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S02",
+   "title": "Scope, what is measured and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} and {columns} {columns:column|columns} of this connection as they are today; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "A table is complete when it has a database comment, an owner, a steward, a business domain, a classification (the highest of its columns) and a primary key, and every column has a comment. \"Described\" means the database's own comment: descriptions MagnifyData drafted are not counted, so this share can be lower than SAR-14's catalog completeness, which also counts them."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Derived",
+       "facts": [
+        "comments_unsupported"
+       ],
+       "text": "This kind of source keeps no comments MagnifyData can read; they are shown as not readable and are left out of \"complete\" -- never counted as missing.",
+       "only_if": "comments_unsupported"
+      },
+      {
+       "claim_id": "C-S02-4",
+       "label": "Derived",
+       "facts": [
+        "comments_unknown"
+       ],
+       "text": "Whether MagnifyData can read comments from this kind of source is not established yet; they are left out of \"complete\" until it is.",
+       "only_if": "comments_unknown"
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change in coverage makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S03",
+   "title": "Coverage by metadata element",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "coverage_elements"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_steward",
+        "tables_without_domain",
+        "tables_unclassified"
+       ],
+       "text": "{tables_without_steward} {tables_without_steward:table has|tables have} no steward, {tables_without_domain} no business domain and {tables_unclassified} no classification."
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "raid_ref": "Q-001",
+       "text": "Which metadata every table and column must carry before it counts as complete is to be agreed (Q-001)."
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "raid_ref": "Q-002",
+       "text": "The target share for each element is to be set (Q-002)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S04",
+   "title": "Tables and what each one lacks",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "coverage_gaps"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Derived",
+       "facts": [
+        "tables_complete",
+        "tables"
+       ],
+       "text": "The tables are listed with the most missing first; {tables_complete} of {tables} {tables_complete:lacks|lack} nothing."
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The meaning of the tables and columns without a database comment is to be provided by their owner (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "columns_without_meaning"
+      },
+      {
+       "claim_id": "C-S04-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each table without a recorded owner is to be confirmed (Q-004).",
+       "raid_ref": "Q-004",
+       "only_if": "tables_without_owner"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S05",
+   "title": "Links to business terms and metrics",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Not assessed: links from columns to business terms and metrics cannot be assessed in this version -- the same limit SAR-17 states for the semantic layer."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S08",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-027.S02",
+        "DOC-027.S03"
+       ],
+       "question": "Which metadata must every table and column carry before it counts as complete?",
+       "why": "Coverage is measured against a standard; until it is agreed, this report uses the elements it lists.",
+       "topic": "governance.metadata_standard",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-027.S03"
+       ],
+       "question": "What target share should each coverage measure reach, and who reports on it?",
+       "why": "A share without a target cannot show whether the catalog is getting good enough.",
+       "topic": "governance.kpi_targets",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "columns_without_meaning",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-027.S04"
+       ],
+       "question": "What do the tables and columns without a database comment mean in business terms?",
+       "why": "Undescribed data is guessed at by everyone who uses it.",
+       "topic": "dictionary.missing_meanings",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "only_if": "tables_without_owner",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "DOC-027.S04"
+       ],
+       "question": "Who owns each table that has no owner recorded?",
+       "why": "An owner is accountable for keeping the table's metadata complete.",
+       "topic": "ownership.table_owners",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-027.S06",
+   "title": "5. Coverage over time and against targets",
+   "edition": "enterprise",
+   "purpose": "For: how coverage moves from one assessment to the next, against the targets the business set.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-027.S07",
+   "title": "6. Coverage across every source",
+   "edition": "enterprise",
+   "purpose": "For: one coverage view over all connections, by domain and by owner.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

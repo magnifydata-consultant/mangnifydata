@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Profiling &amp; Data Quality Reference</h1><div class="sub">What each standard metric and rule type actually means, system-wide &mdash; not what's configured for any one table. See a table's own Profile/Quality tabs for that.</div></div>
+</div>
+
+<section class="panel">
+  <h2>Profiling attributes</h2>
+  <div class="label" style="margin-bottom:10px;">Every measure profiling computes, read live from the same list profiling itself uses.</div>
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Type</th><th>Definition</th><th>Active</th></tr></thead>
+    <tbody>
+      {% for a in profiling_attributes %}
+      <tr>
+        <td class="mono">{{ a.attribute_name }}</td>
+        <td>{{ a.attribute_type }}</td>
+        <td>{{ a.attribute_description }}</td>
+        <td>{{ "Yes" if a.is_active else "No" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Data Quality rule types</h2>
+  <div class="label" style="margin-bottom:10px;">The fixed V1 rule-type set &mdash; deliberately controlled, not a general rule language. "Auto-suggested" types are the only ones profiling-based suggestion can honestly generate; those three are also auto-approved and evaluated with no human review step, after every profiling sweep.</div>
+  <table class="table">
+    <thead><tr><th>Rule type</th><th>Scope</th><th>Auto-suggested &amp; auto-activated</th><th>Definition</th></tr></thead>
+    <tbody>
+      {% for r in rule_types %}
+      <tr>
+        <td class="mono">{{ r.rule_type }}</td>
+        <td>{{ r.scope }}</td>
+        <td>{{ "Yes -- runs with no review step" if r.auto_suggested else "No -- manual creation only" }}</td>
+        <td>{{ r.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

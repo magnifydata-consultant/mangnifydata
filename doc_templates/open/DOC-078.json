@@ -1,0 +1,289 @@
+{
+ "template_id": "DOC-078",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-078 Reference Data Register (Code Lists) (DECISIONS.md #428: open evidence -- code lists found, allowed values, small value sets; #505): every column holding a code list, how it was found, its values with their meanings, whether each is in the comment, in a rule and seen in the data. Values of personal-data columns are never shown. Shared standard lists and change control are added when Enterprise is built. Supports DAMA-DMBOK and DCAM (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #557)",
+ "document_id": "DOC-078",
+ "title": "Reference data register",
+ "phase": "Governance: master and reference data",
+ "owner_role": "Data steward",
+ "approver_role": "Data owner",
+ "related_documents": [
+  "SAR-11",
+  "SAR-12",
+  "DOC-022",
+  "DOC-035"
+ ],
+ "evidence": [
+  "reference_data"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-078.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "code_lists"
+       ],
+       "text": "code {code_lists:list|lists}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "code_lists_without_meanings"
+       ],
+       "text": "with values without a meaning"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Measured",
+       "facts": [
+        "code_lists_with_unlisted_values"
+       ],
+       "text": "holding values they do not list"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "code_lists"
+       ],
+       "text": "{code_lists} {code_lists:column holds|columns hold} code lists on this connection.",
+       "when_zero": "No code list was found on this connection."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "code_lists_without_meanings"
+       ],
+       "text": "{code_lists_without_meanings} code {code_lists_without_meanings:list has|lists have} no meaning recorded for their values.",
+       "only_if": "code_lists_without_meanings"
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Measured",
+       "facts": [
+        "code_lists_with_unlisted_values"
+       ],
+       "text": "{code_lists_with_unlisted_values} code {code_lists_with_unlisted_values:list holds|lists hold} values in the data that their comment does not list.",
+       "only_if": "code_lists_with_unlisted_values"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "code_lists_unlisted",
+      "code_lists_no_meaning"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S02",
+   "title": "Scope, how a code list is found and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection. A column is listed when its database comment lists codes, an allowed-values quality rule is in use on it, or MagnifyData measured that it holds codes. Values seen come from the latest profile, where values were captured; values of personal-data columns are never shown."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change to a list, a meaning or a value seen makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S03",
+   "title": "Code lists",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "reference_lists"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each code list, and whether the same list is used in other systems, is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "code_lists"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which allowed-values rules suggested from the profile should be agreed is to be confirmed (Q-004).",
+       "raid_ref": "Q-004",
+       "only_if": "code_list_rules_suggested"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S04",
+   "title": "Values and their meanings",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "reference_values"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "code_lists_without_meanings"
+       ],
+       "text": "{code_lists_without_meanings} code {code_lists_without_meanings:list has|lists have} values whose meaning is recorded nowhere MagnifyData reads.",
+       "when_zero": "Every code list has its meanings recorded in a database comment."
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "What each value without a recorded meaning means is to be provided (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "code_lists_without_meanings"
+      },
+      {
+       "claim_id": "C-S04-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which of the values seen in the data but not listed in the comment are allowed is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "code_lists_with_unlisted_values"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "code_lists",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-078.S03"
+       ],
+       "question": "Who owns each code list, and is the same list used in other systems?",
+       "why": "A code list without an owner drifts: new codes appear and nobody decides what they mean.",
+       "topic": "reference.code_list_owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "code_lists_without_meanings",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-078.S04"
+       ],
+       "question": "What does each value of the code lists without recorded meanings mean?",
+       "why": "A code is only useful to its readers when its meaning is written down.",
+       "topic": "reference.missing_meanings",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "code_lists_with_unlisted_values",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-078.S04"
+       ],
+       "question": "For the columns holding values their comment does not list, which values are allowed?",
+       "why": "A value outside the list is either a missing code or bad data; only the owner can say which.",
+       "topic": "contracts.unlisted_allowed_values",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "only_if": "code_list_rules_suggested",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-078.S03"
+       ],
+       "question": "Which suggested quality rules should be agreed, and with what severity and owner?",
+       "why": "Only agreed rules should be published as the rules of the data.",
+       "topic": "quality.suggested_rules",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-078.S05",
+   "title": "4. Standard code lists shared across systems",
+   "edition": "enterprise",
+   "purpose": "For: one agreed code list per concept, mapped to each system's own codes, with its source standard.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-078.S06",
+   "title": "5. Code list change control",
+   "edition": "enterprise",
+   "purpose": "For: who approves a new or retired code, how a change is announced, and the history of every change.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

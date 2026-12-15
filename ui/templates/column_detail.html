@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div>
+    <h1 class="mono" style="font-size:22px;">{{ table.table_name }}.{{ column.column_name }}</h1>
+    <div class="sub">
+      {% if is_reviewed %}<span class="badge badge-good">&#10003; Reviewed</span>{% else %}<span class="badge">Unreviewed suggestion</span>{% endif %}
+    </div>
+  </div>
+  <a href="/catalog/{{ table.table_id }}?tab=columns"><button>&larr; Back to columns</button></a>
+</div>
+
+{{ notice(message) }}
+
+<div class="grid" style="grid-template-columns:1fr 1fr;">
+
+<div class="panel">
+  <h2>Technical</h2>
+  <div class="row"><span class="label">Type</span><span class="mono">{{ column.data_type }}</span></div>
+  <div class="row"><span class="label">Nullable</span><span>{{ 'Yes' if column.nullable else 'No' }}</span></div>
+  <div class="row"><span class="label">Primary key</span><span>{{ 'Yes' if column.is_primary_key else 'No' }}</span></div>
+  <div class="row"><span class="label">Ordinal position</span><span>{{ column.ordinal_position }}</span></div>
+</div>
+
+<div class="panel">
+  <h2>Business meaning</h2>
+  {% if not catalog_editable %}
+  <div style="margin-bottom:14px;">
+    <div class="label" style="font-size:12px;">Business name</div><div style="font-size:13px;margin-bottom:10px;">{{ column.business_name or '—' }}</div>
+    <div class="label" style="font-size:12px;">Business description</div><div style="font-size:13px;margin-bottom:10px;">{{ column.business_description or '—' }}</div>
+    <div class="label" style="font-size:12px;">Tags</div><div style="font-size:13px;">{{ column.tags|join(', ') if column.tags else '—' }}</div>
+  </div>
+  {% else %}
+  <form method="post" action="/catalog/{{ table.table_id }}/column/{{ column.column_name }}" style="margin-bottom:14px;">
+    <label class="label" style="font-size:12px;">Business name (human-authored)</label>
+    <input aria-label="Business name (human-authored)" type="text" name="business_name" value="{{ column.business_name or '' }}" style="width:100%;margin-bottom:10px;">
+
+    <label class="label" style="font-size:12px;">Business description (human-authored, authoritative)</label>
+    <textarea aria-label="Business description (human-authored, authoritative)" name="business_description" rows="2" style="width:100%;">{{ column.business_description or '' }}</textarea>
+
+    <label class="label" style="font-size:12px;margin-top:10px;display:block;">Tags (comma-separated, human-curated)</label>
+    <input type="text" name="tags" value="{{ column.tags|join(', ') }}" placeholder="e.g. gdpr, customer-facing" style="width:100%;">
+
+    <button type="submit" class="pill-btn" style="margin-top:8px;">Save</button>
+  </form>
+  {% endif %}
+
+  <div style="border-top:1px solid var(--border);padding-top:10px;margin-bottom:14px;">
+    <div class="label" style="font-size:11px;margin-bottom:6px;">{{ "SUGGESTED (written by the Magnify Data Consultant, not the automatic heuristic; never overwritten by a routine pipeline run)" if column.ai_description_source == 'llm' else "SUGGESTED (cheap local heuristic; refreshes on every reprocess, regardless of review status)" }}</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">{{ column.ai_business_description or '\u2014' }}</div>
+    {% if column.ai_tags %}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      {% for t in column.ai_tags %}
+      <span class="badge badge-accent">{{ t }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if terms %}
+    {% for t in terms %}
+    <div style="margin-bottom:{{ '14px' if not loop.last else '0' }};">
+      <div style="font-weight:600;font-size:14px;">{{ t.term }}</div>
+      <div class="label" style="margin:4px 0;">{{ t.definition }}</div>
+      {% if t.synonyms %}<div class="label" style="font-size:11.5px;">Synonyms: {{ t.synonyms }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="label">No business term linked yet.</div>
+  {% endif %}
+  {% if catalog_editable %}
+  <form method="post" action="/catalog/{{ table.table_id }}/column/{{ column.column_name }}/link-term" style="margin-top:12px;display:flex;gap:6px;">
+    <select aria-label="Business term" name="glossary_id" style="max-width:220px;">
+      <option value="">Link a term...</option>
+      {% for g in all_terms %}
+      <option value="{{ g.glossary_id }}">{{ g.term }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="pill-btn">Link</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Governance</h2>
+  <div class="row"><span class="label">Owner</span><span>{{ ownership.data_owner or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Steward</span><span>{{ ownership.data_steward or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Classification</span>
+    {% if catalog_editable %}
+    <form method="post" action="/catalog/{{ table.table_id }}/column/{{ column.column_name }}" style="display:flex;gap:6px;align-items:center;">
+      <select aria-label="Classification" name="classification" onchange="this.form.submit()">
+        {% for level in ['Public','Internal','Confidential','Restricted'] %}
+        <option value="{{ level }}" {{ 'selected' if column.classification==level else '' }}>{{ level }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% else %}<span>{{ column.classification or '—' }}</span>{% endif %}
+  </div>
+  <div class="row"><span class="label">Sensitivity category</span>
+    {% if catalog_editable %}
+    <form method="post" action="/catalog/{{ table.table_id }}/column/{{ column.column_name }}" style="display:flex;gap:6px;">
+      <input type="text" name="sensitivity_category" value="{{ column.sensitivity_category or '' }}" placeholder="e.g. PII, Financial" style="width:130px;font-size:12px;padding:6px 8px;">
+      <button type="submit" class="pill-btn">Save</button>
+    </form>
+    {% else %}<span>{{ column.sensitivity_category or '—' }}</span>{% endif %}
+  </div>
+  <div class="row"><span class="label">Status</span>
+    <span>{% if is_reviewed %}<span class="badge badge-good">Approved</span>{% else %}<span class="badge">Pending review</span>{% endif %}</span>
+  </div>
+  {% if catalog_editable %}
+  <form method="post" action="/catalog/{{ table.table_id }}/ownership" style="margin-top:12px;display:flex;gap:6px;">
+    <input type="text" name="data_owner" placeholder="Owner (e.g. Finance)" value="{{ ownership.data_owner or '' }}">
+    <input type="text" name="data_steward" placeholder="Steward" value="{{ ownership.data_steward or '' }}">
+    <button type="submit" class="pill-btn">Save</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Quality</h2>
+  {% if completeness_pct is not none %}
+  <div class="row"><span class="label">Completeness</span><span>{{ completeness_pct }}%</span></div>
+  <div class="bar-track" style="margin-bottom:12px;"><div class="bar-fill" style="width:{{ completeness_pct }}%;"></div></div>
+  <div class="row"><span class="label">Distinct values</span><span>{{ metrics.distinct_count or '\u2014' }}</span></div>
+  {% if metrics.min_value is defined %}<div class="row"><span class="label">Range</span><span>{{ metrics.min_value }} &ndash; {{ metrics.max_value }}</span></div>{% endif %}
+  <div class="label" style="margin-top:10px;font-size:11.5px;">Validity/consistency scoring isn't implemented &mdash; only completeness and distinct-count are real metrics today.</div>
+  {% else %}
+  <div class="label">Not profiled yet. <a href="/profiling?connection_id={{ table.connection_id }}" style="color:var(--accent);">Run profiling &rarr;</a></div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Relationships</h2>
+  {% for r in relationships_for_column %}
+  <div class="row">
+    <span>
+      {% if r.source_table_id == table.table_id %}{{ table.table_name }} &rarr; {{ table_names.get(r.target_table_id, r.target_table_id) }}
+      {% else %}{{ table_names.get(r.source_table_id, r.source_table_id) }} &rarr; {{ table.table_name }}{% endif %}
+    </span>
+    <span class="badge {{ 'badge-good' if r.relationship_type=='foreign key' else 'badge-internal' }}">{{ r.relationship_type }}</span>
+  </div>
+  {% else %}
+  <div class="label">This column isn't part of any discovered relationship.</div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <h2>Lineage</h2>
+  {% if lineage_chain|length > 1 %}
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+    {% for hop in lineage_chain %}
+    <div style="background:{{ 'var(--accent-dim);color:var(--accent);border-color:var(--accent);' if loop.last else 'var(--surface-hi);border-color:var(--border);' }} border:1px solid;border-radius:8px;padding:8px 12px;">{{ hop.connection_name }}<br><span class="mono" style="font-size:11px;">{{ hop.table_name }}</span></div>
+    {% if not loop.last %}<span style="color:var(--text-mute);">&rarr;</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="label">No downstream target configured for this table's connection yet.</div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Suggested-content usage</h2>
+  {% for purpose, label in [('analytics','Analytics'), ('nl2sql','NL2SQL'), ('rag','RAG'), ('description_generation','Description Generation (sample values)')] %}
+  {% if not catalog_editable %}
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-soft);">
+    <span>{{ label }}</span>
+    <span class="badge {{ 'badge-good' if ai_approval[purpose] else '' }}">{{ '\u2713 Approved' if ai_approval[purpose] else 'Not approved' }}</span>
+  </div>
+  {% else %}
+  <form method="post" action="/catalog/{{ table.table_id }}/column/{{ column.column_name }}/ai-approval" style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-soft);">
+    <span>{{ label }}</span>
+    <input type="hidden" name="purpose" value="{{ purpose }}">
+    <input type="hidden" name="value" value="{{ 'false' if ai_approval[purpose] else 'true' }}">
+    <button type="submit" class="pill-btn {{ '' if not ai_approval[purpose] else '' }}" style="{{ 'background:var(--good-dim);color:var(--good);border-color:var(--good);' if ai_approval[purpose] else '' }}">
+      {{ '\u2713 Approved' if ai_approval[purpose] else 'Not approved' }}
+    </button>
+  </form>
+  {% endif %}
+  {% endfor %}
+</div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,378 @@
+{
+ "template_id": "SAR-17",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "subject": "readiness",
+ "basis": "DECISIONS.md #459-#489, #497: the approved O4 AI-readiness rubric (v1.1 since #497 -- the version used is stored with each assessment) applied to the whole workspace -- tenant-level assessment with connection-level evidence, nine dimensions (four assessed), 47 conditions, strict cumulative levels, no overall score, fixed recommendations; targets only from the customer.; writing layer v2 (DECISIONS.md #551, #555)",
+ "document_id": "SAR-17",
+ "title": "AI-readiness design",
+ "phase": "3 Design",
+ "owner_role": "Solution architect",
+ "approver_role": "Sponsor",
+ "related_documents": [
+  "SAR-01",
+  "SAR-08",
+  "SAR-11",
+  "SAR-12",
+  "SAR-13",
+  "SAR-14"
+ ],
+ "sections": [
+  {
+   "section_id": "SAR-17.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Derived",
+       "facts": [
+        "result_trusted_integrated_data"
+       ],
+       "text": "trusted integrated data"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Derived",
+       "facts": [
+        "result_semantic_layer"
+       ],
+       "text": "semantic layer"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Derived",
+       "facts": [
+        "result_governance"
+       ],
+       "text": "governance"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Derived",
+       "facts": [
+        "result_security_and_privacy"
+       ],
+       "text": "security and privacy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S02",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Derived",
+       "facts": [
+        "result_trusted_integrated_data"
+       ],
+       "text": "Trusted integrated data: {result_trusted_integrated_data}."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Derived",
+       "facts": [
+        "result_point_in_time_features"
+       ],
+       "text": "Point-in-time (history-aware) features: {result_point_in_time_features}."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Derived",
+       "facts": [
+        "result_unstructured_data_pipeline"
+       ],
+       "text": "Unstructured-data pipeline: {result_unstructured_data_pipeline}."
+      },
+      {
+       "claim_id": "C-S02-4",
+       "label": "Derived",
+       "facts": [
+        "result_semantic_layer"
+       ],
+       "text": "Semantic layer: {result_semantic_layer}."
+      },
+      {
+       "claim_id": "C-S02-5",
+       "label": "Derived",
+       "facts": [
+        "result_versioned_datasets_and_labels"
+       ],
+       "text": "Versioned datasets and labels: {result_versioned_datasets_and_labels}."
+      },
+      {
+       "claim_id": "C-S02-6",
+       "label": "Derived",
+       "facts": [
+        "result_mlops_and_monitoring"
+       ],
+       "text": "MLOps and monitoring: {result_mlops_and_monitoring}."
+      },
+      {
+       "claim_id": "C-S02-7",
+       "label": "Derived",
+       "facts": [
+        "result_governance"
+       ],
+       "text": "Governance: {result_governance}."
+      },
+      {
+       "claim_id": "C-S02-8",
+       "label": "Derived",
+       "facts": [
+        "result_skills"
+       ],
+       "text": "Skills: {result_skills}."
+      },
+      {
+       "claim_id": "C-S02-9",
+       "label": "Derived",
+       "facts": [
+        "result_security_and_privacy"
+       ],
+       "text": "Security and privacy: {result_security_and_privacy}."
+      },
+      {
+       "claim_id": "C-S02-10",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "There is no overall readiness score: each dimension stands on its own, and the five dimensions this version cannot assess are shown as such."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S05",
+   "title": "Scope, evidence cut-off and method",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "readiness_scope"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "scope_tables",
+        "scope_connections",
+        "scope_fresh_profiles"
+       ],
+       "text": "The assessment covers {scope_tables} {scope_tables:table|tables} in {scope_connections} source {scope_connections:connection|connections}; {scope_fresh_profiles} of the tables have a profile from the last thirty days.",
+       "when_zero": "No source connection has tables yet, so no table-based practice can be shown."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Derived",
+       "facts": [
+        "assessment_fingerprint"
+       ],
+       "text": "The rubric, the evidence and the results are stored as one assessment that is never changed; its fingerprint is {assessment_fingerprint}."
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Pilot: the thresholds are MagnifyData's own choices and are being checked on real data before release."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S06",
+   "title": "Readiness by dimension: current result, target and gap",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "readiness_overview"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S07",
+   "title": "Conditions and their evidence",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "readiness_conditions"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S08",
+   "title": "What to fix next",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "readiness_fix_next"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S09",
+   "title": "Drill-down: the items behind each result",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "readiness_drill_down"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S11",
+   "title": "Observations that never affect a level",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S11-1",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Empty values are counted as nulls only in this version: blank or whitespace-only text is not counted as empty."
+      },
+      {
+       "claim_id": "C-S11-2",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Columns that are not required but at least half empty are listed as an observation, not a requirement; they never change a result."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "table": "readiness_largely_empty"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S10",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S10-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The target level of each assessed dimension is for the customer to set (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    },
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "question": "What level should trusted integrated data reach?",
+       "why": "Only the customer sets a target; until then no gap is shown.",
+       "owner_role": "Sponsor",
+       "affects": [
+        "SAR-17.S06"
+       ],
+       "topic": "readiness.target.trusted_integrated_data",
+       "scope": "tenant",
+       "options": [
+        "Level 1",
+        "Level 2",
+        "Level 3",
+        "No target set",
+        "Don't know"
+       ]
+      },
+      {
+       "question_id": "Q-002",
+       "question": "What level should semantic layer reach?",
+       "why": "Only the customer sets a target; until then no gap is shown.",
+       "owner_role": "Sponsor",
+       "affects": [
+        "SAR-17.S06"
+       ],
+       "topic": "readiness.target.semantic_layer",
+       "scope": "tenant",
+       "options": [
+        "Level 1",
+        "Level 2",
+        "Level 3",
+        "No target set",
+        "Don't know"
+       ]
+      },
+      {
+       "question_id": "Q-003",
+       "question": "What level should governance reach?",
+       "why": "Only the customer sets a target; until then no gap is shown.",
+       "owner_role": "Sponsor",
+       "affects": [
+        "SAR-17.S06"
+       ],
+       "topic": "readiness.target.governance",
+       "scope": "tenant",
+       "options": [
+        "Level 1",
+        "Level 2",
+        "Level 3",
+        "No target set",
+        "Don't know"
+       ]
+      },
+      {
+       "question_id": "Q-004",
+       "question": "What level should security and privacy reach?",
+       "why": "Only the customer sets a target; until then no gap is shown.",
+       "owner_role": "Sponsor",
+       "affects": [
+        "SAR-17.S06"
+       ],
+       "topic": "readiness.target.security_and_privacy",
+       "scope": "tenant",
+       "options": [
+        "Level 1",
+        "Level 2",
+        "Level 3",
+        "No target set",
+        "Don't know"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-17.S12",
+   "title": "Appendix: the complete drill-down lists",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S12-1",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Every item behind every result, in a fixed order; the page and section five show the first twenty of each."
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "table": "readiness_drill_down_full"
+    }
+   ]
+  }
+ ],
+ "style": "v2"
+}

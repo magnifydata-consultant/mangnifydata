@@ -1,0 +1,388 @@
+{
+  "pack_id": "hr",
+  "domain": "Human Resources",
+  "pack_name": "HR Core",
+  "version": "1.0",
+  "description": "Core workforce, pay and organisation vocabulary.",
+  "source_note": "Original MagnifyData starter content, written for this project -- not copied from any vendor or standards body data model. Generic business vocabulary; extend or replace per customer.",
+  "terms": [
+    {
+      "term": "Employee",
+      "definition": "A person employed by the organisation, with a record in the workforce system.",
+      "synonyms": [
+        "staff",
+        "worker",
+        "personnel",
+        "headcount record"
+      ],
+      "name_aliases": [
+        "employee",
+        "employees",
+        "emp",
+        "staff",
+        "worker"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Employee Pay History",
+      "definition": "The history of an employee's pay rates, one entry per rate change.",
+      "synonyms": [
+        "salary history",
+        "pay history",
+        "compensation history"
+      ],
+      "name_aliases": [
+        "employeepayhistory",
+        "pay_history",
+        "salary_history",
+        "compensation"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Department",
+      "definition": "An organisational unit that employees belong to.",
+      "synonyms": [
+        "division",
+        "team",
+        "business unit",
+        "org unit"
+      ],
+      "name_aliases": [
+        "department",
+        "departments",
+        "dept"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Employee Identifier",
+      "definition": "The unique identifier of an employee record.",
+      "synonyms": [
+        "employee id",
+        "staff id",
+        "worker id"
+      ],
+      "name_aliases": [
+        "employee_id",
+        "employeeid",
+        "emp_id",
+        "empid",
+        "businessentityid",
+        "staff_id",
+        "worker_id"
+      ],
+      "data_kind": "identifier",
+      "applies_to": "column"
+    },
+    {
+      "term": "Employee Pay Rate",
+      "definition": "The rate at which an employee is paid, usually per hour, as of a rate change date.",
+      "synonyms": [
+        "salary",
+        "pay",
+        "wage",
+        "pay rate",
+        "hourly rate",
+        "compensation rate",
+        "earnings"
+      ],
+      "name_aliases": [
+        "rate",
+        "pay_rate",
+        "payrate",
+        "hourly_rate",
+        "salary",
+        "wage",
+        "base_pay"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Pay Frequency",
+      "definition": "How often an employee is paid, e.g. monthly or bi-weekly.",
+      "synonyms": [
+        "pay period",
+        "payroll frequency",
+        "pay cycle"
+      ],
+      "name_aliases": [
+        "payfrequency",
+        "pay_frequency",
+        "pay_period"
+      ],
+      "data_kind": "any",
+      "applies_to": "column"
+    },
+    {
+      "term": "Rate Change Date",
+      "definition": "The date from which a pay rate takes effect.",
+      "synonyms": [
+        "pay change date",
+        "salary effective date",
+        "raise date"
+      ],
+      "name_aliases": [
+        "ratechangedate",
+        "rate_change_date",
+        "effective_date",
+        "pay_effective_date"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Job Title",
+      "definition": "The title of the position an employee holds.",
+      "synonyms": [
+        "position",
+        "role",
+        "designation",
+        "job"
+      ],
+      "name_aliases": [
+        "jobtitle",
+        "job_title",
+        "title",
+        "position",
+        "designation"
+      ],
+      "data_kind": "text",
+      "applies_to": "column"
+    },
+    {
+      "term": "Hire Date",
+      "definition": "The date the employee joined the organisation.",
+      "synonyms": [
+        "joining date",
+        "start date",
+        "date hired",
+        "employment start"
+      ],
+      "name_aliases": [
+        "hiredate",
+        "hire_date",
+        "date_hired",
+        "joining_date",
+        "start_date"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Termination Date",
+      "definition": "The date the employee left the organisation.",
+      "synonyms": [
+        "leaving date",
+        "exit date",
+        "end date",
+        "separation date"
+      ],
+      "name_aliases": [
+        "terminationdate",
+        "termination_date",
+        "end_date",
+        "exit_date",
+        "leaving_date"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Birth Date",
+      "definition": "The employee's date of birth.",
+      "synonyms": [
+        "date of birth",
+        "dob",
+        "birthday"
+      ],
+      "name_aliases": [
+        "birthdate",
+        "birth_date",
+        "dob",
+        "date_of_birth"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Gender",
+      "definition": "The employee's recorded gender.",
+      "synonyms": [
+        "sex"
+      ],
+      "name_aliases": [
+        "gender",
+        "sex"
+      ],
+      "data_kind": "text",
+      "applies_to": "column"
+    },
+    {
+      "term": "Marital Status",
+      "definition": "The employee's recorded marital status.",
+      "synonyms": [
+        "married status",
+        "civil status"
+      ],
+      "name_aliases": [
+        "maritalstatus",
+        "marital_status"
+      ],
+      "data_kind": "text",
+      "applies_to": "column"
+    },
+    {
+      "term": "Vacation Hours",
+      "definition": "The number of paid vacation hours available to the employee.",
+      "synonyms": [
+        "annual leave",
+        "holiday balance",
+        "vacation balance",
+        "pto"
+      ],
+      "name_aliases": [
+        "vacationhours",
+        "vacation_hours",
+        "annual_leave",
+        "pto_hours"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Sick Leave Hours",
+      "definition": "The number of paid sick-leave hours available to the employee.",
+      "synonyms": [
+        "sick leave balance",
+        "sick days"
+      ],
+      "name_aliases": [
+        "sickleavehours",
+        "sick_leave_hours",
+        "sick_hours"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Salaried Flag",
+      "definition": "Whether the employee is salaried (not paid hourly).",
+      "synonyms": [
+        "salaried",
+        "exempt",
+        "fixed salary"
+      ],
+      "name_aliases": [
+        "salariedflag",
+        "salaried_flag",
+        "is_salaried"
+      ],
+      "data_kind": "boolean",
+      "applies_to": "column"
+    },
+    {
+      "term": "Active Employee Flag",
+      "definition": "Whether the employee record is currently active.",
+      "synonyms": [
+        "current employee",
+        "active staff",
+        "still employed"
+      ],
+      "name_aliases": [
+        "currentflag",
+        "current_flag",
+        "is_active",
+        "active_flag",
+        "is_current"
+      ],
+      "data_kind": "boolean",
+      "applies_to": "column"
+    },
+    {
+      "term": "National ID Number",
+      "definition": "The employee's government-issued national identification number.",
+      "synonyms": [
+        "ssn",
+        "national id",
+        "tax id",
+        "cnic"
+      ],
+      "name_aliases": [
+        "nationalidnumber",
+        "national_id",
+        "ssn",
+        "national_id_number",
+        "cnic"
+      ],
+      "data_kind": "identifier",
+      "applies_to": "column"
+    },
+    {
+      "term": "Login ID",
+      "definition": "The employee's network or system login name.",
+      "synonyms": [
+        "username",
+        "network login",
+        "user account"
+      ],
+      "name_aliases": [
+        "loginid",
+        "login_id",
+        "username",
+        "user_name"
+      ],
+      "data_kind": "text",
+      "applies_to": "column"
+    },
+    {
+      "term": "Department Name",
+      "definition": "The name of an organisational department.",
+      "synonyms": [
+        "division name",
+        "team name"
+      ],
+      "name_aliases": [
+        "department_name",
+        "dept_name"
+      ],
+      "data_kind": "text",
+      "applies_to": "column"
+    },
+    {
+      "term": "Department Group",
+      "definition": "The higher-level group a department belongs to.",
+      "synonyms": [
+        "division group",
+        "function"
+      ],
+      "name_aliases": [
+        "groupname",
+        "group_name",
+        "department_group"
+      ],
+      "data_kind": "text",
+      "applies_to": "column"
+    },
+    {
+      "term": "Shift",
+      "definition": "A defined working period employees are scheduled into.",
+      "synonyms": [
+        "work shift",
+        "roster period"
+      ],
+      "name_aliases": [
+        "shift",
+        "shiftid",
+        "shift_id"
+      ],
+      "data_kind": "any",
+      "applies_to": "column"
+    }
+  ]
+}

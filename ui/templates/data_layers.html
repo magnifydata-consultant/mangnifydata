@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Data Layers</h1><div class="sub">Layers you define for this workspace (e.g. Bronze/Silver/Gold) -- configuration only, no fixed set. Assign a table's layer from its Catalog page. Sequence 1 (raw/bronze) can't be targeted by a transformation.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<section class="panel">
+  <table class="table">
+    <thead><tr><th>Seq</th><th>Layer</th><th>Type</th><th>Target connection</th><th>Default storage</th><th>Retention</th><th>Tables</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for l in layers %}
+      <tr>
+        <td>
+          <form method="post" action="/data-layers/{{ l.layer_id }}" style="display:flex;gap:4px;align-items:center;">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="reorder">
+            <input aria-label="Order of {{ l.layer_name }}" type="text" name="sequence" value="{{ l.sequence if l.sequence is not none else '' }}" style="width:48px;font-size:12px;padding:6px 6px;" onchange="this.form.submit()">
+          </form>
+        </td>
+        <td>{{ l.layer_name }}<div class="sub" style="margin-top:2px;">{{ l.description or '' }}</div></td>
+        <td>{{ l.layer_type or '\u2014' }}</td>
+        <td class="mono">{{ l.target_connection_id or '\u2014' }}</td>
+        <td class="mono">{{ l.default_storage_format or '(deployment default)' }}</td>
+        <td class="mono">{{ l.default_retention_days if l.default_retention_days is not none else '(inherit)' }}</td>
+        <td>{{ l.table_count }}</td>
+        <td><span class="status"><i class="dot {{ '' if l.active_flag else 'bad' }}"></i>{{ 'Active' if l.active_flag else 'Inactive' }}</span></td>
+        <td>
+          <form method="post" action="/data-layers/{{ l.layer_id }}" onsubmit="return confirm('{{ 'Deactivate' if l.active_flag else 'Reactivate' }} this layer?');">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="{{ 'deactivate' if l.active_flag else 'reactivate' }}">
+            <button type="submit" class="pill-btn">{{ 'Deactivate' if l.active_flag else 'Reactivate' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="label">No data layers defined yet for this workspace.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Add a layer</h2>
+  <form method="post" action="/data-layers">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="grid" style="grid-template-columns:0.6fr 1.2fr 1fr 1fr;gap:12px;align-items:end;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SEQUENCE</div>
+        <input type="text" name="sequence" placeholder="e.g. 1">
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">NAME<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="layer_name" placeholder="e.g. Gold" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TYPE</div>
+        <input type="text" name="layer_type" placeholder="e.g. gold">
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TARGET CONNECTION</div>
+        <select aria-label="Target connection" name="target_connection_id">
+          <option value="">&mdash; none &mdash;</option>
+          {% for c in target_connections %}
+          <option value="{{ c.connection_id }}" {{ 'selected' if c.connection_id == preselect_connection_id else '' }}>{{ c.connection_name }}</option>
+          {% endfor %}
+        </select>
+        {% if is_admin %}<a href="/data-layers/derive-connection" class="label" style="font-size:11px;display:block;margin-top:4px;">+ Derive from existing connection (new schema)</a>{% endif %}
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">DEFAULT RETENTION</div>
+        <input type="text" name="default_retention_days" placeholder="blank = keep forever" style="width:100%;">
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">DEFAULT STORAGE (local landing only)</div>
+        <select aria-label="DEFAULT STORAGE (local landing only)" name="default_storage_format">
+          <option value="">(deployment default)</option>
+          <option value="parquet">parquet</option>
+          <option value="csv">csv</option>
+          <option value="iceberg">iceberg</option>
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">DESCRIPTION</div>
+        <input type="text" name="description" placeholder="Optional">
+      </div>
+    </div>
+    <div style="margin-top:14px;"><button type="submit" class="primary">Add layer</button></div>
+  </form>
+</section>
+{% endblock %}

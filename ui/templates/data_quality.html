@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Data quality</h1><div class="sub">Profile &rarr; Rule &rarr; Execution &rarr; Result &rarr; Issue &rarr; Remediation. Computed from real profiling results and rules checked live, not estimated.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<div class="cards cards-5">
+  <div class="card"><div class="label">Overall quality</div><div class="value">{{ '%.1f'|format(overview.overall_quality) + '%' if overview.overall_quality is not none else '\u2014' }}</div></div>
+  <div class="card"><div class="label">Active rules</div><div class="value">{{ overview.total_rules }}</div></div>
+  <div class="card"><div class="label">Passing</div><div class="value">{{ overview.passing }}</div></div>
+  <div class="card"><div class="label">Failing</div><div class="value">{{ overview.failing }}</div></div>
+  <div class="card"><div class="label">Open issues</div><div class="value">{{ overview.open_issues }}{% if overview.critical_issues %} <span class="badge badge-bad">{{ overview.critical_issues }} critical</span>{% endif %}</div></div>
+</div>
+
+<div class="panel" style="margin-top:16px;">
+  <h2>Completeness by table (raw profiling)</h2>
+  {% for row in table_rows %}
+  <div style="margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">
+      <a href="/catalog/{{ row.table_id }}" style="color:var(--text);text-decoration:none;">{{ row.table_name }}</a>
+      <span class="label">{{ row.columns_with_nulls }}/{{ row.total_columns }} columns have nulls</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:{{ row.completeness_pct }}%;"></div></div>
+  </div>
+  {% else %}
+  <div class="label">No profiling data yet. Go to <a href="/profiling" style="color:var(--accent);">Profiling</a> and run it on a connection.</div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <h2>DQ rules</h2>
+  <div class="sub" style="margin-bottom:12px;">Lifecycle: suggested &rarr; reviewed &rarr; approved &rarr; active (or rejected at any review step). Only <strong>active</strong> rules count toward the scores above.</div>
+  <table class="table">
+    <thead><tr><th>Table</th><th>Rule</th><th>Severity</th><th>Status</th><th>Last run</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for r in rules %}
+      <tr>
+        <td class="mono">{{ r.table_name }}</td>
+        <td>{{ r.description }}{% if r.suggested_by == 'profiling' %} <span class="badge badge-accent" title="Auto-suggested from profiling">auto</span>{% endif %}</td>
+        <td><span class="badge {{ 'badge-bad' if r.severity in ('high','critical') else 'badge-accent' }}">{{ r.severity }}</span></td>
+        <td>{{ r.status|status }}</td>
+        <td>
+          {% if r.latest_execution and r.latest_execution.status == 'success' %}
+          <span class="badge {{ 'badge-good' if not r.latest_execution.failed_records else 'badge-bad' }}">{{ r.latest_execution.passed_records }}/{{ r.latest_execution.total_records }} ({{ r.latest_execution.pass_percentage }}%)</span>
+          {% elif r.latest_execution %}
+          <span class="badge badge-bad" title="{{ r.latest_execution.error_message }}">Error</span>
+          {% else %}
+          <span class="label">Never run</span>
+          {% endif %}
+        </td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/run">
+            <button type="submit" class="pill-btn">Run</button>
+          </form>
+          {% if r.status == 'suggested' %}
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/transition">
+            <input type="hidden" name="new_status" value="reviewed">
+            <button type="submit" class="pill-btn">Mark reviewed</button>
+          </form>
+          {% elif r.status == 'reviewed' %}
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/transition">
+            <input type="hidden" name="new_status" value="approved">
+            <button type="submit" class="pill-btn">Approve</button>
+          </form>
+          {% elif r.status == 'approved' %}
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/transition">
+            <input type="hidden" name="new_status" value="active">
+            <button type="submit" class="pill-btn">Activate</button>
+          </form>
+          {% elif r.status == 'active' %}
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/transition">
+            <input type="hidden" name="new_status" value="inactive">
+            <button type="submit" class="pill-btn">Deactivate</button>
+          </form>
+          {% elif r.status == 'inactive' %}
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/transition">
+            <input type="hidden" name="new_status" value="active">
+            <button type="submit" class="pill-btn">Reactivate</button>
+          </form>
+          {% endif %}
+          {% if r.status in ('suggested','reviewed','approved') %}
+          <form method="post" action="/data-quality/rule/{{ r.rule_id }}/transition" onsubmit="return confirm('Reject this rule?');">
+            <input type="hidden" name="new_status" value="rejected">
+            <button type="submit" class="pill-btn">Reject</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="label">No DQ rules yet &mdash; suggest some from a profiled table below, or create one manually.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:20px;">Suggest rules from profiling</h2>
+  <form method="post" action="/data-quality/suggest" style="display:flex;gap:10px;align-items:end;">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">TABLE<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Table" name="table_id" required>
+        {% for t in tables %}
+        <option value="{{ t.table_id }}">{{ t.table_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="primary">Suggest &amp; activate</button>
+  </form>
+  <div class="label" style="margin-top:6px;font-size:11px;">
+    Suggests NOT_NULL (zero nulls observed), UNIQUE (distinct_count == row_count), and a baseline ROW_COUNT floor from the table's latest profiling run &mdash; then immediately approves and activates them with no review step, same as the automated sweep. Actor recorded as <span class="mono">system:auto_dq_standard</span> so this is always distinguishable from a human review in the audit log. Other rule types need manual authoring &mdash; profiling doesn't collect the signal (format validity, value sets, FK candidates, freshness) to suggest them honestly.
+  </div>
+
+  <h2 style="margin-top:20px;">Create a rule manually</h2>
+  <form method="post" action="/data-quality/rule">
+    <div class="grid grid-4" style="gap:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">TABLE<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="Table" name="table_id" required>
+          {% for t in tables %}
+          <option value="{{ t.table_id }}">{{ t.table_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">COLUMN (blank for ROW_COUNT)</div>
+        <input type="text" name="column_name" placeholder="e.g. email">
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">RULE TYPE<span class="req" aria-hidden="true">*</span></div>
+        <select aria-label="Rule type" name="rule_type" required>
+          {% for rt in ['NOT_NULL','UNIQUE','VALID_FORMAT','MIN','MAX','RANGE','ALLOWED_VALUES','REFERENCE_EXISTS','FRESHNESS','ROW_COUNT'] %}
+          <option value="{{ rt }}">{{ rt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SEVERITY</div>
+        <select aria-label="Severity" name="severity">
+          <option value="low">low</option>
+          <option value="medium" selected>medium</option>
+          <option value="high">high</option>
+          <option value="critical">critical</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">RULE NAME<span class="req" aria-hidden="true">*</span></div>
+        <input type="text" name="rule_name" placeholder="e.g. Email must not be null" style="width:100%;" required>
+      </div>
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">OWNER / STEWARD (optional)</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" name="owner" placeholder="Owner" style="width:50%;">
+          <input type="text" name="steward" placeholder="Steward" style="width:50%;">
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="tenant-label" style="margin-bottom:4px;">RULE DEFINITION (JSON object, parameters depend on rule type)</div>
+      <textarea aria-label="Rule definition (JSON object, parameters depend on rule type)" name="rule_definition" rows="3" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"min": 0, "max": 120}'>{}</textarea>
+      <div class="label" style="margin-top:4px;font-size:11px;">
+        NOT_NULL/UNIQUE: <code>{}</code>. VALID_FORMAT: <code>{"pattern": "regex"}</code>. MIN: <code>{"min": N}</code>. MAX: <code>{"max": N}</code>.
+        RANGE: <code>{"min": N, "max": N}</code>. ALLOWED_VALUES: <code>{"values": [...]}</code>.
+        REFERENCE_EXISTS: <code>{"reference_table_id": "...", "reference_column": "..."}</code> (same connection only).
+        FRESHNESS: <code>{"max_age_hours": N}</code>. ROW_COUNT: <code>{"min_rows": N, "max_rows": N}</code> (either or both).
+      </div>
+    </div>
+    <div style="margin-top:12px;"><button type="submit" class="primary">Create rule</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Issues</h2>
+  <table class="table">
+    <thead><tr><th>Table</th><th>Rule</th><th>Severity</th><th>Status</th><th>Description</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for i in issues %}
+      <tr>
+        <td class="mono">{{ i.table_name }}</td>
+        <td>{{ i.rule_name }}</td>
+        <td><span class="badge {{ 'badge-bad' if i.severity in ('high','critical') else 'badge-accent' }}">{{ i.severity }}</span></td>
+        <td>{{ i.status|status }}</td>
+        <td style="font-size:12px;">{{ i.description }}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          {% if i.status == 'open' %}
+          <form method="post" action="/data-quality/issue/{{ i.issue_id }}/acknowledge">
+            <button type="submit" class="pill-btn">Acknowledge</button>
+          </form>
+          {% endif %}
+          {% if i.status != 'resolved' %}
+          <form method="post" action="/data-quality/issue/{{ i.issue_id }}/resolve">
+            <button type="submit" class="pill-btn">Resolve</button>
+          </form>
+          <form method="post" action="/data-quality/issue/{{ i.issue_id }}/remediation" style="display:flex;gap:4px;">
+            <input type="text" name="action" placeholder="Remediation action" style="width:140px;font-size:11px;padding:5px 6px;">
+            <input type="text" name="assigned_to" placeholder="Assignee" style="width:90px;font-size:11px;padding:5px 6px;">
+            <button type="submit" class="pill-btn">Log</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="label">No issues &mdash; either nothing's failing, or no active rules have run yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="mock-banner">
+  Only completeness (null rate) and distinct-count come straight from profiling. DQ rule evaluation above runs live against the source system for whichever rules exist &mdash; Validity/Uniqueness/Timeliness on a table's Quality tab reflect only that table's <em>active</em> rules, not a platform-wide guarantee.
+</div>
+{% endblock %}

@@ -1,0 +1,319 @@
+{
+ "template_id": "DOC-021",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-021 Business Glossary (DECISIONS.md #428: open evidence -- draft terms; #511): the workspace's terms with definitions, synonyms, domains, source and review state, and their links to tables and columns with each link's review state. Owners are asked. Related terms, the approval workflow and where terms are used are not available in this version. Supports DAMA-DMBOK, DCAM and BCBS 239 (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #555)",
+ "document_id": "DOC-021",
+ "title": "Business glossary",
+ "phase": "Governance: metadata and catalog",
+ "owner_role": "Data governance lead",
+ "approver_role": "Chief data officer",
+ "subject": "workspace",
+ "related_documents": [
+  "DOC-022",
+  "DOC-027",
+  "SAR-17"
+ ],
+ "evidence": [
+  "glossary"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-021.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms"
+       ],
+       "text": "{glossary_terms:term|terms} in the glossary"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms_draft"
+       ],
+       "text": "{glossary_terms_draft:draft|drafts}, not agreed"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms_no_definition"
+       ],
+       "text": "without a definition"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "glossary_links_confirmed"
+       ],
+       "text": "{glossary_links_confirmed:link|links} to data confirmed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms"
+       ],
+       "text": "The workspace glossary holds {glossary_terms} {glossary_terms:term|terms}.",
+       "when_zero": "The workspace glossary holds no terms yet."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms_draft"
+       ],
+       "text": "{glossary_terms_draft} {glossary_terms_draft:term is a draft|terms are drafts} that no person has reviewed.",
+       "only_if": "glossary_terms_draft"
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "glossary_links_confirmed",
+        "glossary_links_pending"
+       ],
+       "text": "{glossary_links_confirmed} {glossary_links_confirmed:link between terms and data is|links between terms and data are} confirmed and {glossary_links_pending} {glossary_links_pending:is|are} waiting for review.",
+       "when_zero": "No link between terms and data is confirmed yet.",
+       "only_if": "glossary_terms"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "glossary_no_definition",
+      "glossary_drafts",
+      "glossary_links_pending",
+      "glossary_unlinked"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S02",
+   "title": "Scope, sources and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms"
+       ],
+       "text": "Scope: every active term of the workspace glossary, and the tables and columns of every connection it is linked to. Only confirmed links are used by MagnifyData; links waiting for review are listed so they can be checked, and rejected links are left out."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a term, a definition or a link makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S03",
+   "title": "Terms",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "glossary_terms"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms_no_definition"
+       ],
+       "text": "{glossary_terms_no_definition} {glossary_terms_no_definition:term has|terms have} no definition.",
+       "when_zero": "Every term has a definition.",
+       "only_if": "glossary_terms"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms_ai"
+       ],
+       "text": "{glossary_terms_ai} {glossary_terms_ai:term was|terms were} suggested by an AI model.",
+       "only_if": "glossary_terms_ai"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which draft terms should be agreed, and with what definition, is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "glossary_terms_draft"
+      },
+      {
+       "claim_id": "C-S03-4",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The definitions still missing are to be written (Q-004).",
+       "raid_ref": "Q-004",
+       "only_if": "glossary_terms_no_definition"
+      },
+      {
+       "claim_id": "C-S03-5",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each term and keeps its definition current is not recorded; it is to be set (Q-002).",
+       "raid_ref": "Q-002"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S04",
+   "title": "Links between terms and data",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "glossary_links"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "glossary_terms_unlinked"
+       ],
+       "text": "{glossary_terms_unlinked} {glossary_terms_unlinked:term is|terms are} not linked to any data yet.",
+       "when_zero": "Every term is linked to data.",
+       "only_if": "glossary_terms"
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the links waiting for review are right is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "glossary_links_pending"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "glossary_terms_draft",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-021.S03"
+       ],
+       "question": "Which draft terms should be agreed, and with what definition?",
+       "why": "Only agreed terms should be used to describe the data; a draft can be wrong.",
+       "topic": "glossary.draft_terms",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "DOC-021.S03"
+       ],
+       "question": "Who owns each term and keeps its definition current?",
+       "why": "A term without an owner drifts: two teams end up meaning different things by it.",
+       "topic": "glossary.term_owners",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "glossary_links_pending",
+       "owner_role": "Data steward",
+       "affects": [
+        "DOC-021.S04"
+       ],
+       "question": "Are the links between terms and data that are waiting for review right?",
+       "why": "A wrong link sends people, and AI answers, to the wrong data.",
+       "topic": "glossary.pending_links",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-004",
+       "only_if": "glossary_terms_no_definition",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-021.S03"
+       ],
+       "question": "What is the definition of each term that has none?",
+       "why": "A term without a definition cannot settle what a word means.",
+       "topic": "glossary.missing_definitions",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-021.S05",
+   "title": "4. Related terms, hierarchies and the approval workflow",
+   "edition": "enterprise",
+   "purpose": "For: how terms relate to each other, which belong under which, and who must approve a new or changed term.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-021.S06",
+   "title": "5. Where each term is used in reports and metrics",
+   "edition": "enterprise",
+   "purpose": "For: every report, metric and dashboard that uses a term, so a change of definition shows what it affects.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

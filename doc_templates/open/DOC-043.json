@@ -1,0 +1,308 @@
+{
+ "template_id": "DOC-043",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-043 Personal Data Inventory & Data Map (DECISIONS.md #428: open evidence -- counts and categories only, never values; #501): where each kind of personal data lives, how much, who confirmed it, the level it is enforced at (#500), which roles see it unmasked in MagnifyData and whether it is encrypted when landed. Purposes, legal basis, retention and the cross-system data map are added when Enterprise is built. Supports PCI DSS and privacy laws' records of processing (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #557)",
+ "document_id": "DOC-043",
+ "title": "Personal data inventory",
+ "phase": "Governance: security and privacy",
+ "owner_role": "Privacy owner",
+ "approver_role": "Data protection officer",
+ "related_documents": [
+  "SAR-13",
+  "DOC-023",
+  "DOC-053"
+ ],
+ "evidence": [
+  "personal_data"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-043.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "pii_categories"
+       ],
+       "text": "{pii_categories:kind|kinds} of personal data"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "pii_tables"
+       ],
+       "text": "{pii_tables:table holds|tables hold} personal data"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_open"
+       ],
+       "text": "personal-data {pii_columns_open:column|columns} visible to every role"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_encryption_off"
+       ],
+       "text": "not encrypted when landed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "pii_categories",
+        "pii_tables",
+        "tables"
+       ],
+       "text": "{pii_categories} {pii_categories:kind|kinds} of personal data {pii_categories:is|are} found in {pii_tables} of {tables} {tables:table|tables}.",
+       "when_zero": "No personal data is recorded for this connection."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_open"
+       ],
+       "text": "{pii_columns_open} personal-data {pii_columns_open:column is|columns are} classified Public or Internal, so every role sees them unmasked.",
+       "only_if": "pii_columns_open"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "pii_open",
+      "personal_unreviewed",
+      "pii_encryption_off"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S02",
+   "title": "Scope, sources and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection as they are today. No value of any column was read for this document: it holds counts and categories only. Who sees a column unmasked is what MagnifyData enforces; access at the source itself is not assessed here."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change -- a new column, a review, a grant -- makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S03",
+   "title": "Personal data by kind: where it lives and how much",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "personal_data_map"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Customer-confirmed",
+       "facts": [
+        "pii_columns_reviewed"
+       ],
+       "text": "{pii_columns_reviewed} {pii_columns_reviewed:column is|columns are} confirmed by a person as personal data.",
+       "when_zero": "No column is confirmed by a person as personal data."
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate} more {pii_columns_candidate:column is|columns are} suggested as personal data by MagnifyData and not yet confirmed by a person.",
+       "only_if": "pii_columns_candidate"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the suggested columns really hold personal data is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "pii_columns_candidate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S04",
+   "title": "Personal data by column: status, protection and who sees it",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "personal_data_columns"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_open"
+       ],
+       "text": "{pii_columns_open} personal-data {pii_columns_open:column is|columns are} classified Public or Internal, so every role sees them unmasked: every role may see Internal data.",
+       "when_zero": "Every personal-data column is classified Confidential or Restricted, so only roles granted that level see it unmasked."
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether these columns should be classified Confidential or Restricted is to be decided (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "pii_columns_open"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S05",
+   "title": "Encryption when landed",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_encryption_off"
+       ],
+       "text": "{pii_columns_encryption_off} personal-data {pii_columns_encryption_off:column has|columns have} landing encryption turned off by a person.",
+       "when_zero": "No personal-data column has landing encryption turned off."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether encryption should stay off for these columns is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "pii_columns_encryption_off"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S08",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "pii_columns_candidate",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-043.S03"
+       ],
+       "question": "Are the columns suggested as personal data really personal data?",
+       "why": "The inventory feeds the record of processing, impact assessments and deletion requests; it must not miss or invent personal data.",
+       "topic": "privacy.suggested_personal_data",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "pii_columns_open",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-043.S04"
+       ],
+       "question": "Should the personal-data columns that every role sees unmasked be classified Confidential or Restricted?",
+       "why": "Every role may see Internal data; personal data usually needs to be limited to the roles that need it.",
+       "topic": "classification.personal_data_unmasked",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "pii_columns_encryption_off",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-043.S05"
+       ],
+       "question": "Should landing encryption stay off for the personal-data columns where a person turned it off, and why?",
+       "why": "Encryption keeps personal data unreadable in the landed copy; turning it off needs a recorded reason.",
+       "topic": "privacy.encryption_off",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-043.S06",
+   "title": "5. Purposes, legal basis and retention for each kind",
+   "edition": "enterprise",
+   "purpose": "For: why each kind is processed, on what legal basis, for how long -- the content of the record of processing activities.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-043.S07",
+   "title": "6. Data map: flows, processors and transfers across systems",
+   "edition": "enterprise",
+   "purpose": "For: where each kind flows between systems, which processors receive it and which transfers cross borders.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

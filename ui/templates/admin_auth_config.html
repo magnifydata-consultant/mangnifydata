@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Authentication settings</h1><div class="sub">Deployment-level &mdash; applies to this whole installation, not one workspace.</div></div>
+</div>
+
+{{ notice(message) }}
+{{ notice(error, 'error') }}
+
+<section class="panel">
+  <form method="post">
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+      <input type="checkbox" name="password_enabled" {{ 'checked' if config.password_enabled else '' }}>
+      Local password login
+    </label>
+
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <input type="checkbox" name="google_sso_enabled" {{ 'checked' if config.google_sso_enabled else '' }} {{ 'disabled' if not google_configured else '' }}>
+      Google sign-in
+    </label>
+    {% if not google_configured %}<div class="label" style="font-size:11px;margin-bottom:10px;margin-left:24px;">BYOD_GOOGLE_CLIENT_ID / SECRET not set in this deployment's environment &mdash; cannot enable until configured.</div>{% endif %}
+
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <input type="checkbox" name="microsoft_sso_enabled" {{ 'checked' if config.microsoft_sso_enabled else '' }} {{ 'disabled' if not microsoft_configured else '' }}>
+      Microsoft sign-in
+    </label>
+    {% if not microsoft_configured %}<div class="label" style="font-size:11px;margin-bottom:14px;margin-left:24px;">BYOD_MICROSOFT_CLIENT_ID / SECRET not set in this deployment's environment &mdash; cannot enable until configured.</div>{% endif %}
+
+    <button type="submit" class="primary" style="margin-top:10px;">Save</button>
+  </form>
+  <div class="label" style="margin-top:14px;font-size:11px;">At least one method should stay enabled, or nobody (including admins) can sign in again without changing the sign-in settings directly in the database.</div>
+</section>
+{% endblock %}

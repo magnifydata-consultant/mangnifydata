@@ -1,0 +1,179 @@
+{
+ "_about": "DECISIONS.md #239: the golden question set -- what 'working' means, in the user's words. expected = the correct answer, derived from the user's own profiled data where marked; confirm = true where only the user can say what the right answer is. baseline_2026_09_29 = what the UI answered on 2026-09-29 (partial run: 201 analytical facts only, no profile/metric facts). Re-run after every change; Phase 4 makes this a pipeline gate. baseline_2026_10_02 / result_2026_10_02 = the clean re-run of the Phase 2 pipeline (DECISIONS.md #319): 924 facts, 43 signed-off metrics.",
+ "questions": [
+  {
+   "q": "Number of Employees",
+   "expected": "290",
+   "source": "employee: 290 rows",
+   "baseline_2026_09_29": "290",
+   "result": "correct",
+   "baseline_2026_10_02": "The employee table has 290 rows.",
+   "result_2026_10_02": "correct (technical wording)"
+  },
+  {
+   "q": "How many Employees are there in the company?",
+   "expected": "290",
+   "source": "employee: 290 rows",
+   "baseline_2026_09_29": "declined",
+   "result": "declined (phrasing)",
+   "baseline_2026_10_02": "There are 290 employees.",
+   "result_2026_10_02": "correct"
+  },
+  {
+   "q": "How many people are there in the company?",
+   "expected": "290",
+   "source": "employee: 290 rows",
+   "baseline_2026_09_29": "declined",
+   "result": "declined (vocabulary: people = employees)",
+   "baseline_2026_10_02": "declined (closest: vendor/productvendor row counts)",
+   "result_2026_10_02": "declined -- vocabulary: people = employees"
+  },
+  {
+   "q": "number of employees against department?",
+   "expected": "Production 179, Sales 18, ... Executive 2 (16 departments)",
+   "source": "vemployeedepartment",
+   "baseline_2026_09_29": "correct list",
+   "result": "correct",
+   "baseline_2026_10_02": "Production 179; Sales 18; ... Executive 2 (16 departments)",
+   "result_2026_10_02": "correct"
+  },
+  {
+   "q": "How many males and females?",
+   "expected": "M 206, F 84",
+   "source": "employee by gender",
+   "baseline_2026_09_29": "declined (the right fact was the top candidate)",
+   "result": "declined",
+   "baseline_2026_10_02": "declined (closest: vpersondemographics, salesperson, address)",
+   "result_2026_10_02": "declined -- code labels: M/F vs males/females (the fact exists)"
+  },
+  {
+   "q": "How many departments do we have?",
+   "expected": "16",
+   "source": "department: 16 rows",
+   "baseline_2026_09_29": "not asked",
+   "result": "not asked",
+   "baseline_2026_10_02": "There are 16 departments.",
+   "result_2026_10_02": "correct"
+  },
+  {
+   "q": "number of shifts?",
+   "expected": "3",
+   "source": "shift: 3 rows",
+   "baseline_2026_09_29": "3",
+   "result": "correct",
+   "baseline_2026_10_02": "3",
+   "result_2026_10_02": "correct"
+  },
+  {
+   "q": "total shifts?",
+   "expected": "3",
+   "source": "shift: 3 rows",
+   "baseline_2026_09_29": "296",
+   "result": "WRONG -- 296 is employee-department-history rows, not shifts",
+   "baseline_2026_10_02": "There are 3 shifts.",
+   "result_2026_10_02": "correct (was WRONG 296)"
+  },
+  {
+   "q": "Name of shifts?",
+   "expected": "Day, Evening, Night",
+   "source": "shift",
+   "baseline_2026_09_29": "Day, Evening, Night",
+   "result": "correct",
+   "baseline_2026_10_02": "Day, Evening, Night",
+   "result_2026_10_02": "correct"
+  },
+  {
+   "q": "How many job candidates do we have?",
+   "expected": "13",
+   "source": "jobcandidate: 13 rows",
+   "baseline_2026_09_29": "declined (no row-count fact built yet)",
+   "result": "declined",
+   "baseline_2026_10_02": "There are 13 job candidates.",
+   "result_2026_10_02": "correct (was declined)"
+  },
+  {
+   "q": "Salary",
+   "expected": "average pay rate 17.76 (316 pay-history records, range 6.50-125.50)",
+   "source": "employeepayhistory.rate",
+   "confirm": true,
+   "baseline_2026_09_29": "'total salary' per pay frequency: 2,097.85 and 3,513.93",
+   "result": "WRONG meaning -- sums hourly rates",
+   "baseline_2026_10_02": "declined (closest: rate range 6.50-125.50, sales YTD)",
+   "result_2026_10_02": "declined -- vocabulary: salary = pay rate (the metric exists: 18.19) (was WRONG)"
+  },
+  {
+   "q": "average income?",
+   "expected": "same as salary: average pay rate 17.76",
+   "source": "employeepayhistory.rate",
+   "confirm": true,
+   "baseline_2026_09_29": "declined",
+   "result": "declined (vocabulary: income = pay rate)",
+   "baseline_2026_10_02": "declined",
+   "result_2026_10_02": "declined -- vocabulary: income = pay rate"
+  },
+  {
+   "q": "income per employee?",
+   "expected": "average pay rate per employee",
+   "source": "employeepayhistory.rate",
+   "confirm": true,
+   "baseline_2026_09_29": "declined",
+   "result": "declined",
+   "baseline_2026_10_02": "declined",
+   "result_2026_10_02": "declined -- vocabulary: income = pay rate"
+  },
+  {
+   "q": "total producs?",
+   "expected": "504",
+   "source": "product: 504 rows",
+   "baseline_2026_09_29": "504",
+   "result": "correct (despite the typo)",
+   "baseline_2026_10_02": "There are 504 products.",
+   "result_2026_10_02": "correct"
+  },
+  {
+   "q": "product categories?",
+   "expected": "4: Accessories, Bikes, Clothing, Components",
+   "source": "productcategory",
+   "baseline_2026_09_29": "declined",
+   "result": "declined",
+   "baseline_2026_10_02": "Accessories, Bikes, Clothing, Components",
+   "result_2026_10_02": "correct (was declined)"
+  },
+  {
+   "q": "average ages of employees?",
+   "expected": "not answerable from facts today (needs an age metric from birthdate)",
+   "confirm": true,
+   "baseline_2026_09_29": "declined",
+   "result": "declined -- acceptable today",
+   "baseline_2026_10_02": "declined",
+   "result_2026_10_02": "declined -- acceptable today"
+  },
+  {
+   "q": "Category of Employees",
+   "expected": "ambiguous -- user to define (by department? job title? salaried flag?)",
+   "confirm": true,
+   "baseline_2026_09_29": "declined",
+   "result": "needs definition",
+   "baseline_2026_10_02": "Employee departments include Document Control, Engineering, ... Tool Design.",
+   "result_2026_10_02": "acceptable -- chose 'by department' (ideally ask which category)"
+  },
+  {
+   "q": "what kind of details you have for employees?",
+   "expected": "a description of what employee data exists (a catalog question, not a fact)",
+   "confirm": true,
+   "baseline_2026_09_29": "declined",
+   "result": "out of scope for facts today",
+   "baseline_2026_10_02": "The available employee-related details are end dates in employee department history: 2009-07-14, ...",
+   "result_2026_10_02": "WRONG -- a catalog question answered with an irrelevant fact"
+  },
+  {
+   "q": "how much goods?",
+   "expected": "ambiguous -- user to define",
+   "confirm": true,
+   "baseline_2026_09_29": "declined",
+   "result": "needs definition",
+   "baseline_2026_10_02": "declined (closest: finished-goods flag, freight)",
+   "result_2026_10_02": "declined -- acceptable (ambiguous; ideally ask)"
+  }
+ ]
+}

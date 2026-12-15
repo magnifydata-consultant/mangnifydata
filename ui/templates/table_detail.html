@@ -1,0 +1,534 @@
+{% extends "base.html" %}
+{% block crumbs %}<div class="crumbs">Discover / <a href="/catalog">Data Catalog</a> / {{ table.table_name }}</div>{% endblock %}
+{% block content %}
+{#-: identity line, the tabs, and a context panel beside every tab.#}
+{% set cx = table_ctx %}
+<div class="top">
+  <div>
+    <h1>{{ table.table_name }}</h1>
+    <div class="sub">{{ semantic_table.business_description or 'No business description yet.' }}</div>
+    <div class="ident">
+      <span class="src">{{ cx.connection_name if cx and cx.connection_name else table.connection_id }}</span>
+      {% if table.source_schema %}<span class="sep"></span><span>{{ table.source_schema }}</span>{% endif %}
+      {% if cx %}<span class="sep"></span><span>{{ cx.column_count }} column{{ '' if cx.column_count == 1 else 's' }}</span>{% endif %}
+      {% if cx and cx.layer_name %}<span class="sep"></span><span class="badge badge-accent">{{ cx.layer_name }}</span>{% endif %}
+      {% if table.classification and table.classification != 'Public' %}<span class="sep"></span><span class="badge badge-{{ table.classification|lower }}">{{ table.classification }}</span>{% endif %}
+    </div>
+  </div>
+  {% if catalog_editable %}
+  <form method="post" action="/catalog/{{ table.table_id }}/reprocess">
+    <button type="submit">Re-run suggestions</button>
+  </form>
+  {% endif %}
+</div>
+
+{{ notice(message) }}
+
+<div class="tabbar" role="tablist" aria-label="Table views">
+  {% for t in ['overview','columns','profile','relationships','lineage','semantics','quality','changes','usage'] %}
+  <a class="tab {{ 'active' if tab==t else '' }}" role="tab" aria-selected="{{ 'true' if tab==t else 'false' }}" href="/catalog/{{ table.table_id }}?tab={{ t }}">{{ t|capitalize }}</a>
+  {% endfor %}
+</div>
+
+<div class="cols-main">
+<div class="tab-body">
+{% if tab == 'overview' %}
+<div class="panel">
+  <div class="row"><span class="label">Connection</span><span>{{ table.connection_id }}</span></div>
+  <div class="row"><span class="label">Business name</span><span>{{ semantic_table.business_name or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Owner</span><span>{{ table.data_owner or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Classification</span><span>{{ table.classification or 'Unclassified' }}</span></div>
+  <div class="row">
+    <span class="label">Layer</span>
+    {% if catalog_editable %}
+    <form method="post" action="/catalog/{{ table.table_id }}/layer" style="display:flex;gap:6px;align-items:center;">
+      <select aria-label="Layer" name="layer_id" onchange="this.form.submit()">
+        <option value="">&mdash; Unassigned &mdash;</option>
+        {% for l in data_layers %}
+        <option value="{{ l.layer_id }}" {{ 'selected' if table.layer_id==l.layer_id else '' }}>{{ l.layer_name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% else %}<span>{% for l in data_layers if l.layer_id == table.layer_id %}{{ l.layer_name }}{% else %}Unassigned{% endfor %}</span>{% endif %}
+  </div>
+  <div class="row">
+    <span class="label">Retention override</span>
+    {% if catalog_editable %}
+    <form method="post" action="/catalog/{{ table.table_id }}/retention" style="display:flex;gap:6px;align-items:center;">
+      <input type="text" name="retention_days_override" value="{{ table.retention_days_override if table.retention_days_override is not none else '' }}" placeholder="blank = inherit (layer/connection/tenant)" style="width:220px;font-size:12px;padding:6px 8px;">
+      <button type="submit" class="pill-btn">Save</button>
+      <span class="label" style="font-size:10.5px;">a rare exception for this table; it wins over its layer, connection and workspace</span>
+    </form>
+    {% else %}<span>{{ table.retention_days_override ~ ' days' if table.retention_days_override is not none else 'inherited' }}</span>{% endif %}
+  </div>
+  {% if glossary_packs %}
+  <div class="row">
+    <span class="label">Glossary domains</span>
+    {% if not catalog_editable %}
+    <span style="font-size:12.5px;">{{ effective_packs.pack_ids|join(', ') if effective_packs.pack_ids else 'none assigned' }}
+      <span class="label" style="font-size:10.5px;">{% if effective_packs.origin == 'table' %}(set on this table){% elif effective_packs.origin == 'connection' %}(from the connection){% endif %}</span></span>
+    {% else %}
+    <form method="post" action="/catalog/{{ table.table_id }}/glossary-packs" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      {% for p in glossary_packs %}
+      <label style="display:flex;gap:4px;align-items:center;font-size:12px;">
+        <input type="checkbox" name="pack_id" value="{{ p.pack_id }}" {{ 'checked' if p.pack_id in table_pack_ids else '' }}> {{ p.domain }}
+      </label>
+      {% endfor %}
+      <button type="submit" class="pill-btn">Save</button>
+      <span class="label" style="font-size:10.5px;">
+        {% if effective_packs.origin == 'table' %}set on this table (overrides the connection)
+        {% elif effective_packs.origin == 'connection' %}none set here &mdash; using the connection's: {{ effective_packs.pack_ids|join(', ') }}
+        {% else %}none set here or on the connection{% endif %}
+      </span>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="row"><span class="label">Columns</span><span>{{ columns|length }}</span></div>
+  <div class="row"><span class="label">Relationships</span><span>{{ table_relationships|length }}</span></div>
+</div>
+
+{% elif tab == 'columns' %}
+<div class="panel">
+  {% if catalog_editable %}
+  {% for c in columns %}
+  <form id="colform-{{ loop.index }}" method="post" action="/catalog/{{ table.table_id }}/column/{{ c.column_name }}"></form>
+  {% endfor %}
+  {% endif %}
+  <table class="table">
+    <thead><tr><th>Column</th><th>Business name</th><th>Description</th><th>Tags</th><th>Classification</th><th>Sensitivity category</th><th>Type / Role</th><th><span class="sr-only">Actions</span></th><th>Reviewed</th></tr></thead>
+    <tbody>
+      {% for c in columns %}
+      <tr>
+        <td class="mono" style="white-space:nowrap;"><a href="/catalog/{{ table.table_id }}/column/{{ c.column_name }}/view" style="color:var(--accent);text-decoration:none;">{{ c.column_name }}</a></td>
+        <td>{% if catalog_editable %}<input aria-label="Business name for {{ c.column_name }}" form="colform-{{ loop.index }}" type="text" name="business_name" value="{{ c.business_name or '' }}" style="width:130px;font-size:12px;padding:6px 8px;">{% else %}{{ c.business_name or '—' }}{% endif %}</td>
+        <td>
+          {% if catalog_editable %}<textarea aria-label="Business description for {{ c.column_name }}" form="colform-{{ loop.index }}" name="business_description" rows="1" style="width:180px;font-size:12px;padding:6px 8px;resize:vertical;" placeholder="Human definition">{{ c.business_description or '' }}</textarea>{% else %}<div style="font-size:12px;max-width:240px;">{{ c.business_description or '—' }}</div>{% endif %}
+          {% if c.ai_business_description %}
+          <div class="label" style="font-size:10.5px;margin-top:3px;max-width:180px;" title="{{ 'Written by the Magnify Data Consultant, not the automatic heuristic' if c.ai_description_source == 'llm' else 'Suggested (cheap heuristic), not editable here' }}">Suggested: {{ c.ai_business_description }}</div>
+          {% endif %}
+          {#-: the database's own comment and checked code labels -- for people, not used for answers#}
+          {% set dbn = db_notes.get(c.column_name) if db_notes else None %}
+          {% if dbn %}
+          <div class="label db-note" style="font-size:10.5px;margin-top:3px;max-width:180px;" title="From the source database itself -- shown for reading; not used to answer questions">From the database: {{ dbn.comment or '' }}{% if dbn.labels and not dbn.comment %}{% for k, v in dbn.labels.items() %}{{ '' if loop.first else ', ' }}{{ k }} = {{ v }}{% endfor %}{% endif %}{% for x in dbn.conflicts %}<br>Check: {{ x }}{% endfor %}</div>
+          {% endif %}
+        </td>
+        <td>
+          {% if catalog_editable %}<input form="colform-{{ loop.index }}" type="text" name="tags" value="{{ c.tags|join(', ') if c.tags else '' }}" placeholder="tag1, tag2" style="width:120px;font-size:12px;padding:6px 8px;">{% else %}{{ c.tags|join(', ') if c.tags else '—' }}{% endif %}
+          {% if c.ai_tags %}
+          <div class="label" style="font-size:10.5px;margin-top:3px;">Suggested: {{ c.ai_tags|join(', ') }}</div>
+          {% endif %}
+        </td>
+        <td>
+          {% if catalog_editable %}
+          <select aria-label="Classification of {{ c.column_name }}" form="colform-{{ loop.index }}" name="classification" style="font-size:12px;">
+            {% for level in ['Public','Internal','Confidential','Restricted'] %}
+            <option value="{{ level }}" {{ 'selected' if c.classification==level else '' }}>{{ level }}</option>
+            {% endfor %}
+          </select>
+          {% else %}{{ c.classification or '—' }}{% endif %}
+        </td>
+        <td>{% if catalog_editable %}<input form="colform-{{ loop.index }}" type="text" name="sensitivity_category" value="{{ c.sensitivity_category or '' }}" placeholder="e.g. PII" style="width:100px;font-size:12px;padding:6px 8px;">{% else %}{{ c.sensitivity_category or '—' }}{% endif %}</td>
+        <td style="font-size:12px;color:var(--text-dim);white-space:nowrap;">{{ c.semantic_type or '\u2014' }} / {{ c.data_role or '\u2014' }}</td>
+        <td>{% if catalog_editable %}<button form="colform-{{ loop.index }}" type="submit" class="pill-btn">Save</button>{% endif %}</td>
+        <td>
+          {% if c.is_reviewed %}
+          <span class="badge badge-good">&#10003; Reviewed</span>
+          {% elif catalog_editable %}
+          <form method="post" action="/catalog/{{ table.table_id }}/column/{{ c.column_name }}/confirm">
+            <button type="submit" class="pill-btn">Confirm as-is</button>
+          </form>
+          {% else %}<span class="label">Not reviewed</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="label">No columns found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% elif tab == 'profile' %}
+<div class="panel">
+  <h2>Column statistics</h2>
+  {% if profile %}
+  {% set first = profile.values()|list|first %}
+  {% if 'sampled' in first %}
+  <div class="mock-banner">From a sample of {{ first.row_count }} rows{% if first.sampled %} (the platform estimates about {{ "{:,}".format(first.sampled|int) }} rows){% endif %}: this platform charges for every read, so it is profiled from a sample. The statistics below describe the sample; the facts are computed exactly.</div>
+  {% endif %}
+  <table class="table">
+    <thead><tr><th>Column</th><th>Nulls</th><th>Distinct</th><th>Min</th><th>Max</th><th>Mean</th><th>Avg length</th></tr></thead>
+    <tbody>
+      {% for col_name, metrics in profile.items() %}
+      <tr>
+        <td class="mono">{{ col_name }}</td>
+        <td>{{ metrics.null_count or '\u2014' }}</td>
+        <td>{{ metrics.distinct_count or '\u2014' }}</td>
+        <td>{{ metrics.min_value or '\u2014' }}</td>
+        <td>{{ metrics.max_value or '\u2014' }}</td>
+        <td>{{ metrics.mean_value or '\u2014' }}</td>
+        <td>{{ metrics.avg_length or '\u2014' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="label">Not profiled yet. Run profiling from the <a href="/profiling" style="color:var(--accent);">Profiling</a> screen.</div>
+  {% endif %}
+</div>
+
+{% elif tab == 'relationships' %}
+<div class="panel">
+  <table class="table">
+    <thead><tr><th>This table</th><th><span class="sr-only">joins to</span></th><th>Related table</th><th>Type</th><th>Confidence</th><th>Measured</th><th><span class="sr-only">Status</span></th></tr></thead>
+    <tbody>
+      {% for r in table_relationships %}
+      <tr>
+        {% if r.source_table_id == table.table_id %}
+        <td class="mono">{{ r.source_column }}</td><td style="color:var(--text-mute);">&rarr;</td>
+        <td>{{ table_names_by_id.get(r.target_table_id, r.target_table_id) }}<span class="mono">.{{ r.target_column }}</span></td>
+        {% else %}
+        <td class="mono">{{ r.target_column }}</td><td style="color:var(--text-mute);">&larr;</td>
+        <td>{{ table_names_by_id.get(r.source_table_id, r.source_table_id) }}<span class="mono">.{{ r.source_column }}</span></td>
+        {% endif %}
+        <td><span class="badge {{ 'badge-good' if r.relationship_type=='foreign key' else 'badge-internal' }}">{{ r.relationship_type }}</span></td>
+        <td>{{ (r.confidence_score * 100)|round|int }}%</td>
+        {# the join's measurement -- rows matched, cardinality seen in the data, who must look #}
+        <td>
+          {% set tier_labels = {'database': 'Confirmed by the database', 'proposed': 'Proposed with evidence', 'question': 'A question', 'cross_connection': 'Across connections -- a person confirms'} %}
+          {% if r.join_tier %}
+            {% if r.match_rate is not none %}{{ (r.match_rate * 100)|round|int }}% matched &middot; {{ r.measured_cardinality }}<br>{% endif %}
+            <span class="badge {{ 'badge-good' if r.join_tier in ('database', 'proposed') else 'badge-internal' }}">{{ tier_labels.get(r.join_tier, r.join_tier) }}</span>
+            {% if r.join_tier in ('question', 'cross_connection') and r.join_tier_reason %}<div class="label" style="max-width:340px;">{{ r.join_tier_reason.split(': ', 1)[-1] }}</div>{% endif %}
+          {% else %}<span class="label">Not measured yet</span>{% endif %}
+        </td>
+        <td>
+          {% if r.is_reviewed %}<span class="badge badge-good">&#10003; Reviewed</span>
+          {% elif not catalog_editable %}<span class="label">Not reviewed</span>
+          {% else %}
+          <div style="display:flex;gap:6px;">
+            <form method="post" action="/relationship/{{ r.relationship_id }}/confirm"><input type="hidden" name="table_id" value="{{ table.table_id }}"><button type="submit" class="pill-btn">Confirm</button></form>
+            <form method="post" action="/relationship/{{ r.relationship_id }}/reject" onsubmit="return confirm('Reject this suggestion? It will not be proposed again.')"><input type="hidden" name="table_id" value="{{ table.table_id }}"><button type="submit" class="pill-btn">Reject</button></form>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="label">No relationships discovered for this table yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {#- (option A): suggestions from matching values -- USED until a person rejects one#}
+  {% if value_proposals %}
+  <h3 style="margin:18px 0 6px;">Suggested from matching values</h3>
+  <p class="label" style="margin:0 0 8px;">Found by comparing the values in the database (counts only). They are already in use; reject one that is wrong and it stops being used and is never suggested again. Confirm one to mark it checked.</p>
+  <table class="table">
+    <thead><tr><th>From</th><th><span class="sr-only">joins to</span></th><th>To</th><th>Evidence</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for p in value_proposals %}
+      <tr>
+        <td>{{ p.source_table }}<span class="mono">.{{ p.source_column }}</span></td><td style="color:var(--text-mute);">&rarr;</td>
+        <td>{{ p.target_table }}<span class="mono">.{{ p.target_column }}</span></td>
+        <td class="label" style="max-width:380px;">{{ p.description }}</td>
+        <td>
+          {% if catalog_editable %}
+          <div style="display:flex;gap:6px;">
+            <form method="post" action="/relationship/{{ p.relationship_id }}/confirm"><input type="hidden" name="table_id" value="{{ table.table_id }}"><button type="submit" class="pill-btn">Confirm</button></form>
+            <form method="post" action="/relationship/{{ p.relationship_id }}/reject" onsubmit="return confirm('Reject this suggestion? It will not be proposed again.')"><input type="hidden" name="table_id" value="{{ table.table_id }}"><button type="submit" class="pill-btn">Reject</button></form>
+          </div>
+          {% else %}<span class="label">Waiting for a person</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+{% elif tab == 'lineage' %}
+{% if built_from and (built_from.tables or built_from.entities) %}
+<div class="panel">
+  <h2>Built from this table</h2>
+  {% if built_from.tables %}<div class="label">Tables: {% for t in built_from.tables %}<span class="mono">{{ t }}</span>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+  {% if built_from.entities %}<div class="label">Entities: {{ built_from.entities|join(', ') }}</div>{% endif %}
+</div>
+{% endif %}
+<div class="panel">
+  {% if lineage_chain|length > 1 %}
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+    {% for hop in lineage_chain %}
+    <div style="background:{{ 'var(--accent-dim);border-color:var(--accent);color:var(--accent);' if loop.last else 'var(--surface-hi);border-color:var(--border);' }} border:1px solid;border-radius:8px;padding:10px 14px;">{{ hop.connection_name }}<br><span class="mono" style="font-size:11px;">{{ hop.table_name }}</span></div>
+    {% if not loop.last %}<span style="color:var(--text-mute);">&rarr;</span>{% endif %}
+    {% endfor %}
+  </div>
+  <div class="label" style="margin-top:14px;font-size:11.5px;">Follows where this table's data is actually stored (table &rarr; layer &rarr; connection &rarr; workspace default, {{ lineage_chain|length }} step(s)), the same way loading decides it. Lineage through models and dashboards, or through Transformations, is not built yet.</div>
+  {% else %}
+  <div class="label">This table is stored locally &mdash; no target is set for it, its layer, its connection or the workspace yet. Lineage starts once data is loaded into a target (set one on the table, its layer, its connection, or the Workspace page).</div>
+  {% endif %}
+</div>
+
+{% elif tab == 'semantics' %}
+<div class="panel">
+  <h2>Business meaning</h2>
+  {% if catalog_editable %}
+  <form method="post" action="/catalog/{{ table.table_id }}/business-name" style="margin-bottom:14px;">
+    <label class="label" style="font-size:12px;">Business description (human-authored, authoritative)</label>
+    <textarea aria-label="Business description (human-authored, authoritative)" name="business_description" rows="2">{{ semantic_table.business_description or '' }}</textarea>
+
+    <label class="label" style="font-size:12px;margin-top:10px;display:block;">Tags (comma-separated, human-curated)</label>
+    <input type="text" name="tags" value="{{ semantic_table.tags|join(', ') }}" placeholder="e.g. core-entity, finance" style="width:100%;">
+
+    <button type="submit" style="margin-top:8px;">Save</button>
+  </form>
+  {% else %}
+  <div style="margin-bottom:14px;">
+    <div class="label" style="font-size:12px;">Business description</div>
+    <div style="font-size:13px;margin-bottom:10px;">{{ semantic_table.business_description or '—' }}</div>
+    <div class="label" style="font-size:12px;">Tags</div>
+    <div style="font-size:13px;">{{ semantic_table.tags|join(', ') if semantic_table.tags else '—' }}</div>
+  </div>
+  {% endif %}
+
+  <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+    <div class="label" style="font-size:11px;margin-bottom:6px;">Suggested automatically &mdash; refreshed each time this table is reprocessed, whatever its review status</div>
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">{{ semantic_table.ai_business_description or '\u2014' }}</div>
+    {% if semantic_table.ai_tags %}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      {% for t in semantic_table.ai_tags %}
+      <span class="badge badge-accent">{{ t }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% elif tab == 'quality' %}
+<div class="panel">
+  <h2>Quality scorecard</h2>
+  <div class="cards">
+    <div class="card"><div class="label">Completeness</div><div class="value">{{ '%.1f'|format(dq_scores.completeness) + '%' if dq_scores.completeness is not none else '\u2014' }}</div></div>
+    <div class="card"><div class="label">Validity</div><div class="value">{{ '%.1f'|format(dq_scores.validity) + '%' if dq_scores.validity is not none else '\u2014' }}</div></div>
+    <div class="card"><div class="label">Uniqueness</div><div class="value">{{ '%.1f'|format(dq_scores.uniqueness) + '%' if dq_scores.uniqueness is not none else '\u2014' }}</div></div>
+    <div class="card"><div class="label">Timeliness</div><div class="value">{{ '%.1f'|format(dq_scores.timeliness) + '%' if dq_scores.timeliness is not none else '\u2014' }}</div></div>
+  </div>
+  <div class="label" style="margin-top:8px;">Computed from this table's <strong>active</strong> DQ rules only &mdash; a dash means no active rule of that dimension exists yet. Manage rules on the <a href="/data-quality" style="color:var(--accent);">Data Quality</a> page.</div>
+
+  {% if dq_rules_for_table %}
+  <table class="table" style="margin-top:14px;">
+    <thead><tr><th>Rule</th><th>Status</th><th>Last run</th></tr></thead>
+    <tbody>
+      {% for r in dq_rules_for_table %}
+      <tr>
+        <td>{{ r.description }}</td>
+        <td>{{ r.status|status }}</td>
+        <td>
+          {% if r.latest_execution and r.latest_execution.status == 'success' %}
+          <span class="badge {{ 'badge-good' if not r.latest_execution.failed_records else 'badge-bad' }}">{{ r.latest_execution.passed_records }}/{{ r.latest_execution.total_records }} ({{ r.latest_execution.pass_percentage }}%)</span>
+          {% elif r.latest_execution %}
+          <span class="badge badge-bad">Error</span>
+          {% else %}
+          <span class="label">Never run</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Set a rule per column</h2>
+  <div class="label" style="margin-bottom:10px;">
+    One row per column, one column per rule type. A dash means that type doesn't apply there (ROW_COUNT is table-level only, per the schema). Click <strong>+</strong> to add -- created as <strong>suggested</strong>, same review &rarr; approved &rarr; active lifecycle as every other rule, not auto-activated. Existing rules show as a status badge instead of a form; hover it for status/count.
+  </div>
+
+  {% set rule_types = ['NOT_NULL','UNIQUE','VALID_FORMAT','MIN','MAX','RANGE','ALLOWED_VALUES','REFERENCE_EXISTS','FRESHNESS','ROW_COUNT'] %}
+  {% set rt_defaults = {
+    'NOT_NULL': '{}', 'UNIQUE': '{}',
+    'VALID_FORMAT': '{"pattern": "regex"}',
+    'MIN': '{"min": 0}', 'MAX': '{"max": 100}',
+    'RANGE': '{"min": 0, "max": 100}',
+    'ALLOWED_VALUES': '{"values": []}',
+    'REFERENCE_EXISTS': '{"reference_table_id": "", "reference_column": ""}',
+    'FRESHNESS': '{"max_age_hours": 24}',
+    'ROW_COUNT': '{"min_rows": 0}'
+  } %}
+  {% set no_param_types = ['NOT_NULL', 'UNIQUE'] %}
+
+  <div style="overflow-x:auto;">
+  <table class="table" style="min-width:920px;">
+    <thead>
+      <tr>
+        <th style="width:140px;">Column</th>
+        {% for rt in rule_types %}
+        <th style="text-align:center;">{{ rt }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {# --- table-level row: only ROW_COUNT is applicable --- #}
+      <tr>
+        <td class="mono">(table-level)</td>
+        {% for rt in rule_types %}
+        <td style="text-align:center;">
+          {% if rt != 'ROW_COUNT' %}
+          <span class="label">&mdash;</span>
+          {% else %}
+          {% set existing = dq_rules_for_table | selectattr('column_name', 'none') | selectattr('rule_type', 'equalto', rt) | list %}
+          {% if existing %}
+          <span class="badge {{ 'badge-good' if existing[0].status == 'active' else 'badge-accent' }}" title="{{ existing | length }} rule(s), latest status: {{ existing[0].status }}">&#10003; {{ existing|length if existing|length > 1 else '' }}</span>
+          {% else %}
+          {% if catalog_editable %}<details>
+            <summary style="cursor:pointer;display:inline-block;" class="badge">+</summary>
+            <form method="post" action="/data-quality/rule" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:170px;">
+              <input type="hidden" name="table_id" value="{{ table.table_id }}">
+              <input type="hidden" name="rule_type" value="{{ rt }}">
+              <input type="hidden" name="rule_name" value="{{ rt }}: {{ table.table_name }}">
+              <input type="hidden" name="next" value="/catalog/{{ table.table_id }}?tab=quality">
+              <input aria-label="Rule settings for {{ rt }}" type="text" name="rule_definition" value='{{ rt_defaults[rt] }}' style="font-family:monospace;font-size:11px;padding:4px 6px;" title="e.g. {{ rt_defaults[rt] }}">
+              <button type="submit" class="secondary" style="font-size:11px;padding:4px 8px;">Add</button>
+            </form>
+          </details>{% else %}<span class="label">&mdash;</span>{% endif %}
+          {% endif %}
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+
+      {# --- one row per column: every type except ROW_COUNT is applicable --- #}
+      {% for c in columns %}
+      {% set col_rules = dq_rules_for_table | selectattr('column_name', 'equalto', c.column_name) | list %}
+      <tr>
+        <td class="mono">{{ c.column_name }}</td>
+        {% for rt in rule_types %}
+        <td style="text-align:center;">
+          {% if rt == 'ROW_COUNT' %}
+          <span class="label">&mdash;</span>
+          {% else %}
+          {% set existing = col_rules | selectattr('rule_type', 'equalto', rt) | list %}
+          {% if existing %}
+          <span class="badge {{ 'badge-good' if existing[0].status == 'active' else 'badge-accent' }}" title="{{ existing | length }} rule(s), latest status: {{ existing[0].status }}">&#10003; {{ existing|length if existing|length > 1 else '' }}</span>
+          {% else %}
+          {% if catalog_editable %}<details>
+            <summary style="cursor:pointer;display:inline-block;" class="badge">+</summary>
+            <form method="post" action="/data-quality/rule" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:170px;">
+              <input type="hidden" name="table_id" value="{{ table.table_id }}">
+              <input type="hidden" name="column_name" value="{{ c.column_name }}">
+              <input type="hidden" name="rule_type" value="{{ rt }}">
+              <input type="hidden" name="rule_name" value="{{ rt }}: {{ c.column_name }}">
+              <input type="hidden" name="next" value="/catalog/{{ table.table_id }}?tab=quality">
+              {% if rt in no_param_types %}
+              <input type="hidden" name="rule_definition" value="{}">
+              {% else %}
+              <input aria-label="Rule settings for {{ rt }}" type="text" name="rule_definition" value='{{ rt_defaults[rt] }}' style="font-family:monospace;font-size:11px;padding:4px 6px;" title="e.g. {{ rt_defaults[rt] }}">
+              {% endif %}
+              <button type="submit" class="secondary" style="font-size:11px;padding:4px 8px;">Add</button>
+            </form>
+          </details>{% else %}<span class="label">&mdash;</span>{% endif %}
+          {% endif %}
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="label" style="margin-top:8px;font-size:11px;">
+    NOT_NULL/UNIQUE need no parameters, so <strong>+</strong> adds them immediately with no extra field. Every other type expands a one-line JSON field pre-filled with a starting template -- edit the actual values (a real regex, real min/max, real allowed values, a real reference table/column) before clicking Add. There's no rename-after-creation UI yet, so the default rule name (<code>TYPE: column</code>) is what you'll see going forward.
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Completeness (raw profiling)</h2>
+  {% if profile %}
+  {% for col_name, metrics in profile.items() %}
+  {% if metrics.null_count is defined %}
+  <div style="margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span>{{ col_name }}</span><span class="label">{{ metrics.null_count }} null(s)</span></div>
+  </div>
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  <div class="label">No quality data yet &mdash; run profiling.</div>
+  {% endif %}
+</div>
+
+{% elif tab == 'changes' %}
+<div class="panel">
+  <table class="table">
+    <thead><tr><th>Column</th><th>Type</th><th>Action</th><th>Detected</th></tr></thead>
+    <tbody>
+      {% for d in schema_changes %}
+      <tr>
+        <td class="mono">{{ d.column_name }}</td>
+        <td><span class="badge {{ 'badge-warn' if d.drift_type=='type_changed' else ('badge-bad' if d.drift_type=='removed_column' else 'badge-good') }}">{{ d.drift_type }}</span></td>
+        <td>{{ d.action_taken }}</td>
+        <td class="mono">{{ d.detected_on.strftime('%Y-%m-%d %H:%M') if d.detected_on else '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="label">No schema changes recorded for this table.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% elif tab == 'usage' %}
+<div class="panel">
+  <div class="mock-banner">Usage tracking (who queries this table, how often) is not built yet.</div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Data preview (governed)</h2>
+  <form method="get" style="display:flex;gap:8px;margin-bottom:14px;">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input type="text" name="role" value="{{ preview_role }}" placeholder="Enter a role, e.g. analyst, hr_manager" style="max-width:320px;">
+    <button type="submit">Preview as this role</button>
+  </form>
+  {% if preview_error %}
+  <div class="notice notice-error" role="alert">{{ preview_error }}</div>
+  {% elif preview_rows is not none %}
+    {% if preview_rows %}
+    <table class="table">
+      <thead><tr>{% for col in preview_rows[0].keys() %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in preview_rows %}
+        <tr>{% for val in row.values() %}<td style="{{ 'color:var(--bad);' if 'REDACTED' in (val|string) }}">{{ val }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="label">No rows returned from the source.</div>
+    {% endif %}
+  {% else %}
+  <div class="label">Enter a role above to preview this table's data exactly as that role would see it.</div>
+  {% endif %}
+</div>
+</div>
+<aside class="panel inspector" aria-label="About this table">
+  {% if cx %}
+  <section><h3>Status</h3>
+    <div class="linkrow"><span>Description</span><span class="st {{ cx.description.tone }}">{{ cx.description.label }}</span></div>
+    <div class="linkrow"><span>Quality</span><span class="st {{ cx.quality.tone }}">{{ cx.quality.label }}</span></div>
+    <div class="linkrow"><span>Last profiled</span><span class="note">{{ cx.last_profiled.strftime('%d %b %Y') if cx.last_profiled else 'Never' }}</span></div>
+    {% if cx.rows %}<div class="linkrow"><span>Rows</span><span class="note">{{ cx.rows }}</span></div>{% endif %}
+  </section>
+  <section><h3>Linked</h3>
+    <div class="linkrow"><a href="/catalog/{{ table.table_id }}?tab=semantics">Glossary terms</a><span>{{ cx.terms }}</span></div>
+    <div class="linkrow"><a href="/catalog/{{ table.table_id }}?tab=quality">Quality rules</a><span>{{ cx.rule_count }}</span></div>
+    <div class="linkrow"><a href="/catalog/{{ table.table_id }}?tab=changes">Schema changes</a><span>{{ cx.schema_changes }}</span></div>
+  </section>
+  <section><h3>Next step</h3>
+    {% if cx.next %}<p class="note" style="margin:0 0 10px;font-size:13.5px;color:var(--text-dim)">{{ cx.next.text }}</p>
+    <a class="btn-link" href="/catalog/{{ table.table_id }}?tab={{ cx.next.tab }}">{{ cx.next.label }}</a>
+    {% else %}<p class="note" style="margin:0">Nothing open on this table.</p>{% endif %}
+  </section>
+  {% else %}
+  <p class="note" style="margin:0">The status of this table could not be read just now. The tabs still work.</p>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

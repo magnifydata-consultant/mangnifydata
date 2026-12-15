@@ -1,0 +1,85 @@
+limit_key,platform,value,note
+max_identifier_length,oracle,128,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,sqlserver,128,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,postgresql,63,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,mysql,64,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,snowflake,255,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,databricks,255,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,bigquery,300,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,redshift,127,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,db2,128,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,teradata,128,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,hana,127,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+max_identifier_length,iceberg,,Oracle 30 before 12.2; Redshift / Oracle count bytes; BigQuery 300 is for columns
+unquoted_case,oracle,upper,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,sqlserver,preserve,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,postgresql,lower,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,mysql,preserve,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,snowflake,upper,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,databricks,preserve,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,bigquery,preserve,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,redshift,lower,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,db2,upper,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,teradata,preserve,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,hana,upper,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+unquoted_case,iceberg,preserve,MySQL table names follow lower_case_table_names; SQL Server / Teradata compare case-insensitively by default
+max_decimal_precision,oracle,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,sqlserver,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,postgresql,1000,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,mysql,65,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,snowflake,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,databricks,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,bigquery,76,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,redshift,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,db2,31,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,teradata,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,hana,38,BigQuery 76 via BIGNUMERIC
+max_decimal_precision,iceberg,38,BigQuery 76 via BIGNUMERIC
+max_fraction_digits,oracle,9,
+max_fraction_digits,sqlserver,7,
+max_fraction_digits,postgresql,6,
+max_fraction_digits,mysql,6,
+max_fraction_digits,snowflake,9,
+max_fraction_digits,databricks,6,
+max_fraction_digits,bigquery,6,
+max_fraction_digits,redshift,6,
+max_fraction_digits,db2,12,
+max_fraction_digits,teradata,6,
+max_fraction_digits,hana,7,
+max_fraction_digits,iceberg,6,
+empty_string_is_null,oracle,true,
+empty_string_is_null,sqlserver,false,
+empty_string_is_null,postgresql,false,
+empty_string_is_null,mysql,false,
+empty_string_is_null,snowflake,false,
+empty_string_is_null,databricks,false,
+empty_string_is_null,bigquery,false,
+empty_string_is_null,redshift,false,
+empty_string_is_null,db2,false,
+empty_string_is_null,teradata,false,
+empty_string_is_null,hana,false,
+empty_string_is_null,iceberg,false,
+check_constraints_enforced,oracle,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,sqlserver,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,postgresql,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,mysql,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,snowflake,false,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,databricks,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,bigquery,false,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,redshift,false,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,db2,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,teradata,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,hana,true,MySQL from 8.0.16; Databricks on Delta tables
+check_constraints_enforced,iceberg,false,MySQL from 8.0.16; Databricks on Delta tables
+keys_enforced,oracle,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,sqlserver,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,postgresql,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,mysql,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,snowflake,false,informational only where false: integrity moves to data-quality rules
+keys_enforced,databricks,false,informational only where false: integrity moves to data-quality rules
+keys_enforced,bigquery,false,informational only where false: integrity moves to data-quality rules
+keys_enforced,redshift,false,informational only where false: integrity moves to data-quality rules
+keys_enforced,db2,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,teradata,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,hana,true,informational only where false: integrity moves to data-quality rules
+keys_enforced,iceberg,false,informational only where false: integrity moves to data-quality rules

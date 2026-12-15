@@ -1,0 +1,264 @@
+{
+ "template_id": "DOC-038",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-038 Data Quality Issue & Remediation Log (DECISIONS.md #428: open evidence -- findings as the initial issue list; #515): quality issues not resolved, failing rules with no issue opened, and objective findings from measuring the data, each from the reader that already computes it. Remediation plans and root causes are not available in this version. Supports DAMA-DMBOK and DCAM (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #557)",
+ "document_id": "DOC-038",
+ "title": "Data quality issue log",
+ "phase": "Governance: data quality",
+ "owner_role": "Data quality lead",
+ "approver_role": "Data governance lead",
+ "related_documents": [
+  "DOC-035",
+  "DOC-036",
+  "DOC-078",
+  "SAR-14"
+ ],
+ "evidence": [
+  "governance",
+  "issue_log"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-038.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "log_entries"
+       ],
+       "text": "{log_entries:entry|entries} in the issue log"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "log_issues"
+       ],
+       "text": "quality {log_issues:issue|issues}"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "log_failing_rules"
+       ],
+       "text": "failing {log_failing_rules:rule|rules}"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "log_no_owner"
+       ],
+       "text": "without an owner"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "log_entries",
+        "log_issues",
+        "log_failing_rules",
+        "log_findings"
+       ],
+       "text": "The log holds {log_entries} {log_entries:entry|entries}: {log_issues} open quality {log_issues:issue|issues}, {log_failing_rules} failing {log_failing_rules:rule|rules} with no issue opened and {log_findings} {log_findings:finding|findings}.",
+       "when_zero": "The log holds no entries: no open issue, failing rule or finding is known."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "log_no_owner"
+       ],
+       "text": "{log_no_owner} {log_no_owner:entry has|entries have} no owner.",
+       "only_if": "log_no_owner"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "log_unowned"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S02",
+   "title": "Scope, what is logged and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection. The log starts from what MagnifyData already knows: quality issues not yet resolved, quality rules that failed on their latest run with no issue opened, and findings from measuring the data -- duplicate rows, columns with no value at all, and codes outside the list their comment gives. A finding has no severity until a person sets one; no limit is assumed."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any new issue, run or finding makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S03",
+   "title": "The log",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "issue_log"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each entry without an owner is to be set (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "log_no_owner"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which failing rules and findings should become issues, and with what severity, is to be decided (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "log_findings"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "How fast an issue of each severity must be fixed, and who may accept one unfixed, is to be set (Q-002).",
+       "raid_ref": "Q-002"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S04",
+   "title": "How entries are opened and closed",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "log_issues"
+       ],
+       "text": "A quality issue is opened when a quality rule fails and stays in the log until it is resolved; a failing rule with no issue opened, and every finding, waits for a person to decide whether it becomes an issue."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "log_no_owner",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-038.S03"
+       ],
+       "question": "Who owns each entry of the log that has no owner?",
+       "why": "An issue nobody owns is not fixed.",
+       "topic": "issues.owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-038.S03"
+       ],
+       "question": "What threshold, release-blocking severity, time to fix and exception authority apply to quality rules?",
+       "why": "An issue log means little until it is known how fast each issue must be fixed and who may accept an exception.",
+       "topic": "quality.thresholds_and_fix_times",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "log_findings",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-038.S03"
+       ],
+       "question": "Which failing rules and findings should become issues, and with what severity?",
+       "why": "A finding is only a fact about the data; a person decides whether it is a problem worth fixing.",
+       "topic": "issues.triage",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-038.S05",
+   "title": "4. Remediation plan: actions, due dates and progress",
+   "edition": "enterprise",
+   "purpose": "For: the action agreed for each issue, who does it, by when, and how far it has got.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-038.S06",
+   "title": "5. Root causes and recurring issues",
+   "edition": "enterprise",
+   "purpose": "For: why issues happen, which keep coming back, and what was changed to stop them.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

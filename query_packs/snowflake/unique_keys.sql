@@ -1,0 +1,2 @@
+-- query: unique_keys
+-- not supported: Snowflake's information schema does not list key columns; unique keys are not enforced

@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.drawer-overlay{position:fixed;inset:0;background:rgba(4,8,16,0.55);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:460px;background:var(--bg-elev);border-left:1px solid var(--border);transform:translateX(100%);transition:transform .22s ease;z-index:41;overflow-y:auto;padding:24px}
+.drawer.open{transform:translateX(0)}
+.drawer-close{cursor:pointer;color:var(--text-mute);font-size:20px;float:right;}
+.drawer h3{font-size:13px;margin:22px 0 8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em}
+.cform{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;align-items:center;font-size:12px}
+.cform input[type=password],.cform input[type=number]{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;width:100%}
+.note{font-size:11px;color:var(--text-mute)}
+</style>
+<div class="top">
+  <div><h1>Connections</h1><div class="sub">Click a row for details.{% if not is_admin %} Connections are created and changed by an administrator.{% endif %}</div></div>
+  {% if is_admin %}<a href="/connections/new"><button>+ New connection</button></a>{% endif %}
+</div>
+
+{{ notice(message) }}
+{{ notice(error, 'error') }}{# a failure, e.g. a failed connection test #}
+{% if login_disabled and not is_admin %}
+<div class="mock-banner">Login is switched off on this installation, so nobody is signed in as an administrator here. To change a
+connection, <a href="/login">log in</a> with an administrator account, or use the command line
+(see the command-line guide). On a machine nobody else can reach, setting <code>BYOD_LOCAL_ADMIN=true</code> makes the
+person at this machine the administrator.</div>
+{% endif %}
+
+<div class="panel">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Type</th><th>Role</th><th>Tables</th><th>Encryption</th><th>Last test</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for c in connections %}
+      <tr class="editable" onclick="openDrawer('{{ c.connection_id }}')">
+        <td>{{ c.connection_name }}</td>
+        <td>{{ c.engine }}</td>
+        <td><span class="badge {{ 'badge-accent' if c.role == 'TARGET' else '' }}">{{ c.role }}</span></td>
+        <td>{{ c.table_count }}</td>
+        <td>{% if c.system %}&mdash;{% elif c.last_test and c.last_test.encrypted %}<span class="badge badge-good">TLS</span>{% elif c.last_test and c.last_test.encrypted == false %}<span class="badge badge-warn">not encrypted</span>{% else %}<span class="label">{{ c.tls }}</span>{% endif %}</td>
+        <td>{% if c.last_test %}<span class="badge {{ 'badge-good' if c.last_test.ok else 'badge-bad' }}">{{ 'works' if c.last_test.ok else 'failed' }}</span> <span class="label">{{ c.last_test.at.strftime('%Y-%m-%d %H:%M') if c.last_test.at else '' }}</span>{% else %}<span class="label">never</span>{% endif %}</td>
+        <td><span class="status"><i class="dot {{ '' if c.active else 'bad' }}"></i>{{ 'Active' if c.active else 'Inactive' }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="label">No connections registered yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+{% for c in connections %}
+<div class="drawer" id="drawer-{{ c.connection_id }}">
+  <span class="drawer-close" onclick="closeDrawer()">&times;</span>
+  <h2 style="margin-top:0;">{{ c.connection_name }}</h2>
+  <div class="row"><span class="label">Type</span><span>{{ c.engine }}</span></div>
+  <div class="row"><span class="label">Role</span><span><span class="badge {{ 'badge-accent' if c.role == 'TARGET' else '' }}">{{ c.role }}</span>{% if c.role == 'TARGET' %} <span class="sub">&mdash; never used as a discovery/ingestion source</span>{% endif %}</span></div>
+  <div class="row"><span class="label">Host</span><span class="mono">{{ c.host or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Port</span><span class="mono">{{ c.port or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Database</span><span class="mono">{{ c.database or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Scope</span><span class="mono">{{ c.scope or '\u2014' }}</span></div>
+  <div class="row"><span class="label">TLS</span><span>{{ c.tls }}</span></div>
+  <div class="row"><span class="label">Login</span><span>{{ c.login_method }}{% if c.user_name %} &middot; <span class="mono">{{ c.user_name }}</span>{% endif %}</span></div>
+  {% if c.engine not in ('files', 'odata') and not c.system %}<div class="row"><span class="label">Jump host</span><span>{% if c.ssh %}<span class="mono">{{ c.ssh }}</span>{% else %}none (direct){% endif %}</span></div>{% endif %}
+  <div class="row"><span class="label">Credential</span><span>{% if not c.credential_set %}none stored{% elif c.credential_encrypted %}<span class="badge badge-good">stored encrypted</span>{% else %}<span class="badge badge-warn">stored as plain text</span> <span class="note">(an administrator can encrypt it from the command line)</span>{% endif %}</span></div>
+  <div class="row"><span class="label">Last test</span><span>{% if c.last_test %}{{ c.last_test.message }} <span class="note">{{ c.last_test.at.strftime('%Y-%m-%d %H:%M') }} &middot; {{ c.last_test.by }}</span>{% else %}never tested{% endif %}</span></div>
+  <div class="row"><span class="label">Status</span><span><span class="status"><i class="dot {{ '' if c.active else 'bad' }}"></i>{{ 'Active' if c.active else 'Inactive' }}</span></span></div>
+  <div class="row"><span class="label">Tables</span><span>{{ c.table_count }}</span></div>
+  <div class="row"><span class="label">Low-cardinality threshold</span><span>{{ c.low_cardinality_threshold or 'workspace default' }}</span></div>
+  {% if c.role == 'SOURCE' %}<div class="row"><span class="label">Retention</span><span>{{ (c.retention_days ~ ' day(s)') if c.retention_days is not none else 'keep forever' }}</span></div>{% endif %}
+
+  {% if glossary_packs %}
+  <h3>Glossary domains</h3>
+  <form method="post" action="/connections/{{ c.connection_id }}/glossary-packs" onclick="event.stopPropagation()" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for p in glossary_packs %}
+    <label style="display:flex;gap:4px;align-items:center;font-size:12px;">
+      <input type="checkbox" name="pack_id" value="{{ p.pack_id }}" {{ 'checked' if p.pack_id in c.glossary_pack_ids else '' }}> {{ p.domain }}
+    </label>
+    {% endfor %}
+    <button type="submit" class="pill-btn">Save</button>
+  </form>
+  {% endif %}
+
+  {% if c.engine == 'odata' %}
+  <div style="margin-top:14px;"><a href="/api-connections/{{ c.connection_id }}"><button>Open SaaS connection</button></a></div>
+  {% endif %}
+  {% if c.engine == 'files' %}
+  <div style="margin-top:14px;"><a href="/files/{{ c.connection_id }}"><button>Open files</button></a></div>
+  {% endif %}
+  {% if is_admin and not c.system and c.engine not in ('files', 'odata') %}
+  <h3>Administrator</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <form method="post" action="/connections/{{ c.connection_id }}/test">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button type="submit" class="pill-btn">Test connection</button>
+    </form>
+    <form method="post" action="/connections/{{ c.connection_id }}/toggle-active" onsubmit="return confirm('{{ 'Deactivate' if c.active else 'Reactivate' }} this connection?{{ ' Nothing will execute, profile, or retrieve against it while inactive.' if c.active else '' }}');">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button type="submit" class="pill-btn">{{ 'Deactivate' if c.active else 'Reactivate' }}</button>
+    </form>
+  </div>
+
+  <h3>Edit</h3>
+  <form method="post" action="/connections/{{ c.connection_id }}/edit" class="cform">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <span class="label">Name</span><input aria-label="Name" type="text" name="connection_name" value="{{ c.connection_name }}">
+    <span class="label">Host</span><input aria-label="Host" type="text" name="host" value="{{ c.host or '' }}">
+    <span class="label">Port</span><input aria-label="Port" type="number" name="port" value="{{ c.port or '' }}">
+    <span class="label">Database</span><input aria-label="Database" type="text" name="database" value="{{ c.database or '' }}">
+    <span class="label">Schema</span><input aria-label="Schema" type="text" name="schema" value="{{ c.scope or '' }}">
+    <span class="label">TLS</span>
+    <select aria-label="Tls" name="tls">
+      <option value="" {{ 'selected' if c.tls.startswith('not set') else '' }}>not set (the driver's default)</option>
+      {% for m in ['off', 'prefer', 'require', 'verify'] %}<option value="{{ m }}" {{ 'selected' if c.tls == m else '' }}>{{ m }}</option>{% endfor %}
+    </select>
+    <span class="label">CA file (verify)</span><input type="text" name="tls_ca_file" value="" placeholder="only for 'verify'">
+    <span></span><button type="submit" class="pill-btn" style="justify-self:start;">Save changes</button>
+  </form>
+
+  <h3>Replace the password</h3>
+  <form method="post" action="/connections/{{ c.connection_id }}/credential" class="cform" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="login_method" value="password">
+    <span class="label">User name</span><input aria-label="User name" type="text" name="cred_username" value="{{ c.user_name or '' }}">
+    <span class="label">New password</span><input aria-label="New password" type="password" name="cred_password" value="" autocomplete="new-password">
+    <span></span><span class="note">The stored password is never shown -- only replaced. It is stored encrypted.</span>
+    <span></span><button type="submit" class="pill-btn" style="justify-self:start;">Replace</button>
+  </form>
+
+  <h3>SSH jump host</h3>
+  {% if c.ssh %}
+  <div class="note">Goes through <span class="mono">{{ c.ssh }}</span>.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;">
+    <form method="post" action="/connections/{{ c.connection_id }}/ssh/key">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button type="submit" class="pill-btn">Show its key</button>
+    </form>
+    <form method="post" action="/connections/{{ c.connection_id }}/ssh/remove" onsubmit="return confirm('Connect directly again, without the jump host?');">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button type="submit" class="pill-btn">Remove the jump host</button>
+    </form>
+  </div>
+  {% if ssh_fp and open_id == c.connection_id %}
+  <form method="post" action="/connections/{{ c.connection_id }}/ssh/accept" class="cform">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="fingerprint" value="{{ ssh_fp }}">
+    <span class="label">Presents</span><span class="mono">{{ ssh_fp }}</span>
+    <span></span><button type="submit" class="pill-btn" style="justify-self:start;">Accept this key</button>
+  </form>
+  {% endif %}
+  {% endif %}
+  <form method="post" action="/connections/{{ c.connection_id }}/ssh" class="cform" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <span class="label">Address</span><input aria-label="Address" type="text" name="ssh_host" value="">
+    <span class="label">Port</span><input type="number" name="ssh_port" value="" placeholder="22">
+    <span class="label">User name</span><input aria-label="User name" type="text" name="ssh_user" value="">
+    <span class="label">Login</span>
+    <select aria-label="Login" name="ssh_method"><option value="password">password</option><option value="key_pair">private key</option></select>
+    <span class="label">Password</span><input aria-label="Password" type="password" name="ssh_password" value="" autocomplete="new-password">
+    <span class="label">Private key</span><textarea aria-label="Private key" name="ssh_private_key" rows="3" placeholder="only for a private key"></textarea>
+    <span class="label">Key passphrase</span><input aria-label="Key passphrase" type="password" name="ssh_passphrase" value="" autocomplete="new-password">
+    <span></span><span class="note">{{ 'Replaces the jump host and its secret.' if c.ssh else 'The database is then reached through this server.' }} The secret is stored encrypted and never shown; a new address needs its key accepted again.</span>
+    <span></span><button type="submit" class="pill-btn" style="justify-self:start;">{{ 'Replace the jump host' if c.ssh else 'Set the jump host' }}</button>
+  </form>
+
+  <h3>Settings</h3>
+  <form method="post" action="/connections/{{ c.connection_id }}/cardinality-threshold" class="cform">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <span class="label">Low-cardinality</span>
+    <span style="display:flex;gap:6px;"><input type="number" name="low_cardinality_threshold" min="1" max="50" value="{{ c.low_cardinality_threshold or '' }}" placeholder="workspace default"><button type="submit" class="pill-btn">Save</button></span>
+  </form>
+  {% if c.role == 'SOURCE' %}
+  <form method="post" action="/connections/{{ c.connection_id }}/retention" class="cform" style="margin-top:6px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <span class="label">Retention (days)</span>
+    <span style="display:flex;gap:6px;"><input type="text" name="retention_days" value="{{ c.retention_days if c.retention_days is not none else '' }}" placeholder="blank = keep forever"><button type="submit" class="pill-btn">Save</button></span>
+    <span></span><span class="note">days after landing (0 = purge right after profiling+DQ; blank = keep forever) &mdash; local-landing only, never a real target</span>
+  </form>
+  {% endif %}
+  {% endif %}
+
+  <div style="margin-top:18px;display:flex;gap:8px;">
+    <a href="/catalog?connection_id={{ c.connection_id }}"><button>View tables</button></a>
+    <a href="/profiling?connection_id={{ c.connection_id }}"><button>Run profiling</button></a>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+function openDrawer(id){
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('drawer-'+id).classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('overlay').classList.remove('open');
+  document.querySelectorAll('.drawer.open').forEach(function(d){ d.classList.remove('open'); });
+}
+{% if open_id %}if (document.getElementById('drawer-' + {{ open_id|tojson }})) { openDrawer({{ open_id|tojson }}); }{% endif %}
+</script>
+{% endblock %}

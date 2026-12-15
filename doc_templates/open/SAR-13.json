@@ -1,0 +1,554 @@
+{
+ "template_id": "SAR-13",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "Solution Architect Workbench v1, SAR-13 guide and template (DECISIONS.md #445, #457); open-source scope (#449, #450): how MagnifyData reaches the source (encryption in transit, login method, the stored login, SSH) and the classification evidence (classifications as enforced, personal data confirmed or suggested). Policies, jurisdictions, risk acceptance and approvals are asked, never invented; no compliance claim is made. (#496: the enforced classification -- columns as masked, tables as the highest of their columns); writing layer v2 (DECISIONS.md #551, #554)",
+ "document_id": "SAR-13",
+ "title": "Security and privacy architecture",
+ "phase": "3 Design",
+ "owner_role": "Security architect",
+ "approver_role": "Information security officer",
+ "related_documents": [
+  "SAR-01",
+  "SAR-08",
+  "SAR-11",
+  "SAR-12"
+ ],
+ "evidence": [
+  "security"
+ ],
+ "section_aliases": {
+  "SAR-13.S03": "SAR-13.S05",
+  "SAR-13.S04": "SAR-13.S05",
+  "SAR-13.S19": "SAR-13.S06",
+  "SAR-13.S21": "SAR-13.S18"
+ },
+ "sections": [
+  {
+   "section_id": "SAR-13.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate:column looks|columns look} like personal data, not reviewed"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "tables_classified",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table is|tables are} classified"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "columns_class_not_set"
+       ],
+       "text": "{columns_class_not_set:column has|columns have} no classification"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "tls_mode"
+       ],
+       "text": "encryption in transit to the source"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S02",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Derived",
+       "facts": [
+        "pii_tables",
+        "pii_columns_reviewed",
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_reviewed} {pii_columns_reviewed:column is|columns are} confirmed and {pii_columns_candidate} more {pii_columns_candidate:is|are} suggested as personal data, in {pii_tables} {pii_tables:table|tables} of this connection.",
+       "when_zero": "No column of this connection is confirmed or suggested as personal data."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "tls_mode"
+       ],
+       "text": "Encryption in transit to the source: {tls_mode}."
+      },
+      {
+       "claim_id": "C-S02-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The security policy that applies, where the data may be kept and who accepts the remaining risk are not in the evidence; this document makes no compliance claim (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "credential_unencrypted",
+      "tls_weak",
+      "tables_unclassified",
+      "personal_unreviewed",
+      "columns_class_not_set"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S05",
+   "title": "Security/privacy scope, jurisdictions and assessment limitations",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection, how MagnifyData reaches them and the personal data found in them, read from the catalog, the connection settings and the personal-data review; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Limitation: the source's own security (its users, network and storage) is not inspected; only what MagnifyData can see from its connection is stated."
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "In which countries the data may be stored and processed, and which laws apply to it, is not in the evidence (Q-002).",
+       "raid_ref": "Q-002"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S06",
+   "title": "Data classification inventory and sensitive-data flows",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "table_sensitivity"
+    },
+    {
+     "type": "table",
+     "table": "personal_data"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Observed",
+       "facts": [
+        "tables_classified",
+        "tables"
+       ],
+       "text": "{tables_classified} of {tables} {tables:table|tables} {tables_classified:has|have} a classification.",
+       "when_zero": "No table has a classification."
+      },
+      {
+       "claim_id": "C-S06-2",
+       "label": "Observed",
+       "facts": [
+        "tables_unclassified"
+       ],
+       "text": "{tables_unclassified} {tables_unclassified:table has|tables have} none, because none of their columns has one; their columns' classes are for the data owner to set (Q-003).",
+       "only_if": "tables_unclassified",
+       "raid_ref": "Q-003"
+      },
+      {
+       "claim_id": "C-S06-3",
+       "label": "Customer-confirmed",
+       "facts": [
+        "pii_columns_reviewed"
+       ],
+       "text": "{pii_columns_reviewed} {pii_columns_reviewed:column is|columns are} confirmed as personal data by a person.",
+       "when_zero": "No column is confirmed as personal data yet."
+      },
+      {
+       "claim_id": "C-S06-4",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate} more {pii_columns_candidate:column is|columns are} suggested as personal data from their names and values; a person confirms or rejects each (Q-004).",
+       "only_if": "pii_columns_candidate",
+       "raid_ref": "Q-004"
+      },
+      {
+       "claim_id": "C-S06-5",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Sensitive-data flows beyond this source are not assessed: this document covers the source as it is."
+      },
+      {
+       "claim_id": "C-S06-5-a",
+       "label": "Derived",
+       "facts": [
+        "columns_class_confirmed",
+        "columns_class_suggested",
+        "columns"
+       ],
+       "text": "{columns_class_confirmed} of {columns} {columns:column|columns} {columns_class_confirmed:has|have} a classification confirmed by a person and {columns_class_suggested} a suggested one."
+      },
+      {
+       "claim_id": "C-S06-5-b",
+       "label": "Observed",
+       "facts": [
+        "columns_class_not_set"
+       ],
+       "only_if": "columns_class_not_set",
+       "text": "{columns_class_not_set} {columns_class_not_set:column has|columns have} no classification; MagnifyData treats each of them as Internal when it masks data."
+      },
+      {
+       "claim_id": "C-S06-5-c",
+       "label": "Decision required",
+       "facts": [],
+       "raid_ref": "Q-010",
+       "only_if": "columns_class_suggested",
+       "text": "Whether the suggested column classifications are right is to be confirmed (Q-010)."
+      },
+      {
+       "claim_id": "C-S06-5-d",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Access is enforced column by column; a table's classification is the highest of its columns', set by MagnifyData, not decided for the table by a person."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S07",
+   "title": "Identity, authentication, authorization, service identity and least privilege",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "connection_security"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S07-1",
+       "label": "Observed",
+       "facts": [
+        "credential_encrypted"
+       ],
+       "text": "The login MagnifyData uses for this source is stored encrypted; it is never shown on a page or written into a document.",
+       "only_if": "credential_encrypted"
+      },
+      {
+       "claim_id": "C-S07-2",
+       "label": "Observed",
+       "facts": [
+        "credential_unencrypted"
+       ],
+       "text": "The login MagnifyData uses for this source is stored without encryption; it should be entered again so that it is kept encrypted (Q-005).",
+       "only_if": "credential_unencrypted",
+       "raid_ref": "Q-005"
+      },
+      {
+       "claim_id": "C-S07-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether MagnifyData's login can only read, and who grants and reviews access to the source, are not in the evidence (Q-006).",
+       "raid_ref": "Q-006"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S10",
+   "title": "Encryption in transit/at rest, key management, secrets and rotation",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S10-1",
+       "label": "Observed",
+       "facts": [
+        "tls_mode"
+       ],
+       "text": "Encryption in transit to the source is set to: {tls_mode}."
+      },
+      {
+       "claim_id": "C-S10-2",
+       "label": "Recommendation",
+       "facts": [],
+       "text": "Recommended: always encrypt the connection and check the server's certificate and name, so data cannot be read or redirected on the way (Q-007).",
+       "only_if": "tls_weak",
+       "raid_ref": "Q-007"
+      },
+      {
+       "claim_id": "C-S10-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the source keeps its data encrypted at rest, and who manages its keys and their rotation, is not in the evidence (Q-008).",
+       "raid_ref": "Q-008"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S16",
+   "title": "Regulatory applicability: requirement source, applicability rationale, evidence; no unsupported compliance claims",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S16-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "No law or standard is assessed as applying, and none is claimed as met; which apply depends on where the data is kept and whose data it is (Q-002).",
+       "raid_ref": "Q-002"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S18",
+   "title": "Privacy impact / DPIA status and open decisions",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S18-1",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether a privacy impact assessment (DPIA) is needed for this data, and whether one has been done, is not in the evidence (Q-009).",
+       "raid_ref": "Q-009"
+      }
+     ]
+    },
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "question": "Which security policy and standards apply, and who accepts the remaining risk?",
+       "why": "Controls are designed against a policy, and someone with authority must accept what remains.",
+       "owner_role": "Information security officer",
+       "affects": [
+        "SAR-13.S02"
+       ],
+       "topic": "security.policy_and_risk_owner",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "question": "In which countries may this data be stored and processed, and which laws apply to it?",
+       "why": "Residency and law decide where data may go and which controls are required.",
+       "owner_role": "Data protection officer",
+       "affects": [
+        "SAR-13.S05",
+        "SAR-13.S16"
+       ],
+       "topic": "privacy.jurisdictions_and_laws",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-003",
+       "question": "What classification should the columns of each table without one have?",
+       "why": "The class decides who may see the data and how it is protected.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-13.S06"
+       ],
+       "only_if": "tables_unclassified",
+       "topic": "classification.unclassified_tables",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "question": "Are the columns suggested as personal data really personal data?",
+       "why": "Personal data needs its own protection and a lawful purpose.",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-13.S06"
+       ],
+       "only_if": "pii_columns_candidate",
+       "topic": "privacy.suggested_personal_data",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-005",
+       "question": "Who enters MagnifyData's login to this source again, so that it is kept encrypted?",
+       "why": "A login kept without encryption can be read by anyone who reads the store.",
+       "owner_role": "Administrator",
+       "affects": [
+        "SAR-13.S07"
+       ],
+       "only_if": "credential_unencrypted",
+       "topic": "security.unencrypted_stored_login",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-006",
+       "question": "Can MagnifyData's login only read, and who grants and reviews access to the source?",
+       "why": "A login that can change data, or access nobody reviews, is a risk of its own.",
+       "owner_role": "Information security officer",
+       "affects": [
+        "SAR-13.S07"
+       ],
+       "topic": "security.read_only_access_review",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-007",
+       "question": "Can the connection to the source always be encrypted with the server's certificate checked?",
+       "why": "Without it, data on the way can be read or the connection redirected.",
+       "owner_role": "Administrator",
+       "affects": [
+        "SAR-13.S10"
+       ],
+       "only_if": "tls_weak",
+       "topic": "security.certificate_verification",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-008",
+       "question": "Is the source encrypted at rest, and who manages its keys and their rotation?",
+       "why": "Stolen disks or backups expose data that is not encrypted at rest.",
+       "owner_role": "Information security officer",
+       "affects": [
+        "SAR-13.S10"
+       ],
+       "topic": "security.encryption_at_rest_keys",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-009",
+       "question": "Is a privacy impact assessment (DPIA) needed for this data, and has one been done?",
+       "why": "Processing personal data at scale can require one before work starts.",
+       "owner_role": "Data protection officer",
+       "affects": [
+        "SAR-13.S18"
+       ],
+       "topic": "privacy.dpia_status",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-010",
+       "only_if": "columns_class_suggested",
+       "owner_role": "Data owner",
+       "affects": [
+        "SAR-13.S06"
+       ],
+       "question": "Are the classifications MagnifyData suggested for the columns right?",
+       "why": "Each column is masked by its classification; a wrong one hides data people need or shows data they should not see.",
+       "topic": "classification.suggested_columns",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "SAR-13.S08",
+   "title": "4. Tenant/environment isolation and authorization enforcement points",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: how tenants and environments are kept apart, and where access to data is enforced."
+  },
+  {
+   "section_id": "SAR-13.S09",
+   "title": "5. Network zones, ingress/egress, private connectivity and threat boundaries",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: network zones, what may enter and leave them, private connectivity and the trust boundaries data crosses."
+  },
+  {
+   "section_id": "SAR-13.S11",
+   "title": "7. Masking/tokenization/pseudonymization and re-identification controls, if relevant",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: which personal data is masked, tokenized or pseudonymized, where, and how re-identification is prevented."
+  },
+  {
+   "section_id": "SAR-13.S12",
+   "title": "8. Data retention, deletion, backup and legal hold",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: how long data is kept, how it is deleted, how backups are handled and how a legal hold stops deletion."
+  },
+  {
+   "section_id": "SAR-13.S13",
+   "title": "9. Logging, audit integrity, monitoring and incident response",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: what is logged, how the audit trail is protected, what is monitored and how an incident is handled."
+  },
+  {
+   "section_id": "SAR-13.S14",
+   "title": "10. Threat model: asset, threat scenario, attack path, impact, control, residual risk",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: a threat register with assets, threats, attack paths, impact, controls and the risk that remains."
+  },
+  {
+   "section_id": "SAR-13.S15",
+   "title": "11. Control matrix: requirement/control ID, design, owner, test/evidence, status",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: each control with its requirement, design, owner, verification evidence and status."
+  },
+  {
+   "section_id": "SAR-13.S17",
+   "title": "13. Exceptions, compensating controls, waivers and approval",
+   "blocks": [],
+   "edition": "enterprise",
+   "purpose": "For: exceptions to the controls, compensating controls, waivers and who approved them."
+  }
+ ],
+ "style": "v2"
+}

@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>AI Layer</h1><div class="sub">Magnify Data Consultant descriptions and tags, embeddings for semantic retrieval, and cost tracking, unified in one manual trigger. Everything here is opt-in and gated by the Magnify Data Consultant Mode setting below.</div></div>
+</div>
+
+{{ notice(message) }}
+
+<section class="panel">
+  <h2>Magnify Data Consultant Mode <span class="label" style="font-size:11px;">(the most this workspace allows; off by default)</span></h2>
+  <div class="label" style="margin-bottom:10px;">
+    Current: <span class="badge {{ 'badge-good' if llm_mode != 'DISABLED' else 'badge-bad' }}">{{ llm_mode }}</span>
+  </div>
+  <form method="post" action="/ai-layer/llm-mode" style="display:flex;gap:10px;align-items:center;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="llm_mode" aria-label="AI mode">
+      <option value="DISABLED" {{ 'selected' if llm_mode == 'DISABLED' }}>DISABLED &mdash; the Magnify Data Consultant is never called</option>
+      <option value="METADATA_ONLY" {{ 'selected' if llm_mode == 'METADATA_ONLY' }}>METADATA_ONLY &mdash; names/types only, never sample values sent to the Magnify Data Consultant</option>
+      <option value="METADATA_AND_SAMPLES" {{ 'selected' if llm_mode == 'METADATA_AND_SAMPLES' }}>METADATA_AND_SAMPLES &mdash; also permits sample values reaching the Magnify Data Consultant (no feature uses this yet)</option>
+    </select>
+    <button type="submit" class="secondary">Save</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Sample Data Extraction <span class="label" style="font-size:11px;">(separate from Magnify Data Consultant Mode above -- see note below)</span></h2>
+  <div class="label" style="margin-bottom:10px;">
+    Current: <span class="badge {{ 'badge-good' if sample_data_consent else 'badge-bad' }}">{{ 'ALLOWED' if sample_data_consent else 'NOT ALLOWED' }}</span>
+  </div>
+  <p class="label" style="margin-bottom:10px;">
+    Governs whether real sample VALUES may be extracted from your live data into this system at all -- e.g. the actual distinct values of a low-cardinality column, captured during profiling. This is deliberately independent of Magnify Data Consultant Mode above: it answers "may values leave your database," not "may the Magnify Data Consultant see them." A value only ever reaches an Magnify Data Consultant if BOTH this is allowed AND Magnify Data Consultant Mode permits it for that specific use.
+  </p>
+  <form method="post" action="/ai-layer/sample-data-consent" style="display:flex;gap:10px;align-items:center;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="sample_data_consent" aria-label="Sample data consent">
+      <option value="false" {{ 'selected' if not sample_data_consent }}>NOT ALLOWED &mdash; no real values extracted, ever</option>
+      <option value="true" {{ 'selected' if sample_data_consent }}>ALLOWED &mdash; real values may be extracted (still governed downstream per use)</option>
+    </select>
+    <button type="submit" class="secondary">Save</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Relationships Ask may join on</h2>
+  <p class="label" style="margin-bottom:10px;">
+    When a question needs several tables, Ask joins them only along relationships MagnifyData knows. Confirmed ones are
+    those a person approved (or the database declares); suggested ones MagnifyData found by matching values and no one
+    has confirmed or rejected yet -- an answer that uses one says so. A rejected relationship is never used.
+  </p>
+  {% if is_admin %}
+  <form method="post" action="/ai-layer/ask-join-policy" style="display:flex;gap:10px;align-items:center;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="ask_join_policy" aria-label="Relationships Ask may use">
+      <option value="confirmed_and_suggested" {{ 'selected' if ask_join_policy == 'confirmed_and_suggested' }}>Confirmed and suggested relationships</option>
+      <option value="confirmed_only" {{ 'selected' if ask_join_policy == 'confirmed_only' }}>Confirmed relationships only</option>
+    </select>
+    <button type="submit" class="secondary">Save</button>
+  </form>
+  {% else %}
+  <p>Now: <strong>{{ 'Confirmed relationships only' if ask_join_policy == 'confirmed_only' else 'Confirmed and suggested relationships' }}</strong>.
+     <span class="label">Only administrators change this -- it decides what Ask may read.</span></p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  {# open-source models on this machine -- choose per job; "recommended" only once measured #}
+  <h2>Open-source models on this machine</h2>
+  {% if local.error %}<div class="label">{{ local.error }}</div>{% else %}
+  {% if local.downloading %}<meta http-equiv="refresh" content="5">{% endif %}
+  <div class="label" style="margin-bottom:8px;">MagnifyData sees {{ local.machine.memory_gb }} GB of memory, {{ local.machine.cpus }} processor{{ '' if local.machine.cpus == 1 else 's' }}, {{ local.machine.disk_free_gb }} GB free on disk, graphics card: {{ local.machine.gpu or 'none declared' }}. {{ local.machine.ollama.message }}</div>
+  {% for h in local.hints %}<div class="label" style="margin-bottom:4px;">&#9432; {{ h }}</div>{% endfor %}
+  {% for role, rows in local.roles.items() %}
+  <h3 style="margin-top:16px;">{{ local.role_words[role] }} <span class="label">(this workspace uses: {{ local.in_use[role] }})</span></h3>
+  <div class="table-wrap" style="overflow-x:auto;"><table class="table">
+    <thead><tr><th scope="col">Model</th><th scope="col">Licence</th><th scope="col">On this machine</th><th scope="col">Status</th>{% if is_admin %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for r in rows %}{% set inst = local.installs.get(r.tag) %}
+      <tr><td>{{ r.name }}{% if r.note %}<div class="label">{{ r.note }}</div>{% endif %}</td><td>{{ r.licence }}</td>
+        <td>{{ r.fit }}<div class="label">{{ r.why }}</div></td>
+        <td>{{ r.status|status }}{% if r.score is not none %} ({{ r.score }}){% endif %}
+          {% if r.installed %}<div class="label">installed</div>{% elif inst and inst.status == 'downloading' %}<div class="label">downloading{% if inst.total_bytes %} {{ (100 * inst.completed_bytes / inst.total_bytes)|round|int }}%{% endif %}</div>{% elif inst and inst.status == 'failed' %}<div class="label">download failed: {{ inst.message }}</div>{% endif %}</td>
+        {% if is_admin %}<td style="white-space:nowrap;">
+          {% if r.installed %}
+          <form method="post" action="/ai-layer/local-models/use" style="display:inline;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="role" value="{{ role }}"><input type="hidden" name="tag" value="{{ r.tag }}"><button class="btn" type="submit">Use for this job</button></form>
+          {% elif r.fit != 'too large' and local.machine.ollama.reachable and not (inst and inst.status == 'downloading') %}
+          <form method="post" action="/ai-layer/local-models/install" style="display:inline;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="tag" value="{{ r.tag }}"><button class="btn" type="submit">Download ({{ r.download_gb }} GB)</button></form>
+          {% endif %}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% endfor %}
+  {% for b in local.baselines %}<div class="label" style="margin-top:6px;">Compared with this workspace's own model {{ b.tag }} for {{ b.role }}: {{ (100 * b.score)|round|int }} %{% if b.total %} ({{ b.passed }} of {{ b.total }}){% endif %}.</div>{% endfor %}
+  <div class="label" style="margin-top:8px;">Openly licensed models only (licences checked {{ local.licence_checked }}). Sizes are approximate until downloaded. A model is called "recommended" only after it has been measured on this installation (the best that fits, at 60 % or more, measured on this installation's own question set); the consultant is judged by a person, not by a score. Choosing a search model clears this workspace's search vectors -- rebuild them with the embedding run below.</div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  {# classified data in Ask #}
+  <h2>Classified data in Ask</h2>
+  <div class="label" style="margin-bottom:8px;">Administrators see classified data without an approval; other users need one (Confidential and Restricted separately). Every answer that uses classified data says so and is recorded.</div>
+  <div class="label">What the AI model is told about classified columns: <strong>{{ {'nothing': 'nothing', 'names_and_types': 'names and types only, never values', 'names_and_types_no_restricted': 'names and types only, never values -- Restricted columns not at all'}[classified.view] }}</strong>{% if classified.view == 'nothing' %} -- so no classified answer can be written{% endif %}.</div>
+  {% if is_admin %}
+  <form method="post" action="/ai-layer/classified" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="what" value="setting">
+    <select name="model_view" aria-label="What the model sees of classified columns">
+      <option value="nothing" {{ 'selected' if classified.view == 'nothing' else '' }}>Nothing classified (default)</option>
+      <option value="names_and_types" {{ 'selected' if classified.view == 'names_and_types' else '' }}>Names and types only, never values</option>
+      <option value="names_and_types_no_restricted" {{ 'selected' if classified.view == 'names_and_types_no_restricted' else '' }}>Names and types, not Restricted</option>
+    </select>
+    <button class="btn" type="submit">Save</button>
+  </form>
+  {% endif %}
+  {# approving OTHER users is multi-user -- full-version; in the open edition you are the administrator #}
+  {% if edition_on('access_control') %}
+  <h3 style="margin-top:14px;">Approved users</h3>
+  {% if classified.grants %}<table class="table"><thead><tr><th scope="col">User</th><th scope="col">May see</th><th scope="col">Approved by</th>{% if is_admin %}<th scope="col"><span class="sr-only">Actions</span></th>{% endif %}</tr></thead><tbody>
+  {% for g in classified.grants %}<tr><td>{{ g.email }}</td><td>{{ g.level }}{% if g.level == 'Restricted' %} and Confidential{% endif %}</td><td>{{ g.granted_by }}</td>
+    {% if is_admin %}<td><form method="post" action="/ai-layer/classified" style="display:inline;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="what" value="revoke"><input type="hidden" name="user" value="{{ g.email }}"><button class="btn" type="submit">Withdraw</button></form></td>{% endif %}</tr>{% endfor %}
+  </tbody></table>{% else %}<div class="label">None -- only administrators see classified data.</div>{% endif %}
+  {% if is_admin %}
+  <form method="post" action="/ai-layer/classified" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="what" value="grant">
+    <label class="field">User's e-mail<span class="req" aria-hidden="true">*</span><input type="email" name="user" required></label>{# (UX-05) #}
+    <select name="level" aria-label="Level"><option value="Confidential">Confidential</option><option value="Restricted">Restricted (and Confidential)</option></select>
+    <button class="btn" type="submit">Approve</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section class="panel">
+  {# the consultant's and Ask's hosted model -- on the page, not only by command #}
+  <h2>Models for the consultant and Ask</h2>
+  <div class="label" style="margin-bottom:10px;">Use your own key with OpenAI or DeepSeek, or any service that speaks the OpenAI style (give its address). The key is tested with one free call before anything is stored, and the model must be one your key may use &mdash; leave Model empty to see the list. Leave the key empty to keep this job's key (or, for OpenAI, to use the search key below). A model downloaded to this machine is chosen in &ldquo;Open-source models on this machine&rdquo; above. With OpenAI, the consultant&rsquo;s own steps (understanding, questions) keep their per-step models on the Cost page (gpt-6-luna by default) and use the key saved here.</div>
+  {% for role, table in hosted.roles.items() %}
+  {% set now = hosted.now[role] %}
+  <h3 style="margin-top:14px;">{{ hosted.words[role] }}</h3>
+  <div class="label">Now: {% if now %}<strong>{{ now.provider }}/{{ now.model }}</strong>{% if now.reasoning_effort %}, reasoning effort {{ now.reasoning_effort }}{% endif %}, key {{ now.key }}{% else %}{% if role == 'consultant' %}none chosen &mdash; OpenAI {{ 'gpt-6-luna' }} with the search key{% else %}none chosen &mdash; Ask cannot answer until one is{% endif %}{% endif %}</div>
+  {% if is_admin %}
+  <form method="post" action="/ai-layer/hosted-model" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="role" value="{{ role }}">
+    <div><div class="tenant-label" style="margin-bottom:4px;">PROVIDER</div>
+      <select aria-label="Provider for {{ hosted.words[role] }}" name="provider">
+        <option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="other">Other (give its address)</option>
+      </select></div>
+    <div><div class="tenant-label" style="margin-bottom:4px;">MODEL</div>
+      <input aria-label="Model for {{ hosted.words[role] }}" type="text" name="model" placeholder="gpt-6-luna" style="width:180px;"></div>
+    {% if role == 'consultant' %}
+    <div><div class="tenant-label" style="margin-bottom:4px;">REASONING EFFORT</div>
+      <select aria-label="Reasoning effort" name="reasoning_effort"><option value="">not a reasoning model</option>{% for e in hosted.efforts %}<option value="{{ e }}" {{ 'selected' if e == 'low' }}>{{ e }}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div><div class="tenant-label" style="margin-bottom:4px;">ADDRESS (other only)</div>
+      <input aria-label="Address (other only) for {{ hosted.words[role] }}" type="url" name="endpoint" placeholder="https://.../v1/chat/completions" style="width:240px;"></div>
+    <div><div class="tenant-label" style="margin-bottom:4px;">API KEY</div>
+      <input aria-label="API key for {{ hosted.words[role] }}" type="password" name="api_key" placeholder="sk-... (empty: keep / reuse)" style="width:220px;" autocomplete="off"></div>
+    <button type="submit" class="secondary">Test and save</button>
+  </form>
+  {% endif %}
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Embedding Provider</h2>
+  {% if provider_config %}
+  <div class="label" style="margin-bottom:10px;">
+    Active: <strong>{{ provider_config.provider }}/{{ provider_config.model }}</strong>, dimensions={{ provider_config.dimensions }}.
+    Key encrypted at rest &mdash; never displayed here, not even masked. Saved {{ provider_config.updated_at }}.
+  </div>
+  {% else %}
+  <div class="label" style="margin-bottom:10px;">No active provider configured yet &mdash; set one up below before running anything.</div>
+  {% endif %}
+  <form method="post" action="/ai-layer/provider" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">PROVIDER</div>
+      <select aria-label="Provider" name="provider">
+        <option value="openai">openai</option>
+        <option value="gemini">gemini (not available yet)</option>
+      </select>
+    </div>
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">MODEL</div>
+      <input aria-label="Model" type="text" name="model" placeholder="text-embedding-3-small" style="width:220px;">
+    </div>
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">DIMENSIONS</div>
+      <input aria-label="Dimensions" type="number" name="dimensions" value="1536" style="width:90px;">
+    </div>
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">API KEY</div>
+      <input type="password" name="api_key" placeholder="sk-..." style="width:260px;" autocomplete="off">
+    </div>
+    <button type="submit" class="secondary">Save (encrypts before storing)</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Run</h2>
+  <div class="label" style="margin-bottom:10px;">
+    Runs Phase 1 (descriptions + tags, table and column level, skips anything the Magnify Data Consultant already wrote) &rarr; Phase 2 (recompile, free) &rarr; Phase 3 (embeddings, skips unchanged rows) in order, using the saved provider key above &mdash; no key re-entry needed.
+  </div>
+  {% if is_admin %}
+  <form method="post" action="/ai-layer/run" style="display:flex;gap:14px;align-items:end;flex-wrap:wrap;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div>
+      <div class="tenant-label" style="margin-bottom:4px;">CONNECTION<span class="req" aria-hidden="true">*</span></div>
+      <select aria-label="Connection" name="connection_id" required>
+        {% for c in connections %}
+        <option value="{{ c.connection_id }}">{{ c.connection_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" name="dry_run"> Dry run (no calls, no writes)</label>
+    <label style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" name="skip_descriptions"> Skip descriptions (Phase 2+3 only)</label>
+    <button type="submit" class="secondary">Run AI Layer</button>
+  </form>
+  {% else %}
+  <p class="label">Only administrators run the AI layer -- it calls the paid AI provider.</p>
+  {% endif %}
+
+  {% if last_result %}
+  <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
+    <div class="tenant-label" style="margin-bottom:8px;">LAST RUN RESULT</div>
+    {% if last_result.error %}
+    <div class="label" style="color:var(--bad);">Error: {{ last_result.error }}</div>
+    {% else %}
+    <table class="table">
+      <thead><tr><th>Phase</th><th>Result</th></tr></thead>
+      <tbody>
+        {% if last_result.phase1 %}
+        <tr><td>1 &mdash; Suggested Content (descriptions + tags, table + column)</td><td>{{ last_result.phase1.written }} written, ${{ "%.6f"|format(last_result.phase1.cost) }}</td></tr>
+        {% endif %}
+        {% if last_result.phase2 %}
+        <tr><td>2 &mdash; Recompile</td><td>{{ last_result.phase2.compiled }} table(s) recompiled</td></tr>
+        {% endif %}
+        {% if last_result.phase3 %}
+        <tr><td>3 &mdash; Embeddings</td><td>{{ last_result.phase3.tokens }} tokens, ${{ "%.6f"|format(last_result.phase3.cost) }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recent Runs &amp; Cost</h2>
+  {% if recent_runs %}
+  <table class="table">
+    <thead><tr><th>When</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for r in recent_runs %}
+      <tr>
+        <td class="mono" style="font-size:11px;">{{ r.created_at }}</td>
+        <td><span class="badge badge-accent">{{ r.action|mdc }}</span></td>
+        <td style="font-size:12px;">{{ r.details }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="label">No runs logged yet.</div>
+  {% endif %}
+</section>
+{% endblock %}

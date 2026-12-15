@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+{# lifecycle documents generated from the evidence, per connection, with their versions. #}
+<div class="top"><div><h1>Documents</h1><div class="sub">Documents written from what MagnifyData found in each connection. Every number comes from the evidence, every statement says how it is known, and each generation is kept as a version.</div></div></div>
+{{ notice(message) }}
+{# the Scan report -- findings and both catalogs on one page #}
+<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+  <div><strong>Scan report</strong><div class="label">What the scan found, how ready the data is for AI, and every document on one page.</div></div>
+  <a class="pill-btn" href="/scan-report">Open the Scan report</a>
+</div>
+{# the one question register, and documents blocked by an open decision (SAR-17 until O4) #}
+<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+  <div><strong>Questions to confirm</strong><div class="label">{{ open_questions }} open, gathered from every document into one list -- each asked once.</div></div>
+  <a class="pill-btn" href="/questions">Open the question list</a>
+</div>
+{% for w in workspace %}
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;"><span class="mono">{{ w.document_id }}</span> {{ w.title }} <span class="label">-- the whole workspace</span></h2>
+  {% if w.versions %}<p>Latest version {{ w.versions[0].version }} ({{ w.versions[0].readiness }}), {{ w.versions[0].created_at }}. <a class="pill-btn" href="/documents/workspace/{{ w.document_id }}">Read</a>{% if w.document_id == "SAR-08" and "/raid" in nav_routes %} <a class="pill-btn" href="/raid">Open the RAID log</a>{% endif %}</p>
+  {% else %}<p class="label">Not generated yet. {{ w.note }}</p>{% endif %}
+  {% if w.document_id == "SAR-17" %}<p class="label">Pilot: the readiness thresholds are being checked on real data before release. Each dimension stands on its own -- there is no overall score.</p>{% endif %}
+  {% if is_admin %}<form method="post" action="/documents/generate"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="connection_id" value="workspace"><input type="hidden" name="document_id" value="{{ w.document_id }}"><button type="submit" class="pill-btn">{{ "Generate again from the latest evidence" if w.versions else "Generate " ~ w.document_id }}</button></form>{% endif %}
+</div>
+{% endfor %}
+{% for b in blocked %}
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;"><span class="mono">{{ b.document_id }}</span> {{ b.title }}</h2>
+  <p><strong>Blocked -- O4 readiness rubric required.</strong></p>
+  <p class="label">{{ b.reason }}</p>
+</div>
+{% endfor %}
+{% if not rows %}<div class="panel"><div class="label">Add a source connection first: documents are written from its evidence.</div></div>{% endif %}
+{% for r in rows %}
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">{{ r.connection.connection_name or r.connection.connection_id }}</h2>
+  {% for d in r.documents %}
+  {% if d.versions %}{% set latest = d.versions[0] %}
+  <div style="overflow-x:auto;"><table class="table">
+    <thead><tr><th>Document</th><th>Latest version</th><th>Readiness</th><th>Generated</th><th>Earlier versions</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody><tr>
+      <td><span class="mono">{{ d.document_id }}</span> {{ d.title }}</td>
+      <td>{{ latest.version }}</td><td>{{ latest.readiness }}</td>
+      <td>{{ latest.created_at }}{% if latest.created_by %}<div class="label">by {{ latest.created_by }}</div>{% endif %}</td>
+      <td>{% for v in d.versions[1:] %}<a href="/documents/{{ r.connection.connection_id }}/{{ d.document_id }}?version={{ v.version }}">{{ v.version }}</a>{{ ", " if not loop.last }}{% else %}<span class="label">none</span>{% endfor %}</td>
+      <td style="white-space:nowrap;"><a class="pill-btn" href="/documents/{{ r.connection.connection_id }}/{{ d.document_id }}">Read</a></td>
+    </tr></tbody></table></div>
+  {% else %}
+  <p class="label">No document has been generated for this connection yet.</p>
+  {% endif %}
+  {% if is_admin %}
+  <form method="post" action="/documents/generate" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="connection_id" value="{{ r.connection.connection_id }}"><input type="hidden" name="document_id" value="{{ d.document_id }}">
+    <button type="submit" class="pill-btn">{{ "Generate again from the latest evidence" if d.versions else "Generate " ~ d.document_id }}</button>
+  </form>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

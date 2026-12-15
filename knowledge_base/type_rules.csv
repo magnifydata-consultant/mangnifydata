@@ -1,0 +1,378 @@
+canonical_type,platform,priority,condition,native_type,fidelity,note
+boolean,oracle,1,,NUMBER(1),widened,BOOLEAN exists from 23ai; NUMBER(1) works on every version
+boolean,sqlserver,1,,BIT,exact,
+boolean,postgresql,1,,BOOLEAN,exact,
+boolean,mysql,1,,TINYINT(1),exact,BOOLEAN is an alias of TINYINT(1)
+boolean,snowflake,1,,BOOLEAN,exact,
+boolean,databricks,1,,BOOLEAN,exact,
+boolean,bigquery,1,,BOOL,exact,
+boolean,redshift,1,,BOOLEAN,exact,
+boolean,db2,1,,BOOLEAN,exact,Db2 11.1+
+boolean,teradata,1,,BYTEINT,widened,"no boolean type: add CHECK (0,1)"
+boolean,hana,1,,BOOLEAN,exact,
+boolean,iceberg,1,,boolean,exact,
+int8,oracle,1,,NUMBER(3),exact,
+int8,sqlserver,1,,SMALLINT,widened,TINYINT is 0-255
+int8,postgresql,1,,SMALLINT,widened,
+int8,mysql,1,,TINYINT,exact,
+int8,snowflake,1,,"NUMBER(3,0)",exact,
+int8,databricks,1,,TINYINT,exact,
+int8,bigquery,1,,INT64,widened,
+int8,redshift,1,,SMALLINT,widened,
+int8,db2,1,,SMALLINT,widened,
+int8,teradata,1,,BYTEINT,exact,
+int8,hana,1,,SMALLINT,widened,TINYINT is 0-255
+int8,iceberg,1,,int,widened,
+int16,oracle,1,,NUMBER(5),exact,
+int16,sqlserver,1,,SMALLINT,exact,
+int16,postgresql,1,,SMALLINT,exact,
+int16,mysql,1,,SMALLINT,exact,
+int16,snowflake,1,,"NUMBER(5,0)",exact,
+int16,databricks,1,,SMALLINT,exact,
+int16,bigquery,1,,INT64,widened,
+int16,redshift,1,,SMALLINT,exact,
+int16,db2,1,,SMALLINT,exact,
+int16,teradata,1,,SMALLINT,exact,
+int16,hana,1,,SMALLINT,exact,
+int16,iceberg,1,,int,widened,
+int32,oracle,1,,NUMBER(10),exact,
+int32,sqlserver,1,,INT,exact,
+int32,postgresql,1,,INTEGER,exact,
+int32,mysql,1,,INT,exact,
+int32,snowflake,1,,"NUMBER(10,0)",exact,
+int32,databricks,1,,INT,exact,
+int32,bigquery,1,,INT64,widened,
+int32,redshift,1,,INTEGER,exact,
+int32,db2,1,,INTEGER,exact,
+int32,teradata,1,,INTEGER,exact,
+int32,hana,1,,INTEGER,exact,
+int32,iceberg,1,,int,exact,
+int64,oracle,1,,NUMBER(19),exact,
+int64,sqlserver,1,,BIGINT,exact,
+int64,postgresql,1,,BIGINT,exact,
+int64,mysql,1,,BIGINT,exact,
+int64,snowflake,1,,"NUMBER(19,0)",exact,
+int64,databricks,1,,BIGINT,exact,
+int64,bigquery,1,,INT64,exact,
+int64,redshift,1,,BIGINT,exact,
+int64,db2,1,,BIGINT,exact,
+int64,teradata,1,,BIGINT,exact,
+int64,hana,1,,BIGINT,exact,
+int64,iceberg,1,,long,exact,
+uint64,oracle,1,,NUMBER(20),exact,
+uint64,sqlserver,1,,"DECIMAL(20,0)",exact,
+uint64,postgresql,1,,"NUMERIC(20,0)",exact,
+uint64,mysql,1,,BIGINT UNSIGNED,exact,
+uint64,snowflake,1,,"NUMBER(20,0)",exact,
+uint64,databricks,1,,"DECIMAL(20,0)",exact,
+uint64,bigquery,1,,NUMERIC,widened,
+uint64,redshift,1,,"DECIMAL(20,0)",exact,
+uint64,db2,1,,"DECIMAL(20,0)",exact,
+uint64,teradata,1,,"DECIMAL(20,0)",exact,
+uint64,hana,1,,"DECIMAL(20,0)",exact,
+uint64,iceberg,1,,"decimal(20,0)",exact,
+decimal,oracle,1,p<=38,"NUMBER({p},{s})",exact,
+decimal,oracle,2,,VARCHAR2(100 CHAR),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,sqlserver,1,p<=38,"DECIMAL({p},{s})",exact,
+decimal,sqlserver,2,,VARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,postgresql,1,p<=1000,"NUMERIC({p},{s})",exact,
+decimal,postgresql,2,,TEXT,lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,mysql,1,p<=65 and s<=30,"DECIMAL({p},{s})",exact,
+decimal,mysql,2,,VARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,snowflake,1,p<=38,"NUMBER({p},{s})",exact,
+decimal,snowflake,2,,VARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,databricks,1,p<=38,"DECIMAL({p},{s})",exact,
+decimal,databricks,2,,STRING,lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,bigquery,1,p-s<=29 and s<=9,"NUMERIC({p},{s})",exact,
+decimal,bigquery,2,p<=76 and s<=38,"BIGNUMERIC({p},{s})",exact,
+decimal,bigquery,3,,STRING,lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,redshift,1,p<=38,"DECIMAL({p},{s})",exact,
+decimal,redshift,2,,VARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,db2,1,p<=31,"DECIMAL({p},{s})",exact,
+decimal,db2,2,p<=34,DECFLOAT(34),widened,"floating decimal: every digit kept, the scale is not fixed"
+decimal,db2,3,,VARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,teradata,1,p<=38,"DECIMAL({p},{s})",exact,
+decimal,teradata,2,,VARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,hana,1,p<=38,"DECIMAL({p},{s})",exact,
+decimal,hana,2,,NVARCHAR(100),lossy,"kept as text: the exact digits survive, the number type does not"
+decimal,iceberg,1,p<=38,"decimal({p},{s})",exact,
+decimal,iceberg,2,,string,lossy,"kept as text: the exact digits survive, the number type does not"
+float32,oracle,1,,BINARY_FLOAT,exact,
+float32,sqlserver,1,,REAL,exact,
+float32,postgresql,1,,REAL,exact,
+float32,mysql,1,,FLOAT,exact,
+float32,snowflake,1,,FLOAT,widened,64-bit
+float32,databricks,1,,FLOAT,exact,
+float32,bigquery,1,,FLOAT64,widened,
+float32,redshift,1,,REAL,exact,
+float32,db2,1,,REAL,exact,
+float32,teradata,1,,FLOAT,widened,64-bit
+float32,hana,1,,REAL,exact,
+float32,iceberg,1,,float,exact,
+float64,oracle,1,,BINARY_DOUBLE,exact,
+float64,sqlserver,1,,FLOAT(53),exact,
+float64,postgresql,1,,DOUBLE PRECISION,exact,
+float64,mysql,1,,DOUBLE,exact,
+float64,snowflake,1,,FLOAT,exact,
+float64,databricks,1,,DOUBLE,exact,
+float64,bigquery,1,,FLOAT64,exact,
+float64,redshift,1,,DOUBLE PRECISION,exact,
+float64,db2,1,,DOUBLE,exact,
+float64,teradata,1,,FLOAT,exact,
+float64,hana,1,,DOUBLE,exact,
+float64,iceberg,1,,double,exact,
+char,oracle,1,n<=2000,CHAR({n} CHAR),exact,
+char,oracle,2,,CLOB,widened,
+char,sqlserver,1,n<=4000,NCHAR({n}),exact,
+char,sqlserver,2,,NVARCHAR(MAX),widened,
+char,postgresql,1,,CHAR({n}),exact,
+char,mysql,1,n<=255,CHAR({n}),exact,trailing spaces removed on read (comparison rule)
+char,mysql,2,,VARCHAR({n}),widened,
+char,snowflake,1,,VARCHAR({n}),widened,no padding: trailing spaces are not kept (comparison rule)
+char,databricks,1,,STRING,widened,no padding: trailing spaces are not kept (comparison rule)
+char,bigquery,1,,STRING,widened,no padding: trailing spaces are not kept (comparison rule)
+char,redshift,1,n<=1024,"CHAR({min(n*4, 4096)})",exact,length in bytes: up to 4 per character
+char,redshift,2,,"VARCHAR({min(n*4, 65535)})",widened,
+char,db2,1,n<=255,CHAR({n}),exact,length in bytes in the default code set
+char,db2,2,,VARCHAR({n}),widened,
+char,teradata,1,,CHAR({n}) CHARACTER SET UNICODE,exact,
+char,hana,1,n<=2000,NCHAR({n}),exact,
+char,hana,2,,"NVARCHAR({min(n, 5000)})",widened,
+char,iceberg,1,,string,widened,no padding: trailing spaces are not kept (comparison rule)
+varchar,oracle,1,n<=4000,VARCHAR2({n} CHAR),exact,"4,000 bytes unless MAX_STRING_SIZE=EXTENDED"
+varchar,oracle,2,,CLOB,widened,
+varchar,sqlserver,1,n<=4000,NVARCHAR({n}),exact,
+varchar,sqlserver,2,,NVARCHAR(MAX),widened,
+varchar,postgresql,1,n<=10485760,VARCHAR({n}),exact,
+varchar,postgresql,2,,TEXT,widened,
+varchar,mysql,1,n<=16383,VARCHAR({n}),exact,"utf8mb4: 65,535-byte row limit shared by all columns"
+varchar,mysql,2,,LONGTEXT,widened,
+varchar,snowflake,1,,VARCHAR({n}),exact,
+varchar,databricks,1,,STRING,widened,
+varchar,bigquery,1,,STRING,widened,
+varchar,redshift,1,n<=16383,"VARCHAR({min(n*4, 65535)})",exact,length in bytes: up to 4 per character
+varchar,redshift,2,,VARCHAR(65535),lossy,"values above 65,535 bytes do not fit"
+varchar,db2,1,n<=8168,VARCHAR({n*4}),exact,length in bytes in UTF-8: up to 4 per character
+varchar,db2,2,,CLOB,widened,
+varchar,teradata,1,n<=32000,VARCHAR({n}) CHARACTER SET UNICODE,exact,
+varchar,teradata,2,,CLOB CHARACTER SET UNICODE,widened,
+varchar,hana,1,n<=5000,NVARCHAR({n}),exact,
+varchar,hana,2,,NCLOB,widened,
+varchar,iceberg,1,,string,widened,
+text,oracle,1,,CLOB,exact,
+text,sqlserver,1,,NVARCHAR(MAX),exact,
+text,postgresql,1,,TEXT,exact,
+text,mysql,1,,LONGTEXT,exact,
+text,snowflake,1,,VARCHAR,exact,16 MB per value
+text,databricks,1,,STRING,exact,
+text,bigquery,1,,STRING,exact,
+text,redshift,1,,VARCHAR(65535),lossy,"values above 65,535 bytes do not fit"
+text,db2,1,,CLOB,exact,
+text,teradata,1,,CLOB CHARACTER SET UNICODE,exact,
+text,hana,1,,NCLOB,exact,
+text,iceberg,1,,string,exact,
+binary,oracle,1,n<=2000,RAW({n}),exact,
+binary,oracle,2,,BLOB,widened,
+binary,sqlserver,1,n<=8000,VARBINARY({n}),exact,
+binary,sqlserver,2,,VARBINARY(MAX),widened,
+binary,postgresql,1,,BYTEA,widened,
+binary,mysql,1,n<=8000,VARBINARY({n}),exact,
+binary,mysql,2,,LONGBLOB,widened,
+binary,snowflake,1,,"BINARY({min(n, 8388608)})",exact,
+binary,databricks,1,,BINARY,widened,
+binary,bigquery,1,,BYTES,widened,
+binary,redshift,1,,"VARBYTE({min(n, 1024000)})",exact,
+binary,db2,1,n<=32672,VARBINARY({n}),exact,
+binary,db2,2,,BLOB,widened,
+binary,teradata,1,n<=64000,VARBYTE({n}),exact,
+binary,teradata,2,,BLOB,widened,
+binary,hana,1,n<=5000,VARBINARY({n}),exact,
+binary,hana,2,,BLOB,widened,
+binary,iceberg,1,,binary,widened,
+blob,oracle,1,,BLOB,exact,
+blob,sqlserver,1,,VARBINARY(MAX),exact,
+blob,postgresql,1,,BYTEA,exact,
+blob,mysql,1,,LONGBLOB,exact,
+blob,snowflake,1,,BINARY,lossy,8 MB per value
+blob,databricks,1,,BINARY,exact,
+blob,bigquery,1,,BYTES,exact,
+blob,redshift,1,,VARBYTE(1024000),lossy,about 1 MB per value
+blob,db2,1,,BLOB,exact,
+blob,teradata,1,,BLOB,exact,
+blob,hana,1,,BLOB,exact,
+blob,iceberg,1,,binary,exact,
+date,oracle,1,,DATE,widened,Oracle DATE also holds a time (00:00:00 here)
+date,sqlserver,1,,DATE,exact,
+date,postgresql,1,,DATE,exact,
+date,mysql,1,,DATE,exact,
+date,snowflake,1,,DATE,exact,
+date,databricks,1,,DATE,exact,
+date,bigquery,1,,DATE,exact,
+date,redshift,1,,DATE,exact,
+date,db2,1,,DATE,exact,
+date,teradata,1,,DATE,exact,
+date,hana,1,,DATE,exact,
+date,iceberg,1,,date,exact,
+time,oracle,1,,"INTERVAL DAY(0) TO SECOND({min(f, 9)})",lossy,Oracle has no TIME: stored as a duration since midnight
+time,sqlserver,1,f<=7,TIME({f}),exact,
+time,sqlserver,2,,TIME(7),lossy,fractions rounded
+time,postgresql,1,f<=6,TIME({f}),exact,
+time,postgresql,2,,TIME(6),lossy,fractions rounded
+time,mysql,1,f<=6,TIME({f}),exact,
+time,mysql,2,,TIME(6),lossy,fractions rounded
+time,snowflake,1,,"TIME({min(f, 9)})",exact,
+time,databricks,1,,STRING,lossy,Databricks has no TIME
+time,bigquery,1,f<=6,TIME,exact,
+time,bigquery,2,,TIME,lossy,microseconds only
+time,redshift,1,f<=6,TIME,exact,
+time,redshift,2,,TIME,lossy,microseconds only
+time,db2,1,f==0,TIME,exact,
+time,db2,2,,TIME,lossy,Db2 TIME holds whole seconds
+time,teradata,1,f<=6,TIME({f}),exact,
+time,teradata,2,,TIME(6),lossy,fractions rounded
+time,hana,1,f==0,TIME,exact,
+time,hana,2,,TIME,lossy,HANA TIME holds whole seconds
+time,iceberg,1,f<=6,time,exact,
+time,iceberg,2,,time,lossy,microseconds only
+timestamp,oracle,1,,"TIMESTAMP({min(f, 9)})",exact,
+timestamp,sqlserver,1,f<=7,DATETIME2({f}),exact,
+timestamp,sqlserver,2,,DATETIME2(7),lossy,fractions rounded
+timestamp,postgresql,1,f<=6,TIMESTAMP({f}),exact,
+timestamp,postgresql,2,,TIMESTAMP(6),lossy,fractions rounded
+timestamp,mysql,1,f<=6,DATETIME({f}),exact,
+timestamp,mysql,2,,DATETIME(6),lossy,fractions rounded
+timestamp,snowflake,1,,"TIMESTAMP_NTZ({min(f, 9)})",exact,
+timestamp,databricks,1,f<=6,TIMESTAMP_NTZ,exact,
+timestamp,databricks,2,,TIMESTAMP_NTZ,lossy,microseconds only
+timestamp,bigquery,1,f<=6,DATETIME,exact,
+timestamp,bigquery,2,,DATETIME,lossy,microseconds only
+timestamp,redshift,1,f<=6,TIMESTAMP,exact,
+timestamp,redshift,2,,TIMESTAMP,lossy,microseconds only
+timestamp,db2,1,,"TIMESTAMP({min(f, 12)})",exact,
+timestamp,teradata,1,f<=6,TIMESTAMP({f}),exact,
+timestamp,teradata,2,,TIMESTAMP(6),lossy,fractions rounded
+timestamp,hana,1,f<=7,TIMESTAMP,exact,
+timestamp,hana,2,,TIMESTAMP,lossy,100 ns only
+timestamp,iceberg,1,f<=6,timestamp,exact,
+timestamp,iceberg,2,,timestamp,lossy,microseconds only
+timestamptz,oracle,1,,"TIMESTAMP({min(f, 9)}) WITH TIME ZONE",exact,
+timestamptz,sqlserver,1,,"DATETIMEOFFSET({min(f, 7)})",exact,
+timestamptz,postgresql,1,,"TIMESTAMPTZ({min(f, 6)})",exact,"stored as UTC: the instant is kept, the original offset is not"
+timestamptz,mysql,1,,"DATETIME({min(f, 6)})",lossy,"stored as UTC: the instant is kept, the original offset is not (MySQL TIMESTAMP stops in 2038)"
+timestamptz,snowflake,1,,"TIMESTAMP_TZ({min(f, 9)})",exact,
+timestamptz,databricks,1,,TIMESTAMP,exact,"stored as UTC: the instant is kept, the original offset is not"
+timestamptz,bigquery,1,,TIMESTAMP,exact,"stored as UTC: the instant is kept, the original offset is not"
+timestamptz,redshift,1,,TIMESTAMPTZ,exact,"stored as UTC: the instant is kept, the original offset is not"
+timestamptz,db2,1,,"TIMESTAMP({min(f, 12)})",lossy,"stored as UTC: the instant is kept, the original offset is not (no zone type on Db2 LUW)"
+timestamptz,teradata,1,,"TIMESTAMP({min(f, 6)}) WITH TIME ZONE",exact,
+timestamptz,hana,1,,TIMESTAMP,lossy,"stored as UTC: the instant is kept, the original offset is not (no zone type)"
+timestamptz,iceberg,1,,timestamptz,exact,"stored as UTC: the instant is kept, the original offset is not"
+interval,oracle,1,,INTERVAL DAY(9) TO SECOND(6),exact,day-to-second intervals
+interval,sqlserver,1,,BIGINT,lossy,kept as microseconds
+interval,postgresql,1,,INTERVAL,exact,
+interval,mysql,1,,BIGINT,lossy,kept as microseconds
+interval,snowflake,1,,"NUMBER(19,0)",lossy,kept as microseconds
+interval,databricks,1,,INTERVAL DAY TO SECOND,exact,
+interval,bigquery,1,,INTERVAL,exact,
+interval,redshift,1,,INTERVAL DAY TO SECOND,exact,(verify)
+interval,db2,1,,BIGINT,lossy,kept as microseconds
+interval,teradata,1,,INTERVAL DAY(4) TO SECOND(6),exact,
+interval,hana,1,,BIGINT,lossy,kept as microseconds
+interval,iceberg,1,,long,lossy,kept as microseconds
+uuid,oracle,1,,RAW(16),exact,
+uuid,sqlserver,1,,UNIQUEIDENTIFIER,exact,its own sort order (comparison rule)
+uuid,postgresql,1,,UUID,exact,
+uuid,mysql,1,,CHAR(36),widened,text form of the identifier
+uuid,snowflake,1,,VARCHAR(36),widened,text form of the identifier
+uuid,databricks,1,,STRING,widened,text form of the identifier
+uuid,bigquery,1,,STRING,widened,text form of the identifier
+uuid,redshift,1,,CHAR(36),widened,text form of the identifier
+uuid,db2,1,,CHAR(36),widened,text form of the identifier
+uuid,teradata,1,,CHAR(36),widened,text form of the identifier
+uuid,hana,1,,NVARCHAR(36),widened,text form of the identifier
+uuid,iceberg,1,,uuid,exact,
+json,oracle,1,,CLOB,widened,kept as JSON text; JSON type from 21c
+json,sqlserver,1,,NVARCHAR(MAX),widened,kept as JSON text
+json,postgresql,1,,JSONB,exact,
+json,mysql,1,,JSON,exact,
+json,snowflake,1,,VARIANT,exact,
+json,databricks,1,,STRING,widened,kept as JSON text
+json,bigquery,1,,JSON,exact,
+json,redshift,1,,SUPER,exact,
+json,db2,1,,CLOB,widened,kept as JSON text
+json,teradata,1,,JSON,exact,
+json,hana,1,,NCLOB,widened,kept as JSON text
+json,iceberg,1,,string,widened,kept as JSON text
+xml,oracle,1,,XMLTYPE,exact,
+xml,sqlserver,1,,XML,exact,
+xml,postgresql,1,,XML,exact,
+xml,mysql,1,,LONGTEXT,widened,kept as text
+xml,snowflake,1,,VARCHAR,widened,kept as text
+xml,databricks,1,,STRING,widened,kept as text
+xml,bigquery,1,,STRING,widened,kept as text
+xml,redshift,1,,VARCHAR(65535),lossy,"values above 65,535 bytes do not fit"
+xml,db2,1,,XML,exact,
+xml,teradata,1,,XML,exact,
+xml,hana,1,,NCLOB,widened,kept as text
+xml,iceberg,1,,string,widened,kept as text
+array,oracle,1,,CLOB,lossy,kept as a JSON array: the element type is not enforced
+array,sqlserver,1,,NVARCHAR(MAX),lossy,kept as a JSON array: the element type is not enforced
+array,postgresql,1,,JSONB,lossy,kept as a JSON array: the element type is not enforced (a typed array needs the element type)
+array,mysql,1,,JSON,lossy,kept as a JSON array: the element type is not enforced
+array,snowflake,1,,ARRAY,exact,
+array,databricks,1,,ARRAY<STRING>,lossy,elements as text
+array,bigquery,1,,JSON,lossy,kept as a JSON array: the element type is not enforced
+array,redshift,1,,SUPER,exact,
+array,db2,1,,CLOB,lossy,kept as a JSON array: the element type is not enforced
+array,teradata,1,,JSON,lossy,kept as a JSON array: the element type is not enforced
+array,hana,1,,NCLOB,lossy,kept as a JSON array: the element type is not enforced
+array,iceberg,1,,string,lossy,kept as a JSON array: the element type is not enforced
+struct,oracle,1,,CLOB,lossy,kept as a JSON object
+struct,sqlserver,1,,NVARCHAR(MAX),lossy,kept as a JSON object
+struct,postgresql,1,,JSONB,lossy,kept as a JSON object
+struct,mysql,1,,JSON,lossy,kept as a JSON object
+struct,snowflake,1,,OBJECT,exact,
+struct,databricks,1,,STRING,lossy,kept as a JSON object
+struct,bigquery,1,,JSON,lossy,kept as a JSON object
+struct,redshift,1,,SUPER,exact,
+struct,db2,1,,CLOB,lossy,kept as a JSON object
+struct,teradata,1,,JSON,lossy,kept as a JSON object
+struct,hana,1,,NCLOB,lossy,kept as a JSON object
+struct,iceberg,1,,string,lossy,kept as a JSON object
+geometry,oracle,1,,SDO_GEOMETRY,exact,
+geometry,sqlserver,1,,GEOMETRY,exact,
+geometry,postgresql,1,,GEOMETRY,exact,needs the PostGIS extension
+geometry,mysql,1,,GEOMETRY,exact,
+geometry,snowflake,1,,GEOMETRY,exact,
+geometry,databricks,1,,STRING,lossy,kept as WKT text
+geometry,bigquery,1,,GEOGRAPHY,lossy,round-earth only
+geometry,redshift,1,,GEOMETRY,exact,
+geometry,db2,1,,DB2GSE.ST_GEOMETRY,exact,Spatial Extender
+geometry,teradata,1,,ST_GEOMETRY,exact,
+geometry,hana,1,,ST_GEOMETRY,exact,
+geometry,iceberg,1,,binary,lossy,kept as WKB
+bit,oracle,1,,RAW({(n+7)//8}),widened,bits packed in bytes
+bit,sqlserver,1,,VARBINARY({(n+7)//8}),widened,bits packed in bytes
+bit,postgresql,1,,BIT({n}),exact,
+bit,mysql,1,n<=64,BIT({n}),exact,
+bit,mysql,2,,VARBINARY({(n+7)//8}),widened,bits packed in bytes
+bit,snowflake,1,,BINARY({(n+7)//8}),widened,bits packed in bytes
+bit,databricks,1,,BINARY,widened,bits packed in bytes
+bit,bigquery,1,,BYTES,widened,bits packed in bytes
+bit,redshift,1,,VARBYTE({(n+7)//8}),widened,bits packed in bytes
+bit,db2,1,,VARBINARY({(n+7)//8}),widened,bits packed in bytes
+bit,teradata,1,,VARBYTE({(n+7)//8}),widened,bits packed in bytes
+bit,hana,1,,VARBINARY({(n+7)//8}),widened,bits packed in bytes
+bit,iceberg,1,,binary,widened,bits packed in bytes
+network,oracle,1,,VARCHAR2(45),widened,text form (45 fits IPv6)
+network,sqlserver,1,,VARCHAR(45),widened,text form (45 fits IPv6)
+network,postgresql,1,,INET,exact,
+network,mysql,1,,VARCHAR(45),widened,text form (45 fits IPv6)
+network,snowflake,1,,VARCHAR(45),widened,text form (45 fits IPv6)
+network,databricks,1,,STRING,widened,text form
+network,bigquery,1,,STRING,widened,text form
+network,redshift,1,,VARCHAR(45),widened,text form (45 fits IPv6)
+network,db2,1,,VARCHAR(45),widened,text form (45 fits IPv6)
+network,teradata,1,,VARCHAR(45),widened,text form (45 fits IPv6)
+network,hana,1,,NVARCHAR(45),widened,text form
+network,iceberg,1,,string,widened,text form

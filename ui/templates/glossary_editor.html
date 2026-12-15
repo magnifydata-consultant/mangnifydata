@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Business glossary</h1>
+  <div class="sub">Your signed-off business terms. Add the words your people actually use as synonyms -- e.g. "salary"
+  for a pay rate, "people" for employees -- and questions using them are answered straight away (no re-run). Every
+  change is recorded with who and when.</div></div>
+</div>
+{{ notice(message) }}
+{{ notice(error, 'error', 'Not done: ') }}
+<div class="panel">
+  <form method="get" action="/glossary-editor" style="display:flex;gap:8px;">
+    <input name="q" value="{{ q }}" placeholder="search a term or synonym (e.g. pay, employee, gender)" style="flex:1;">
+    <button type="submit">Search</button>{% if q %} <a href="/glossary-editor">show all</a>{% endif %}
+  </form>
+</div>
+<div class="panel">
+  <h2>Terms ({{ terms|length }})</h2>
+  <table class="table">
+    <tr><th>Term</th><th>Definition</th><th>Synonyms (comma-separated)</th><th><span class="sr-only">Actions</span></th></tr>
+    {% for t in terms %}
+    <tr><form method="post" action="/glossary-editor/{{ t.glossary_id }}?q={{ q }}">
+      <td><strong>{{ t.term }}</strong><br><span class="label">{{ t.links or 'not linked' }}</span></td>
+      <td><textarea aria-label="Definition of {{ t.term }}" name="definition" rows="2" style="width:100%;">{{ t.definition or '' }}</textarea></td>
+      <td><input aria-label="Synonyms of {{ t.term }}" name="synonyms" value="{{ t.synonyms or '' }}" style="width:100%;"></td>
+      <td><button type="submit">Save</button></td>
+    </form></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="panel">
+  <h2>Add a term</h2>
+  <form method="post" action="/glossary-editor/add" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    {# (UX-05): visible captions instead of placeholder-only fields; required ones marked #}
+    <label class="field">Term<span class="req" aria-hidden="true">*</span><input name="term" placeholder="e.g. Gender" required></label>
+    <label class="field">Synonyms<input name="synonyms" placeholder="e.g. male, female, men, women"></label>
+    <label class="field" style="grid-column:1 / 3;">Definition<span class="req" aria-hidden="true">*</span><textarea name="definition" rows="2" placeholder="one plain sentence, at least 20 characters" required></textarea></label>
+    <label class="field">Connection<span class="req" aria-hidden="true">*</span><select name="connection_id" required>{% for c in connections %}<option value="{{ c.connection_id }}">{{ c.connection_name }}</option>{% endfor %}</select></label>
+    <div style="display:flex;gap:8px;"><label class="field" style="flex:1;">Table<span class="req" aria-hidden="true">*</span><input name="table" placeholder="e.g. employee" required></label><label class="field" style="flex:1;">Column<input name="column" placeholder="optional, e.g. gender"></label></div>
+    <div><button type="submit">Add term</button></div>
+  </form>
+</div>
+{% endblock %}

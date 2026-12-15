@@ -1,0 +1,2 @@
+-- query: check_constraints
+-- not supported: Delta CHECK constraints are table properties, not listed in the information schema

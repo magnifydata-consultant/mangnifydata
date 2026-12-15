@@ -1,0 +1,8 @@
+-- query: views
+-- params: schemas
+-- OBJECT_DEFINITION, not VIEW_DEFINITION (which stops at 4,000 characters).
+SELECT v.TABLE_SCHEMA AS schema_name, v.TABLE_NAME AS view_name,
+       OBJECT_DEFINITION(OBJECT_ID(QUOTENAME(v.TABLE_SCHEMA) + '.' + QUOTENAME(v.TABLE_NAME))) AS definition
+FROM INFORMATION_SCHEMA.VIEWS v
+WHERE v.TABLE_SCHEMA IN :schemas
+ORDER BY v.TABLE_SCHEMA, v.TABLE_NAME

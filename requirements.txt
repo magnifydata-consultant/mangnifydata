@@ -1,0 +1,51 @@
+SQLAlchemy>=2.0,<3.0
+psycopg2-binary>=2.9,<3.0
+python-dotenv>=1.0,<2.0
+pandas>=2.0,<3.0
+# (Phase 1 QA): CVE-2026-25087 (use after free reading Arrow IPC files) is fixed in 23.0.1;
+# deltalake 1.6's Arrow features already asked for >=21. 23.0.1 checked: pip check clean, pip-audit clean, both suites.
+pyarrow>=23.0.1,<24.0
+pyiceberg[sql-postgres]>=0.7,<1.0
+duckdb>=1.0,<2.0
+sqlglot>=25.0,<31.0
+
+# MySQL support -- verified end-to-end against a real
+# MySQL 8.0 server: discovery, chunked ingestion, merge/upsert, and
+# SQL-pushdown profiling. SQL Server goes through pyodbc (below) and
+# Oracle through oracledb (requirements-added.txt); both logged in
+# against stand-ins on the user's machine. Every library an offered
+# connection needs is checked against THESE FILES by
+# tests/test_419_drivers_from_requirements.py.
+PyMySQL>=1.1,<2.0
+cryptography
+
+# Bulk review Excel export/import (review_template.py)
+# -- a real, previously-missing dependency, not caught when was
+# built because it was verified against the interpreter's already-
+# installed packages, not a clean install from this file.
+openpyxl>=3.1,<4.0
+
+# Facts-first embedding token budgeting -- real, accurate
+# token counts for the 8,192-per-input / 300k-per-request OpenAI limits.
+# embedding_budget.py falls back to a conservative chars/2 estimate if this
+# package's encoding file can't be fetched at runtime (see Dockerfile note);
+# either way, install it so the accurate path is available when network
+# egress allows the one-time encoding download.
+tiktoken>=0.7,<1.0
+reportlab>=4.0  # tools/generate_tech_reference.py
+# remote file locations (SFTP, S3, Azure Blob / Data Lake, GCS)
+paramiko>=3.4,<6.0
+boto3>=1.34,<2.0
+azure-storage-blob>=12.19,<13.0
+azure-identity>=1.15,<2.0
+google-cloud-storage>=2.14,<4.0
+# cloud data platforms, each through its vendor's own driver (no SQLAlchemy dialect: they lag 2.1)
+snowflake-connector-python>=3.6,<5.0
+databricks-sql-connector>=3.0,<5.0
+pyodbc>=5.0,<6.0   # Fabric -- also needs Microsoft ODBC Driver 18 in the image; without it: "driver not installed"
+# SaaS apps through OData (HTTP)
+requests>=2.31,<3.0
+# Avro, Delta and old Excel (.xls) files
+fastavro>=1.9,<2.0
+deltalake>=0.18,<2.0
+xlrd>=2.0,<3.0

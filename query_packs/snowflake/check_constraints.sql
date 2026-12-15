@@ -1,0 +1,2 @@
+-- query: check_constraints
+-- not supported: Snowflake has no check constraints

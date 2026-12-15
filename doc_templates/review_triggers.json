@@ -1,0 +1,187 @@
+{
+ "_about": "DECISIONS.md #491 (#476 clarification 3): which recorded changes make a customer's answer due for review BEFORE its 12 months -- a source schema change (schema_audit_log, of the question's connection, or of any connection for a workspace-wide question) or a change to the connection's configuration (connection_metadata.updated_at). A newer answer always supersedes. Topics not listed are reviewed only after 12 months. Data, reviewable; a change is recorded with its reason.",
+ "version": "1.11",
+ "topics": {
+  "model.subject_areas": [
+   "schema_change"
+  ],
+  "mapping.landing_names_types": [
+   "schema_change"
+  ],
+  "relationships.value_matched_joins": [
+   "schema_change"
+  ],
+  "contracts.unlisted_allowed_values": [
+   "schema_change"
+  ],
+  "contracts.delivery_commitments": [
+   "schema_change"
+  ],
+  "contracts.consumers_and_signoff": [
+   "schema_change"
+  ],
+  "privacy.suggested_personal_data": [
+   "schema_change"
+  ],
+  "classification.unclassified_tables": [
+   "schema_change"
+  ],
+  "ownership.table_owners": [
+   "schema_change"
+  ],
+  "ownership.table_stewards": [
+   "schema_change"
+  ],
+  "quality.suggested_rules": [
+   "schema_change"
+  ],
+  "security.certificate_verification": [
+   "connection_change"
+  ],
+  "security.unencrypted_stored_login": [
+   "connection_change"
+  ],
+  "security.read_only_access_review": [
+   "connection_change"
+  ],
+  "security.encryption_at_rest_keys": [
+   "connection_change"
+  ],
+  "dictionary.missing_meanings": [
+   "schema_change"
+  ],
+  "inventory.business_domains": [
+   "schema_change"
+  ],
+  "inventory.criticality": [
+   "schema_change"
+  ],
+  "classification.suggested_columns": [
+   "schema_change"
+  ],
+  "classification.personal_data_public": [
+   "schema_change"
+  ],
+  "classification.unknown_levels": [
+   "schema_change"
+  ],
+  "classification.personal_data_unmasked": [
+   "schema_change"
+  ],
+  "privacy.encryption_off": [
+   "schema_change"
+  ],
+  "quality.rule_owners": [
+   "schema_change"
+  ],
+  "reference.code_list_owners": [
+   "schema_change"
+  ],
+  "reference.missing_meanings": [
+   "schema_change"
+  ],
+  "ai.sensitive_approvals": [
+   "schema_change"
+  ],
+  "ai.unattributed_approvals": [
+   "schema_change"
+  ],
+  "lineage.unresolved_views": [
+   "schema_change"
+  ],
+  "master.confirm_candidates": [
+   "schema_change"
+  ],
+  "master.owners": [
+   "schema_change"
+  ],
+  "master.missing_keys": [
+   "schema_change"
+  ],
+  "issues.owners": [
+   "schema_change"
+  ],
+  "issues.triage": [
+   "schema_change"
+  ]
+ },
+ "change_log": [
+  {
+   "version": "1.1",
+   "date": "2026-10-19",
+   "decision": "#493",
+   "change": "added dictionary.missing_meanings (DOC-022 Q-001) with schema_change",
+   "reason": "a new or changed column can make a recorded meaning wrong or leave a new column without one"
+  },
+  {
+   "version": "1.2",
+   "date": "2026-10-19",
+   "decision": "#494",
+   "change": "added inventory.business_domains and inventory.criticality (DOC-023 Q-003, Q-004) with schema_change",
+   "reason": "a new or changed table is an asset whose domain and criticality have not been decided"
+  },
+  {
+   "version": "1.3",
+   "date": "2026-10-19",
+   "decision": "#496",
+   "change": "added classification.suggested_columns (SAR-13 Q-010, DOC-022 Q-005) with schema_change",
+   "reason": "a new or changed column gets a suggested classification that a person has not confirmed"
+  },
+  {
+   "version": "1.4",
+   "date": "2026-10-19",
+   "decision": "#499",
+   "change": "added classification.personal_data_public and classification.unknown_levels (DOC-053 Q-004, Q-005) with schema_change",
+   "reason": "a new or changed column can hold personal data or carry a class value that masking ranks as Public"
+  },
+  {
+   "version": "1.5",
+   "date": "2026-10-19",
+   "decision": "#501",
+   "change": "added classification.personal_data_unmasked and privacy.encryption_off (DOC-043 Q-002, Q-003) with schema_change",
+   "reason": "a new or changed column can hold personal data that every role sees, or lose its encryption"
+  },
+  {
+   "version": "1.6",
+   "date": "2026-10-19",
+   "decision": "#502",
+   "change": "added quality.rule_owners (DOC-035 Q-002) with schema_change",
+   "reason": "a new or changed column brings new suggested rules without an owner"
+  },
+  {
+   "version": "1.7",
+   "date": "2026-10-19",
+   "decision": "#505",
+   "change": "added reference.code_list_owners and reference.missing_meanings (DOC-078 Q-001, Q-002) with schema_change",
+   "reason": "a new or changed column can bring a new code list or new codes"
+  },
+  {
+   "version": "1.8",
+   "date": "2026-10-19",
+   "decision": "#510",
+   "change": "added ai.sensitive_approvals and ai.unattributed_approvals (DOC-085 Q-001, Q-002) with schema_change",
+   "reason": "a new or changed column can be approved for AI use or change what it holds"
+  },
+  {
+   "version": "1.9",
+   "date": "2026-10-19",
+   "decision": "#512",
+   "change": "added lineage.unresolved_views (DOC-032 Q-001) with schema_change",
+   "reason": "a new or changed view can read different tables"
+  },
+  {
+   "version": "1.10",
+   "date": "2026-10-19",
+   "decision": "#513",
+   "change": "added master.confirm_candidates, master.owners and master.missing_keys (DOC-077 Q-001..Q-003) with schema_change",
+   "reason": "a new or changed table or key can create or remove a master data candidate"
+  },
+  {
+   "version": "1.11",
+   "date": "2026-10-19",
+   "decision": "#515",
+   "change": "added issues.owners and issues.triage (DOC-038 Q-001, Q-003) with schema_change",
+   "reason": "a new or changed column brings new rules and findings into the log"
+  }
+ ]
+}

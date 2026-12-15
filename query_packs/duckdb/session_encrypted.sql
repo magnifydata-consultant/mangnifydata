@@ -1,0 +1,2 @@
+-- query: session_encrypted
+-- not supported: a local DuckDB file has no network connection to encrypt; MotherDuck is always HTTPS

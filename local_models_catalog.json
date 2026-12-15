@@ -1,0 +1,22 @@
+{
+ "about": "DECISIONS.md #537 (#533): open-source models MagnifyData can run on this machine through Ollama. Openly licensed only (Apache 2.0 or MIT). Licences checked on the web on 2026-10-21; a model with any other licence (Gemma terms, Meta's Llama community licence ...) is not listed. memory_gb and download_gb are APPROXIMATE (Ollama's default 4-bit versions) -- the download shows the real size. A model is 'recommended' only after it has been MEASURED on this installation (build 7); until then it says 'not yet measured'.",
+ "licence_checked": "2026-10-21",
+ "roles": {
+  "consultant": "Understanding sources, the vocabulary and the questions -- long answers, careful reasoning",
+  "answers": "Ask: writing the query for a question",
+  "search": "Search (embeddings): finding the tables, columns and facts a question is about"
+ },
+ "models": [
+  {"tag": "qwen3:1.7b", "name": "Qwen3 1.7B", "family": "Qwen3", "licence": "Apache-2.0", "roles": ["answers"], "memory_gb": 2.5, "download_gb": 1.4, "note": "The smallest that can write a query; weak on joins"},
+  {"tag": "qwen3:4b", "name": "Qwen3 4B", "family": "Qwen3", "licence": "Apache-2.0", "roles": ["answers", "consultant"], "memory_gb": 4.0, "download_gb": 2.6, "note": ""},
+  {"tag": "phi4-mini", "name": "Phi-4-mini 3.8B", "family": "Phi-4", "licence": "MIT", "roles": ["answers", "consultant"], "memory_gb": 4.0, "download_gb": 2.5, "note": ""},
+  {"tag": "qwen3:8b", "name": "Qwen3 8B", "family": "Qwen3", "licence": "Apache-2.0", "roles": ["answers", "consultant"], "memory_gb": 6.5, "download_gb": 5.2, "note": ""},
+  {"tag": "qwen2.5-coder:7b", "name": "Qwen2.5-Coder 7B", "family": "Qwen2.5-Coder", "licence": "Apache-2.0", "roles": ["answers"], "memory_gb": 6.0, "download_gb": 4.7, "note": "Made for code and SQL"},
+  {"tag": "qwen3:14b", "name": "Qwen3 14B", "family": "Qwen3", "licence": "Apache-2.0", "roles": ["answers", "consultant"], "memory_gb": 11.0, "download_gb": 9.3, "note": ""},
+  {"tag": "gpt-oss:20b", "name": "gpt-oss 20B", "family": "gpt-oss", "licence": "Apache-2.0", "roles": ["consultant", "answers"], "memory_gb": 16.0, "download_gb": 14.0, "note": "A reasoning model"},
+  {"tag": "mistral-small3.1:24b", "name": "Mistral Small 3.1 24B", "family": "Mistral Small", "licence": "Apache-2.0", "roles": ["consultant", "answers"], "memory_gb": 18.0, "download_gb": 15.0, "note": ""},
+  {"tag": "nomic-embed-text", "name": "Nomic Embed Text", "family": "Nomic Embed", "licence": "Apache-2.0", "roles": ["search"], "memory_gb": 0.6, "download_gb": 0.3, "dimensions": 768, "note": ""},
+  {"tag": "mxbai-embed-large", "name": "mxbai-embed-large", "family": "mxbai", "licence": "Apache-2.0", "roles": ["search"], "memory_gb": 1.2, "download_gb": 0.7, "dimensions": 1024, "note": ""},
+  {"tag": "bge-m3", "name": "BGE-M3", "family": "BGE", "licence": "MIT", "roles": ["search"], "memory_gb": 2.0, "download_gb": 1.2, "dimensions": 1024, "note": "Many languages"}
+ ]
+}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Business understanding</h1>
+  <div class="sub">What the consultant ({{ settings.model }}, {{ settings.reasoning_effort }} reasoning) concluded about each
+  connection before naming any column: the business, its main entities, how they relate, and the measures and
+  dimensions that matter. Read-only &mdash; nothing here changes your glossary, metrics or facts yet.
+  An administrator starts it from Run Implementation or the command line (see the command-line guide).</div></div>
+</div>
+
+{{ notice(message) }}
+{{ notice(error, 'error', 'Not recorded: ') }}
+
+{% for it in items %}
+{% set r = it.run %}
+<section class="panel">
+  <h2 style="margin-top:0;">{{ it.connection.connection_name }}</h2>
+  {% if it.open_questions %}
+  <div style="border:1px solid var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+    <h3 style="font-size:14px;margin:0 0 6px 0;">The consultant's questions for you ({{ it.open_questions|length }})</h3>
+    <div class="label" style="font-size:11.5px;margin-bottom:8px;">The data can't settle these. Your answers are treated as facts from here on.
+      The implementation run waits until they're answered.</div>
+    {% for q in it.open_questions %}
+    <form method="post" action="/consultant/questions/{{ q.question_id }}" id="q-{{ q.question_id }}"
+          style="border-top:1px solid var(--line, #ddd);padding:8px 0;">
+      <div style="font-size:13px;"><strong>{{ q.question }}</strong></div>
+      <div class="label" style="font-size:11.5px;">About: <span class="mono">{{ q.subject or 'the whole connection' }}</span> &middot; {{ q.topic }}
+        &middot; Why it matters: {{ q.why }}</div>
+      {% for o in q.options %}{% set key = 'ABCD'[loop.index0] %}
+      <label style="display:block;font-size:12.5px;margin-top:3px;"><input type="radio" name="choice" value="{{ key }}"
+        {% if q.best_guess == key %}checked{% endif %}> {{ key }}: {{ o }}{% if q.best_guess == key %} <span class="label">(consultant's best guess)</span>{% endif %}</label>
+      {% endfor %}
+      {% if q.best_guess and q.best_guess|length > 1 %}<div class="label" style="font-size:11.5px;">Consultant's best guess: {{ q.best_guess }}</div>{% endif %}
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+        <input type="text" name="free_text" placeholder="…or answer in your own words" style="flex:1;min-width:200px;">
+        <button type="submit" class="btn">Save answer</button>
+        {% if q.best_guess %}<button type="submit" name="dont_know" value="1" class="btn" title="Keep the consultant's best guess, marked as not confirmed">Don't know</button>{% endif %}
+      </div>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if it.answers %}
+  <details style="margin-bottom:10px;"><summary class="label" style="cursor:pointer;">{{ it.answers|length }} answer(s) from the business</summary>
+    {% for a in it.answers %}<div style="font-size:12px;margin:4px 0;"><span class="mono label">{{ a.subject or 'connection' }}</span>
+      {{ a.question }} &rarr; <strong>{{ a.answer_text }}</strong>
+      {% if a.status == 'assumed' %}<span class="label">(assumed, not confirmed)</span>{% else %}<span class="label">({{ a.answered_by|mdc }})</span>{% endif %}</div>{% endfor %}
+  </details>
+  {% endif %}
+  {% if not r %}
+    <div class="label">Not analysed yet.</div>
+  {% else %}
+    <div class="label" style="font-size:11.5px;margin-bottom:8px;">
+      {{ r.n_tables }} tables &middot; {{ r.n_columns }} columns &middot; dossier {{ '{:,}'.format(r.dossier_tokens or 0) }} tokens &middot;
+      real values for {{ r.dossier.get('values_columns', 0) }} of {{ r.n_columns }} columns &middot;
+      {{ r.model }} ({{ r.reasoning_effort }}) &middot; {{ r.created_at.strftime('%Y-%m-%d %H:%M') }}
+      {% if r.tokens %}&middot; {{ '{:,}'.format(r.tokens) }} tokens used{% endif %}{% if r.cost_usd %} &middot; ${{ '%.4f'|format(r.cost_usd) }}{% endif %}
+    </div>
+    {% if r.status == 'failed' %}
+      <div class="notice notice-error" role="alert"><strong>Not understood yet.</strong> What to fix: {{ r.error }}</div>
+    {% elif r.status == 'ok' %}
+      {% set bm = r.business_model %}
+      <h3 style="font-size:15px;margin:6px 0;">{{ bm.domain }}</h3>
+      <p style="font-size:13px;">{{ bm.summary|mdc }}</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;">
+        <div>
+          <h3 style="font-size:13px;">Entities</h3>
+          {% for e in bm.entities %}
+          <div style="margin-bottom:8px;"><strong>{{ e.name }}</strong>{% if e.confidence is not none %} <span class="label">({{ (e.confidence*100)|round|int }}%)</span>{% endif %}{% if e.added_from_relationship %} <span class="label">(named only in a relationship)</span>{% endif %}
+            <div style="font-size:12px;">{{ e.description }}</div>
+            <div class="mono label" style="font-size:11px;">{{ e.tables|join(', ') }}{% if e.cross_connection %} <span class="label">(uses another connection)</span>{% endif %}</div></div>
+          {% endfor %}
+        </div>
+        <div>
+          <h3 style="font-size:13px;">How they relate</h3>
+          {% for rel in bm.relationships %}<div style="font-size:12px;margin-bottom:4px;"><strong>{{ rel.from_entity }}</strong> &rarr; <strong>{{ rel.to_entity }}</strong>: {{ rel.meaning }}</div>
+          {% else %}<div class="label">none stated</div>{% endfor %}
+          <h3 style="font-size:13px;margin-top:12px;">Key measures</h3>
+          {% for m in bm.key_measures %}<div style="font-size:12px;">{{ m.name }} <span class="mono label">{{ m.aggregation or '?' }}({{ m.column or m.expression }})</span></div>{% else %}<div class="label">none</div>{% endfor %}
+          <h3 style="font-size:13px;margin-top:12px;">Key dimensions</h3>
+          {% for m in bm.key_dimensions %}<div style="font-size:12px;">{{ m.name }} <span class="mono label">{{ m.column }}</span></div>{% else %}<div class="label">none</div>{% endfor %}
+        </div>
+      </div>
+      {% for key, title in [('headline_questions', 'Questions people will likely ask'), ('uncertainties', 'What it could not tell'), ('data_notes', 'Data notes')] %}
+        {% if bm.get(key) %}<h3 style="font-size:13px;margin-top:10px;">{{ title }}</h3>
+        {% for x in bm[key] %}<div style="font-size:12px;">&bull; {{ x }}</div>{% endfor %}{% endif %}
+      {% endfor %}
+      {% set md = (r.validation or {}).get('master_data') %}
+      {% if md and (md.shown or md.withheld) %}
+      <details style="margin-top:10px;"><summary class="label" style="cursor:pointer;">Master data it looked at
+        ({{ md.shown|length }} table(s) shown{% if md.withheld %}, {{ md.withheld|length }} not shown{% endif %}; second look: {{ r.validation.second_look }})</summary>
+        {% for e in md.shown %}<div style="font-size:12px;"><span class="mono">{{ e.table }}</span>: {{ e.example_rows }} example row(s){% if e.label_column %}, {{ e.labels }}{% if not e.labels_complete %}+{% endif %} {{ e.label_column }} value(s){% endif %}{% if e.columns_withheld %} &middot; {{ e.columns_withheld }} column(s) withheld by data governance{% endif %}</div>{% endfor %}
+        {% for w in md.withheld %}<div style="font-size:12px;"><span class="mono">{{ w.table }}</span>: not shown &mdash; {{ w.reason }}</div>{% endfor %}
+      </details>
+      {% endif %}
+      {% if r.validation and r.validation.dropped %}
+      <details style="margin-top:10px;"><summary class="label" style="cursor:pointer;">{{ r.validation.dropped|length }} reference(s) dropped by validation (named something that does not exist)</summary>
+        {% for x in r.validation.dropped %}<div class="mono" style="font-size:11px;">{{ x }}</div>{% endfor %}</details>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</section>
+{% else %}
+<section class="panel"><div class="label">No active source connections.</div></section>
+{% endfor %}
+{% endblock %}

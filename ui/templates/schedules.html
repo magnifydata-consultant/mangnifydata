@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+{# one scheduler: landing then layers in dependency order, in the workspace's own time zone #}
+<div class="top">
+  <div><h1>Schedules</h1><div class="sub">Sources land on a clock; the layers run after what they read. A failure is retried three times, then the schedule stops and waits for a person -- only what depends on it is skipped. Times are in the workspace's time zone.</div></div>
+</div>
+
+{{ notice(message) }}
+
+{% if alerts %}
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Open alerts</h2>
+  {% for al in alerts %}
+  <div style="border-top:1px solid var(--line);padding:6px 0;"><b>{{ al.subject }}</b> <span class="label">{{ al.created_at }} &middot; e-mail: {{ al.email_status }}</span>
+    <div class="label" style="white-space:pre-wrap;">{{ al.body }}</div>
+    {% if is_admin %}<form method="post" action="/schedules/alerts/{{ al.alert_id }}/ack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Acknowledge</button></form>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Time zone: {{ zone }}</h2>
+  {% if is_admin %}
+  <form method="post" action="/schedules/time-zone" style="display:flex;gap:6px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="time_zone" value="{{ zone }}" placeholder="e.g. Asia/Karachi"><button type="submit" class="pill-btn">Set the time zone</button></form>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Schedules</h2>
+  <table class="table"><thead><tr><th>What</th><th>When</th><th>Next run</th><th>State</th><th>Last</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+  {% for s in schedules %}
+  <tr><td>{{ 'Land ' ~ s.connection_id ~ ', then the layers' if s.kind == 'landing' else 'The layers' }}</td>
+    <td class="mono">{{ s.spec }}</td><td>{{ s.next_local }}</td>
+    <td>{% if s.paused %}paused{% elif s.stopped_reason %}<span class="badge badge-internal">stopped -- waits for you</span><div class="label">{{ s.stopped_reason }}</div>{% else %}on{% endif %}</td>
+    <td>{{ s.last_status or '-' }} <span class="label">{{ s.last_local }}</span></td>
+    <td>{% if is_admin %}<div style="display:flex;gap:4px;">
+      <form method="post" action="/schedules/{{ s.schedule_id }}/run-now"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Run now</button></form>
+      {% if s.paused or s.stopped_reason %}<form method="post" action="/schedules/{{ s.schedule_id }}/resume"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Resume</button></form>
+      {% else %}<form method="post" action="/schedules/{{ s.schedule_id }}/pause"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Pause</button></form>{% endif %}
+    </div>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="label">No schedules yet.</td></tr>{% endfor %}
+  </tbody></table>
+  {% if is_admin %}
+  <form method="post" action="/schedules" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <select name="kind" aria-label="What the schedule runs"><option value="layers">run the layers</option><option value="landing">land a connection, then the layers</option></select>
+    <select name="connection_id" aria-label="Connection (for landing)"><option value="">(connection -- for landing)</option>{% for c in connections %}<option value="{{ c.connection_id }}">{{ c.connection_name }}</option>{% endfor %}</select>
+    <input type="text" name="spec" placeholder="daily 02:00 / every hour / every 6 hours / weekly mon 02:00">
+    <button type="submit" class="pill-btn">Create</button></form>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Freshness targets</h2>
+  <div class="label">A table must be rebuilt within its target; a missed target alerts the administrators (in the app and by e-mail).</div>
+  <table class="table"><thead><tr><th>Table</th><th>Last built</th><th>Target</th></tr></thead><tbody>
+  {% for f in fresh %}
+  <tr><td class="mono">{{ f.table }}</td><td>{{ f.last_local }}</td>
+    <td>{% if is_admin %}<form method="post" action="/schedules/freshness/{{ f.query_id }}" style="display:flex;gap:4px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="text" name="hours" value="{{ f.freshness_hours or '' }}" placeholder="hours" style="width:70px;"><button type="submit" class="pill-btn">Set</button></form>
+      {% else %}{{ f.freshness_hours ~ ' hours' if f.freshness_hours else 'none' }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3" class="label">No approved layer tables yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+<div class="panel">
+  <h2 class="as-h3" style="margin-top:0;">Recent runs</h2>
+  {% for r in runs %}
+  <div style="border-top:1px solid var(--line);padding:6px 0;">{{ r.status|status }} <span class="label">{{ r.started_local }} &middot; {{ r.trigger }} &middot; {{ r.run_by }}</span>
+    {% for st in r.steps %}<div class="mono" style="font-size:12px;">{{ st.table or ('landing ' ~ st.connection_id) }}: {{ st.status|status }}{% if st.attempts and st.attempts > 1 %} ({{ st.attempts }} attempts){% endif %}{% if st.reason %} -- {{ st.reason }}{% endif %}</div>{% endfor %}
+  </div>
+  {% else %}<div class="label">No runs yet.</div>{% endfor %}
+</div>
+{% endblock %}

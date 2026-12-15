@@ -1,0 +1,12 @@
+# settings with secrets and local data stay on this machine
+.env
+.env.*
+!.env.example
+exports/
+files/
+# landed data (local landing writes here by default) -- never committed
+byod_data/
+# generated review workbooks can hold a workspace's descriptions and sample values
+review_workbooks/*.xlsx
+__pycache__/
+.pytest_cache/

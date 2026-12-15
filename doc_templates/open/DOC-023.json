@@ -1,0 +1,433 @@
+{
+ "template_id": "DOC-023",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-023 Data Asset Inventory (DECISIONS.md #428: open evidence; #494): every asset of a connection with its source system, schema, kind, business domain, owner and steward as recorded, criticality (asked, never inferred), classification, personal-data columns, rows, when MagnifyData last measured it and when it last landed, and its latest freshness check. The data's own freshness is not measured in this edition. Retention, consumers, lineage and a cross-source inventory are added when Enterprise is built. Supports PCI DSS, DAMA-DMBOK, DCAM, ISO 27001 / 27701 and privacy laws' records of processing (catalog entry); no compliance claim is made. (#496: the enforced classification -- columns as masked, tables as the highest of their columns); writing layer v2 (DECISIONS.md #551, #556)",
+ "document_id": "DOC-023",
+ "title": "Data asset inventory",
+ "phase": "Governance: metadata and catalog",
+ "owner_role": "Data governance lead",
+ "approver_role": "Chief data officer",
+ "related_documents": [
+  "SAR-12",
+  "SAR-13",
+  "SAR-14",
+  "DOC-022"
+ ],
+ "evidence": [
+  "governance",
+  "inventory"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-023.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "data {tables:asset|assets}"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables"
+       ],
+       "text": "of {tables} {tables:asset has|assets have} no owner"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Derived",
+       "facts": [
+        "pii_tables"
+       ],
+       "text": "{pii_tables:asset holds|assets hold} personal data"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "assets_not_measured",
+        "tables"
+       ],
+       "text": "of {tables} {tables:asset is|assets are} not measured"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "This inventory lists the {tables} data {tables:asset|assets} of this connection -- its tables and views -- with who is accountable for each, how it is classified and how recently MagnifyData measured it."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_owner",
+        "tables"
+       ],
+       "text": "{tables_without_owner} of {tables} {tables:asset|assets} {tables_without_owner:has|have} no owner recorded.",
+       "when_zero": "Every asset has an owner recorded."
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Derived",
+       "facts": [
+        "pii_tables"
+       ],
+       "text": "{pii_tables} {pii_tables:asset holds|assets hold} personal data, confirmed or suggested.",
+       "when_zero": "No asset is known to hold personal data."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "no_owner",
+      "no_steward",
+      "tables_unclassified",
+      "personal_unreviewed",
+      "freshness_failing",
+      "assets_not_measured",
+      "no_domain"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S02",
+   "title": "Scope, sources of each entry and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:asset|assets} of this connection as they are today. Kind and schema come from the database's catalog; owner, steward and business domain are what is recorded in MagnifyData; the classification is the highest of the asset's columns, set by MagnifyData; rows, measuring times and freshness checks were measured by MagnifyData; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so a change in any entry -- an owner, a class, a measurement -- makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S03",
+   "title": "Asset register: source system, kind, domain, owner, steward and criticality",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "asset_register"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "tables_without_steward",
+        "tables"
+       ],
+       "text": "{tables_without_steward} of {tables} {tables:asset|assets} {tables_without_steward:has|have} no steward recorded.",
+       "when_zero": "Every asset has a steward recorded."
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Observed",
+       "facts": [
+        "tables_without_domain",
+        "tables"
+       ],
+       "text": "{tables_without_domain} of {tables} {tables:asset|assets} {tables_without_domain:has|have} no business domain recorded.",
+       "when_zero": "Every asset has a business domain recorded."
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each asset without a recorded owner is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "tables_without_owner"
+      },
+      {
+       "claim_id": "C-S03-4",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who stewards each asset without a recorded steward is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "tables_without_steward"
+      },
+      {
+       "claim_id": "C-S03-5",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which business domain each asset without one belongs to is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "tables_without_domain"
+      },
+      {
+       "claim_id": "C-S03-6",
+       "label": "Decision required",
+       "facts": [],
+       "text": "How critical each asset is to the business is not recorded anywhere MagnifyData reads, so it is not guessed; it is to be set by the business (Q-004).",
+       "raid_ref": "Q-004"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S04",
+   "title": "Classification and personal data",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "asset_protection"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "tables_unclassified",
+        "tables"
+       ],
+       "text": "{tables_unclassified} of {tables} {tables:asset|assets} {tables_unclassified:has|have} no classification, because none of their columns has one.",
+       "when_zero": "Every asset has a classification."
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The classification of the columns of each asset without one is to be confirmed (Q-005).",
+       "raid_ref": "Q-005",
+       "only_if": "tables_unclassified"
+      },
+      {
+       "claim_id": "C-S04-3",
+       "label": "Derived",
+       "facts": [
+        "pii_columns_candidate"
+       ],
+       "text": "{pii_columns_candidate} {pii_columns_candidate:column is|columns are} suggested as personal data by MagnifyData and not yet confirmed by a person.",
+       "only_if": "pii_columns_candidate"
+      },
+      {
+       "claim_id": "C-S04-4",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the suggested columns really hold personal data is to be confirmed (Q-006).",
+       "raid_ref": "Q-006",
+       "only_if": "pii_columns_candidate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S05",
+   "title": "Volume and freshness",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "asset_freshness"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "assets_not_measured",
+        "tables"
+       ],
+       "text": "{assets_not_measured} of {tables} {tables:asset|assets} {assets_not_measured:has|have} not been measured by MagnifyData yet, so {assets_not_measured:its rows are|their rows are} not known.",
+       "when_zero": "Every asset has been measured by MagnifyData."
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Measured",
+       "facts": [
+        "assets_with_freshness_check",
+        "assets_freshness_failing"
+       ],
+       "text": "{assets_with_freshness_check} {assets_with_freshness_check:asset has|assets have} a freshness check; {assets_freshness_failing} failed on {assets_freshness_failing:its|their} latest run.",
+       "when_zero": "No asset has a freshness check that has run."
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Not assessed",
+       "facts": [],
+       "text": "Not assessed: how recent the newest record of each asset is, is not measured in this version; \"Last measured\" is when MagnifyData read the asset, not the age of its data."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S06",
+   "title": "Related documents for each asset",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "The columns of these {tables} {tables:asset is|assets are} described in DOC-022, their contracts in SAR-12, their protection in SAR-13 and their quality rules in SAR-14."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S09",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "tables_without_owner",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "DOC-023.S03"
+       ],
+       "question": "Who owns each asset that has no owner recorded?",
+       "why": "An owner is accountable for the asset's protection, quality and use.",
+       "topic": "ownership.table_owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "tables_without_steward",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-023.S03"
+       ],
+       "question": "Who stewards each asset that has no steward recorded?",
+       "why": "A steward keeps the asset's definitions and quality in order day to day.",
+       "topic": "ownership.table_stewards",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "tables_without_domain",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-023.S03"
+       ],
+       "question": "Which business domain does each asset without one belong to?",
+       "why": "Domains group assets for ownership, reporting and the documents that follow.",
+       "topic": "inventory.business_domains",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-023.S03"
+       ],
+       "question": "How critical is each asset to the business -- which would stop work, affect customers or break a legal duty if it were wrong or missing?",
+       "why": "Criticality decides which assets get protection, quality checks and recovery first.",
+       "topic": "inventory.criticality",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-005",
+       "only_if": "tables_unclassified",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-023.S04"
+       ],
+       "question": "What classification should the columns of each asset without one have?",
+       "why": "The class decides who may see the data and how it is protected.",
+       "topic": "classification.unclassified_tables",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-006",
+       "only_if": "pii_columns_candidate",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-023.S04"
+       ],
+       "question": "Are the columns suggested as personal data really personal data?",
+       "why": "Assets holding personal data need their own protection and a lawful purpose.",
+       "topic": "privacy.suggested_personal_data",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-023.S07",
+   "title": "6. Retention, disposal and legal hold for each asset",
+   "edition": "enterprise",
+   "purpose": "For: how long each asset is kept, how it is disposed of, and which holds stop its disposal.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-023.S08",
+   "title": "7. Consumers, lineage and assets outside this connection",
+   "edition": "enterprise",
+   "purpose": "For: who uses each asset, where its data flows, and the assets of every source in one inventory.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

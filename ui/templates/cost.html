@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+{# the cost of running pipelines, this month. #}
+<div class="top"><div><h1>Cost <span class="label">{{ s.month }}</span></h1><div class="sub">{{ s.note }}</div></div></div>
+<div class="panel"><h2 class="as-h3" style="margin-top:0;">Per layer</h2>
+  {% if not s.by_layer %}<div class="label">No run this month yet.</div>{% else %}
+  <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Layer</th><th>Runs</th><th>Seconds</th><th>Rows written</th><th>Failed</th></tr></thead>
+  <tbody>{% for r in s.by_layer %}<tr><td>{{ r.layer }}</td><td>{{ r.runs }}</td><td>{{ r.seconds }}</td><td>{{ '{:,}'.format(r.rows_written) }}</td><td>{{ r.failed }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</div>
+{% if s.by_schedule %}<div class="panel"><h2 class="as-h3" style="margin-top:0;">Per schedule</h2>
+  {% for r in s.by_schedule %}<div class="label"><span class="mono">{{ r.schedule_id }}</span>: {{ r.runs }} run(s), {{ r.seconds }} s</div>{% endfor %}</div>{% endif %}
+<div class="panel"><h2 class="as-h3" style="margin-top:0;">Slowest and largest tables</h2>
+  {% for r in s.slowest %}<div class="label">Slowest: <span class="mono">{{ r.table }}</span> -- {{ r.avg_seconds }} s on average ({{ r.runs }} run(s))</div>{% endfor %}
+  {% for r in s.largest %}<div class="label">Largest: <span class="mono">{{ r.table }}</span> -- {{ '{:,}'.format(r.bytes) }} bytes</div>{% endfor %}
+  {% if not s.slowest %}<div class="label">Nothing yet.</div>{% endif %}
+</div>
+{{ notice(message) }}
+<div class="panel"><h2 class="as-h3" style="margin-top:0;">Models</h2>
+  <div class="label">Which model each of the consultant's jobs uses in this workspace. AI answering keeps its chat configuration.</div>
+  {% for g in models %}
+  <div style="margin-top:8px;"><b>{{ g.label }}</b>: <span class="mono">{{ g.model }}</span> (reasoning {{ g.reasoning_effort }}, {{ '{:,}'.format(g.max_tokens) }} tokens) -- {{ g.source }}{% if g.reason %} ({{ g.reason }}){% endif %}{% if not g.priced %} -- <span class="badge badge-warn">no known price</span>{% endif %}</div>
+  {% if is_admin %}
+  <form method="post" action="/cost/models/{{ g.purpose }}/set" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="model" aria-label="Model for {{ g.label }}" value="{{ g.model }}"><select name="effort" aria-label="Reasoning effort for {{ g.label }}">{% for e in efforts %}<option value="{{ e }}"{% if e == g.reasoning_effort %} selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+    <input type="number" name="max_tokens" aria-label="Maximum tokens for {{ g.label }}" value="{{ g.max_tokens }}" style="width:110px;"><input type="text" name="reason" aria-label="Why (for the change log)" placeholder="why">
+    <button type="submit" class="pill-btn">Set model</button>
+    <button type="submit" class="pill-btn" formaction="/cost/models/{{ g.purpose }}/test">Test</button></form>
+  {% if g.source != 'default (environment)' %}<form method="post" action="/cost/models/{{ g.purpose }}/clear" style="display:flex;gap:4px;margin-top:4px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="text" name="reason" placeholder="why"><button type="submit" class="pill-btn">Back to the default</button></form>{% endif %}
+  {% endif %}
+  {% endfor %}
+</div>
+<div class="panel"><h2 class="as-h3" style="margin-top:0;">Model spend</h2>
+  {% if not s.model_spend %}<div class="label">No model call this month.</div>{% endif %}
+  {% for r in s.model_spend %}<div class="label">{{ r.purpose }}: {{ r.calls }} call(s), {{ '{:,}'.format(r.tokens) }} tokens, ${{ '%.4f'|format(r.cost_usd) }}</div>{% endfor %}
+  {% if s.model_spend %}<div class="label" style="margin-top:6px;">Total: ${{ '%.4f'|format(s.model_total_usd) }}</div>{% endif %}
+  {% for r in s.by_purpose_model %}<div class="label">{{ r.purpose }} / {{ r.model }}: {{ r.calls }} call(s), ${{ '%.4f'|format(r.cost_usd) }}{% if r.unknown_cost_calls %} (cost unknown for {{ r.unknown_cost_calls }}){% endif %}</div>{% endfor %}
+</div>
+{% endblock %}

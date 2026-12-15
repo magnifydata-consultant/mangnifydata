@@ -1,0 +1,364 @@
+{
+ "template_id": "DOC-053",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-053 Data Classification Policy & Classified Asset Register -- the register part (DECISIONS.md #428: the policy is Enterprise; #499), on the enforced basis (#496): the class values in use and what masking enforces each as (an unknown value as Restricted since #500), every table's class (the highest of its columns) and every column's class with who set it, its kind of sensitive data and personal data. Supports PCI DSS, government data standards and ISO 27001 / 27701 (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #557)",
+ "document_id": "DOC-053",
+ "title": "Data classification register",
+ "phase": "Governance: security and privacy",
+ "owner_role": "Data governance lead",
+ "approver_role": "Chief information security officer",
+ "related_documents": [
+  "SAR-13",
+  "DOC-022",
+  "DOC-023"
+ ],
+ "evidence": [
+  "governance",
+  "classification"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-053.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "tables_classified",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table is|tables are} classified"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Derived",
+       "facts": [
+        "columns_class_confirmed",
+        "columns"
+       ],
+       "text": "of {columns} column {columns:classification is|classifications are} confirmed"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_public"
+       ],
+       "text": "personal-data {pii_columns_public:column|columns} enforced as Public"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "columns_class_unknown_level"
+       ],
+       "text": "with an unknown level"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "tables_classified",
+        "tables"
+       ],
+       "text": "{tables_classified} of {tables} {tables:table|tables} {tables_classified:has|have} a classification.",
+       "when_zero": "No table has a classification."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Derived",
+       "facts": [
+        "columns_class_confirmed",
+        "columns_class_suggested",
+        "columns"
+       ],
+       "text": "{columns_class_confirmed} of {columns} {columns:column|columns} {columns_class_confirmed:has|have} a classification confirmed by a person and {columns_class_suggested} a suggested one."
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "pii_columns_public"
+       ],
+       "text": "{pii_columns_public} {pii_columns_public:column holds|columns hold} personal data but {pii_columns_public:is|are} enforced as Public, so a role allowed only public data sees them.",
+       "when_zero": "No personal-data column is enforced as Public."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "pii_class_too_low",
+      "tables_unclassified",
+      "class_unknown_level",
+      "columns_class_not_set"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S02",
+   "title": "Scope, how classification is enforced and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables",
+        "columns"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} and {columns} {columns:column|columns} of this connection as they are today; nothing here was written by a model."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "The classification shown is the one MagnifyData enforces when it masks data: each column's own class; a column without one is treated as Internal; any other value is treated as Restricted. A table's class is the highest of its columns', set by MagnifyData."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a class makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S03",
+   "title": "Classification levels in use",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "classification_levels"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "columns_class_unknown_level"
+       ],
+       "text": "{columns_class_unknown_level} {columns_class_unknown_level:column carries|columns carry} a class value masking does not know; it treats each of them as Restricted, so roles below Restricted do not see them until one of the four levels is set.",
+       "when_zero": "Every class value is a level masking knows."
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which of the four levels the columns with an unknown class value should have is to be confirmed (Q-005).",
+       "raid_ref": "Q-005",
+       "only_if": "columns_class_unknown_level"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "What each level means and how data at each level must be handled is the organisation's classification policy, to be set (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S04",
+   "title": "Classified tables",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "classified_tables"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "tables_unclassified"
+       ],
+       "text": "{tables_unclassified} {tables_unclassified:table has|tables have} no classification, because none of their columns has one.",
+       "only_if": "tables_unclassified"
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The classification of the columns of each table without one is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "tables_unclassified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S05",
+   "title": "Classified columns",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "classified_columns"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "columns_class_not_set"
+       ],
+       "text": "{columns_class_not_set} {columns_class_not_set:column has|columns have} no classification; MagnifyData treats each of them as Internal when it masks data.",
+       "only_if": "columns_class_not_set"
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the suggested column classifications are right is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "columns_class_suggested"
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which higher class the personal-data columns enforced as Public should have is to be confirmed (Q-004).",
+       "raid_ref": "Q-004",
+       "only_if": "pii_columns_public"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S08",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "owner_role": "Chief information security officer",
+       "affects": [
+        "DOC-053.S03"
+       ],
+       "question": "Which classification levels does the organisation use, what does each mean, and how must data at each level be handled?",
+       "why": "The register shows the classes applied; only a policy says whether they are the right ones and what each requires.",
+       "topic": "classification.policy",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "columns_class_suggested",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-053.S05"
+       ],
+       "question": "Are the classifications MagnifyData suggested for the columns right?",
+       "why": "Each column is masked by its classification; a wrong one hides data people need or shows data they should not see.",
+       "topic": "classification.suggested_columns",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "tables_unclassified",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-053.S04"
+       ],
+       "question": "What classification should the columns of each table without one have?",
+       "why": "A table without classified columns is masked as Internal throughout, whatever it holds.",
+       "topic": "classification.unclassified_tables",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-004",
+       "only_if": "pii_columns_public",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-053.S05"
+       ],
+       "question": "Which class should each personal-data column that is enforced as Public have?",
+       "why": "A personal-data column enforced as Public is visible to every role, including roles allowed only public data.",
+       "topic": "classification.personal_data_public",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-005",
+       "only_if": "columns_class_unknown_level",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-053.S03",
+        "DOC-053.S05"
+       ],
+       "question": "Which of the four levels -- Public, Internal, Confidential, Restricted -- should each column with an unknown class value have?",
+       "why": "Masking does not know the value and treats it as Restricted, which may hide data people are meant to see.",
+       "topic": "classification.unknown_levels",
+       "scope": "connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-053.S06",
+   "title": "5. Classification policy: levels, meanings and handling rules",
+   "edition": "enterprise",
+   "purpose": "For: the organisation's classification levels, what each means, and how data at each level is stored, shared, masked and disposed of.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-053.S07",
+   "title": "6. Classification reviews, exceptions and history",
+   "edition": "enterprise",
+   "purpose": "For: who reviews classes and how often, approved exceptions, and every change of a class with its reason.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

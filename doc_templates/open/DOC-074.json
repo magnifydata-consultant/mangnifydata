@@ -1,0 +1,283 @@
+{
+ "template_id": "DOC-074",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-074 Interface & Integration Register (DECISIONS.md #428: open evidence; #514): every flow MagnifyData runs -- each data source in use to where it lands, how often (the scheduler), its state and last run, tables landing elsewhere, and the layer build. Owners are asked. Integration patterns and third-party agreements are not available in this version.; writing layer v2 (DECISIONS.md #551, #555)",
+ "document_id": "DOC-074",
+ "title": "Interface register",
+ "phase": "Governance: architecture and lineage",
+ "owner_role": "Data platform lead",
+ "approver_role": "Chief information officer",
+ "subject": "workspace",
+ "related_documents": [
+  "DOC-028",
+  "DOC-032",
+  "SAR-01"
+ ],
+ "evidence": [
+  "interfaces"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-074.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "flows"
+       ],
+       "text": "{flows:flow|flows} run by MagnifyData"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "flows_failed"
+       ],
+       "text": "failed on the last run"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "flows_paused"
+       ],
+       "text": "paused or stopped"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "flows_unscheduled"
+       ],
+       "text": "without a schedule"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "flows"
+       ],
+       "text": "MagnifyData runs {flows} {flows:flow|flows} for this workspace.",
+       "when_zero": "MagnifyData runs no flow for this workspace yet."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "flows_paused"
+       ],
+       "text": "{flows_paused} {flows_paused:flow is|flows are} paused or stopped.",
+       "only_if": "flows_paused"
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "flows_failed"
+       ],
+       "text": "{flows_failed} {flows_failed:flow|flows} failed on {flows_failed:its|their} last run.",
+       "only_if": "flows_failed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "flows_failed",
+      "flows_paused",
+      "flows_unscheduled"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S02",
+   "title": "Scope, how a flow is read and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "flows"
+       ],
+       "text": "Scope: every flow MagnifyData runs for this workspace -- each data source in use copied to where it lands, and the build of the data layers. Where a table lands follows MagnifyData's order: the table's own target, else its connection's, else the workspace's default, else MagnifyData's own storage. Times are in the workspace's time zone."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a flow, a schedule or a target makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S03",
+   "title": "Flows",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "interfaces"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "flows_unscheduled"
+       ],
+       "text": "{flows_unscheduled} {flows_unscheduled:flow has|flows have} no schedule and {flows_unscheduled:runs|run} only when someone starts {flows_unscheduled:it|them}.",
+       "only_if": "flows_unscheduled"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each flow is recorded nowhere MagnifyData reads; it is to be set (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "flows"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether the flows without a schedule should run on one is to be decided (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "flows_unscheduled"
+      },
+      {
+       "claim_id": "C-S03-4",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who looks into the flows whose last run failed is to be confirmed (Q-003).",
+       "raid_ref": "Q-003",
+       "only_if": "flows_failed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S04",
+   "title": "The systems at each end",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "flows"
+       ],
+       "text": "The systems at each end of these flows are described in the information systems inventory (DOC-028).",
+       "only_if": "flows"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "flows",
+       "owner_role": "Data platform lead",
+       "affects": [
+        "DOC-074.S03"
+       ],
+       "question": "Who owns each flow?",
+       "why": "When a flow fails or its data is wrong, someone must be accountable for fixing it.",
+       "topic": "interfaces.owners",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "flows_unscheduled",
+       "owner_role": "Data platform lead",
+       "affects": [
+        "DOC-074.S03"
+       ],
+       "question": "Should the flows without a schedule run on one, and how often?",
+       "why": "Data copied only by hand goes stale without anyone noticing.",
+       "topic": "interfaces.unscheduled",
+       "scope": "tenant"
+      },
+      {
+       "question_id": "Q-003",
+       "only_if": "flows_failed",
+       "owner_role": "Data platform lead",
+       "affects": [
+        "DOC-074.S03"
+       ],
+       "question": "Who looks into the flows whose last run failed?",
+       "why": "A failed flow leaves its data out of date until someone acts.",
+       "topic": "interfaces.failed_runs",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-074.S05",
+   "title": "4. Approved integration patterns and standards",
+   "edition": "enterprise",
+   "purpose": "For: the ways systems are allowed to exchange data, and the standards each flow must meet.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-074.S06",
+   "title": "5. Data sharing agreements and third-party interfaces",
+   "edition": "enterprise",
+   "purpose": "For: flows to and from other organisations, with the agreement that allows each one.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

@@ -1,0 +1,341 @@
+{
+  "pack_id": "sales",
+  "domain": "Sales",
+  "pack_name": "Sales Core",
+  "version": "1.0",
+  "description": "Core order, revenue, customer and product vocabulary.",
+  "source_note": "Original MagnifyData starter content, written for this project -- not copied from any vendor or standards body data model. Generic business vocabulary; extend or replace per customer.",
+  "terms": [
+    {
+      "term": "Sales Order",
+      "definition": "A customer's order, with header-level totals and dates.",
+      "synonyms": [
+        "order",
+        "purchase order from customer",
+        "sale"
+      ],
+      "name_aliases": [
+        "salesorderheader",
+        "sales_order",
+        "orders",
+        "order_header"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Sales Order Line",
+      "definition": "One product line on a sales order.",
+      "synonyms": [
+        "order line",
+        "order item",
+        "line item"
+      ],
+      "name_aliases": [
+        "salesorderdetail",
+        "order_detail",
+        "order_lines",
+        "order_items"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Customer",
+      "definition": "A person or organisation that buys from the company.",
+      "synonyms": [
+        "client",
+        "buyer",
+        "account"
+      ],
+      "name_aliases": [
+        "customer",
+        "customers",
+        "client",
+        "clients"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Product",
+      "definition": "An item the company sells.",
+      "synonyms": [
+        "item",
+        "sku",
+        "article",
+        "goods"
+      ],
+      "name_aliases": [
+        "product",
+        "products",
+        "item",
+        "items"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Sales Territory",
+      "definition": "A geographic sales region.",
+      "synonyms": [
+        "region",
+        "sales region",
+        "territory"
+      ],
+      "name_aliases": [
+        "salesterritory",
+        "territory",
+        "sales_territory",
+        "region"
+      ],
+      "data_kind": "any",
+      "applies_to": "table"
+    },
+    {
+      "term": "Customer Identifier",
+      "definition": "The unique identifier of a customer.",
+      "synonyms": [
+        "customer id",
+        "client id",
+        "account id"
+      ],
+      "name_aliases": [
+        "customerid",
+        "customer_id",
+        "client_id",
+        "account_id"
+      ],
+      "data_kind": "identifier",
+      "applies_to": "column"
+    },
+    {
+      "term": "Order Date",
+      "definition": "The date the order was placed.",
+      "synonyms": [
+        "purchase date",
+        "booking date",
+        "date ordered"
+      ],
+      "name_aliases": [
+        "orderdate",
+        "order_date",
+        "date_ordered"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Ship Date",
+      "definition": "The date the order was shipped.",
+      "synonyms": [
+        "dispatch date",
+        "delivery date",
+        "shipped date"
+      ],
+      "name_aliases": [
+        "shipdate",
+        "ship_date",
+        "shipped_date"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Due Date",
+      "definition": "The date the order is due to the customer.",
+      "synonyms": [
+        "expected delivery date",
+        "promise date"
+      ],
+      "name_aliases": [
+        "duedate",
+        "due_date"
+      ],
+      "data_kind": "date",
+      "applies_to": "column"
+    },
+    {
+      "term": "Order Subtotal",
+      "definition": "The order amount before tax and freight.",
+      "synonyms": [
+        "net sales",
+        "amount before tax",
+        "subtotal"
+      ],
+      "name_aliases": [
+        "subtotal",
+        "sub_total",
+        "net_amount"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Tax Amount",
+      "definition": "The tax charged on an order.",
+      "synonyms": [
+        "sales tax",
+        "vat",
+        "gst"
+      ],
+      "name_aliases": [
+        "taxamt",
+        "tax_amount",
+        "tax"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Freight",
+      "definition": "The shipping cost charged on an order.",
+      "synonyms": [
+        "shipping cost",
+        "delivery charge",
+        "carriage"
+      ],
+      "name_aliases": [
+        "freight",
+        "shipping_cost",
+        "delivery_charge"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Order Total",
+      "definition": "The total amount due for an order, including tax and freight.",
+      "synonyms": [
+        "revenue",
+        "sales amount",
+        "total sales",
+        "gross sales",
+        "order value"
+      ],
+      "name_aliases": [
+        "totaldue",
+        "total_due",
+        "order_total",
+        "total_amount",
+        "amount"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Order Quantity",
+      "definition": "The number of units ordered on a line.",
+      "synonyms": [
+        "units",
+        "qty",
+        "quantity sold"
+      ],
+      "name_aliases": [
+        "orderqty",
+        "order_qty",
+        "quantity",
+        "qty"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Unit Price",
+      "definition": "The price charged per unit on an order line.",
+      "synonyms": [
+        "selling price",
+        "price per unit"
+      ],
+      "name_aliases": [
+        "unitprice",
+        "unit_price",
+        "price"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Line Discount",
+      "definition": "The discount applied to the unit price on an order line.",
+      "synonyms": [
+        "discount",
+        "rebate",
+        "markdown"
+      ],
+      "name_aliases": [
+        "unitpricediscount",
+        "discount",
+        "line_discount"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Line Total",
+      "definition": "The extended amount of an order line (quantity times net price).",
+      "synonyms": [
+        "line amount",
+        "line revenue",
+        "extended price"
+      ],
+      "name_aliases": [
+        "linetotal",
+        "line_total",
+        "line_amount"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "List Price",
+      "definition": "A product's standard selling price.",
+      "synonyms": [
+        "catalogue price",
+        "retail price",
+        "msrp"
+      ],
+      "name_aliases": [
+        "listprice",
+        "list_price",
+        "retail_price"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Standard Cost",
+      "definition": "A product's standard cost to the company.",
+      "synonyms": [
+        "unit cost",
+        "product cost",
+        "cost price",
+        "cogs per unit"
+      ],
+      "name_aliases": [
+        "standardcost",
+        "standard_cost",
+        "unit_cost",
+        "cost"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    },
+    {
+      "term": "Sales Year To Date",
+      "definition": "Sales achieved so far in the current year.",
+      "synonyms": [
+        "ytd sales",
+        "sales this year",
+        "year to date revenue"
+      ],
+      "name_aliases": [
+        "salesytd",
+        "sales_ytd",
+        "ytd_sales"
+      ],
+      "data_kind": "numeric",
+      "applies_to": "column"
+    }
+  ]
+}

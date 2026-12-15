@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+{# entities and matching. Admin only. #}
+<div class="top">
+  <div><h1>Entities</h1><div class="sub">The same real thing -- a person, a customer -- held in several tables. Each entity's rules are a version a person approves; the consultant may propose them, never approve them.</div></div>
+  <form method="post" action="/entities/propose"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Ask the consultant</button></form>
+</div>
+{{ notice(message) }}
+{% if not entities %}<div class="panel"><div class="label">No entity yet. Ask the consultant, or define one from the command line (IMPLEMENTATION.md).</div></div>{% endif %}
+{% for e in entities %}{% set v = e.v %}
+<div class="panel">
+  <h3 style="margin-top:0;">{{ e.name }} <span class="label">{{ e.status|status }} &middot; version {{ e.current_version }}{% if e.approved_version %} (approved: {{ e.approved_version }}){% endif %}</span></h3>
+  <div class="label">Written by {{ 'the consultant (' ~ v.author ~ ')' if v.origin == 'consultant' else v.author }}{% if v.reason %} -- {{ v.reason }}{% endif %}</div>
+  <div class="label">Members: {% for m in v.members %}{{ m[0] }} ({{ m[1] }}){{ ', ' if not loop.last }}{% endfor %}</div>
+  {% for r in v.key_rules %}<div class="label">Key rule {{ r.name }}: {{ r.columns|join(' = ') }}</div>{% endfor %}
+  {% if v.scored %}<div class="label">Scored: {% for f in v.scored.fields %}{{ f.name }}: {{ f.compare }}, weight {{ f.weight }} ({{ f.columns|join(' ~ ') }}){{ '; ' if not loop.last }}{% endfor %} &middot; blocking {{ v.scored.block|join(' / ') }} &middot; high {{ v.scored.high }} &middot; low {{ v.scored.low }}{% if v.scored.decrypt %} &middot; may decrypt: {{ v.scored.decrypt|join(', ') }}{% endif %}</div>{% endif %}
+  {% if v.survivorship %}<div class="label">Master record: ranking: {{ v.survivorship.ranking|join(', ') }} &middot; {% for f in v.survivorship.fields %}{{ f.name }} = {{ f.rule }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+  {% if e.hold_reason %}<div class="mock-banner">On hold: {{ e.hold_reason }}</div>
+  <form method="post" action="/entities/{{ e.entity_id }}/release" style="display:flex;gap:6px;flex-wrap:wrap;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="text" name="reason" placeholder="why it is safe now"><button type="submit" class="pill-btn">Release</button></form>{% endif %}
+  {% if e.last %}<div class="label">Last run: {{ e.last.rows }} row(s) -> {{ e.last.masters }} master id(s), {{ e.last.matched_groups }} matched group(s){% if e.last.review_open is defined %}, {{ e.last.review_open }} for review{% endif %}</div>{% endif %}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+    {% if e.current_version != e.approved_version %}<form method="post" action="/entities/{{ e.entity_id }}/approve"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Approve version {{ e.current_version }}</button></form>{% endif %}
+    {% if e.approved_version and not e.hold_reason %}
+    <form method="post" action="/entities/{{ e.entity_id }}/run"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Run matching</button></form>
+    <form method="post" action="/entities/{{ e.entity_id }}/master"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="pill-btn">Write the master record</button></form>
+    <a class="pill-btn" href="/entities/{{ e.entity_id }}/reviews">Review queue ({{ e.open_reviews }})</a>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

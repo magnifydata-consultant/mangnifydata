@@ -1,0 +1,28 @@
+canonical_type,grp,params,meaning
+boolean,Logical,,
+int8,Whole numbers,,-128 to 127
+int16,Whole numbers,,
+int32,Whole numbers,,
+int64,Whole numbers,,
+uint64,Whole numbers,,unsigned 64-bit
+decimal,Exact numbers,"p,s","fixed precision p, scale s"
+float32,Approximate numbers,,
+float64,Approximate numbers,,
+char,Text,n,fixed length n characters
+varchar,Text,n,up to n characters
+text,Text,,unbounded text
+binary,Binary,n,up to n bytes
+blob,Binary,,unbounded binary
+date,Date and time,,
+time,Date and time,f,f = fraction digits
+timestamp,Date and time,f,no time zone; f = fraction digits
+timestamptz,Date and time,f,an instant; f = fraction digits
+interval,Date and time,,day-to-second duration
+uuid,Identifiers,,
+json,Semi-structured,,
+xml,Semi-structured,,
+array,Semi-structured,,
+struct,Semi-structured,,
+geometry,Spatial,,
+bit,Other,n,n bits
+network,Other,,IP / MAC address

@@ -1,0 +1,325 @@
+{
+ "template_id": "DOC-035",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-035 Data Quality Rules Catalogue (DECISIONS.md #428: open evidence -- suggested rules shown as unconfirmed; #502): every quality rule in use with what it checks, origin, approval state (#490), owner, steward, severity and latest run, from the rule list SAR-14 also reads. Links to business rules, quality dimensions and critical data elements, and the rule lifecycle, are added when Enterprise is built. Supports DAMA-DMBOK and DCAM (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #556)",
+ "document_id": "DOC-035",
+ "title": "Data quality rules catalogue",
+ "phase": "Governance: data quality",
+ "owner_role": "Data quality lead",
+ "approver_role": "Data governance lead",
+ "related_documents": [
+  "SAR-14",
+  "DOC-022",
+  "DOC-043"
+ ],
+ "evidence": [
+  "governance",
+  "quality_catalogue"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-035.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "dq_rules"
+       ],
+       "text": "quality {dq_rules:rule|rules} in use"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_human_approved",
+        "dq_rules"
+       ],
+       "text": "of {dq_rules} approved by a person"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_run"
+       ],
+       "text": "{dq_rules_run:rule|rules} run"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_failing"
+       ],
+       "text": "failing on the latest run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "dq_rules"
+       ],
+       "text": "{dq_rules} quality {dq_rules:rule is|rules are} in use on this connection.",
+       "when_zero": "No quality rule is in use on this connection yet."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_human_approved",
+        "dq_rules"
+       ],
+       "text": "{dq_rules_human_approved} of {dq_rules} {dq_rules:rule|rules} {dq_rules_human_approved:is|are} approved by a person.",
+       "only_if": "dq_rules"
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_run",
+        "dq_rules_failing"
+       ],
+       "text": "{dq_rules_run} {dq_rules_run:rule has|rules have} been run; {dq_rules_failing} failed on {dq_rules_failing:its|their} latest run.",
+       "only_if": "dq_rules_run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "dq_rules_failing",
+      "dq_issues_open",
+      "dq_rules_suggested",
+      "dq_rules_without_owner"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S02",
+   "title": "Scope, what is listed and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the quality rules MagnifyData holds for the {tables} {tables:table|tables} of this connection; rejected and inactive rules are left out. What a rule checks is described in MagnifyData's own words; on a personal-data column the rule's parameters are not shown."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Business definitions attached to glossary terms (for example what counts as an active customer) are not quality rules and are not listed here."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change -- a new rule, an approval, a run -- makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S03",
+   "title": "Rules by approval state",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "rules_by_state"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_auto_approved"
+       ],
+       "text": "{dq_rules_auto_approved} {dq_rules_auto_approved:rule was|rules were} approved automatically by MagnifyData's standard, not by a person.",
+       "only_if": "dq_rules_auto_approved"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_suggested"
+       ],
+       "text": "{dq_rules_suggested} {dq_rules_suggested:rule was|rules were} suggested from the profile and {dq_rules_suggested:is|are} not reviewed yet. Suggested rules are proposals, not agreed rules: they are listed so they can be reviewed.",
+       "only_if": "dq_rules_suggested"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which suggested rules should be agreed is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "dq_rules_suggested"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S04",
+   "title": "The catalogue: every rule with what it checks, origin, status, owner and latest run",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "quality_rule_catalogue"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_from_profile",
+        "dq_rules"
+       ],
+       "text": "{dq_rules_from_profile} of {dq_rules} {dq_rules:rule|rules} came from the profile; the rest were written by a person.",
+       "only_if": "dq_rules"
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Observed",
+       "facts": [
+        "dq_rules_without_owner"
+       ],
+       "text": "{dq_rules_without_owner} {dq_rules_without_owner:rule has|rules have} no owner.",
+       "when_zero": "Every rule has an owner."
+      },
+      {
+       "claim_id": "C-S04-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who owns each rule without an owner is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "dq_rules_without_owner"
+      },
+      {
+       "claim_id": "C-S04-4",
+       "label": "Measured",
+       "facts": [
+        "dq_issues_open"
+       ],
+       "text": "{dq_issues_open} {dq_issues_open:rule has|rules have} an open quality issue.",
+       "only_if": "dq_issues_open"
+      },
+      {
+       "claim_id": "C-S04-5",
+       "label": "Decision required",
+       "facts": [],
+       "text": "The threshold, the severity that blocks a release, the time to fix and who may grant an exception are to be set (Q-003).",
+       "raid_ref": "Q-003"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S07",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "dq_rules_suggested",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-035.S03"
+       ],
+       "question": "Which suggested quality rules should be agreed, and with what severity and owner?",
+       "why": "Only agreed rules should be published as the rules of the data.",
+       "topic": "quality.suggested_rules",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "dq_rules_without_owner",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-035.S04"
+       ],
+       "question": "Who owns each quality rule that has no owner?",
+       "why": "A failing rule needs someone accountable for fixing the data or changing the rule.",
+       "topic": "quality.rule_owners",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-035.S04"
+       ],
+       "question": "What threshold, release-blocking severity, time to fix and exception authority apply to quality rules?",
+       "why": "A rule's result means little until it is known when it blocks, how fast it must be fixed and who may accept an exception.",
+       "topic": "quality.thresholds_and_fix_times",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-035.S05",
+   "title": "4. Business rules, dimensions and critical data elements",
+   "edition": "enterprise",
+   "purpose": "For: each rule tied to the business rule and quality dimension it serves and to the critical data elements it protects.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-035.S06",
+   "title": "5. Rule lifecycle: change history, exceptions and retirement",
+   "edition": "enterprise",
+   "purpose": "For: every change to a rule with who approved it, the exceptions granted, and rules retired with their reason.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

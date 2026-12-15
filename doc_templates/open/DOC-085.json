@@ -1,0 +1,369 @@
+{
+ "template_id": "DOC-085",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-085 AI System Inventory & Risk Classification -- the AI exposure report only (DECISIONS.md #428; #510): the workspace's AI settings, each table's AI switch and each column's approvals by use with who approved, as MagnifyData enforces them, and the sensitive data among them. The AI system inventory, risk classes and monitoring are not available in this version. Supports the EU AI Act and ISO 42001 (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #557)",
+ "document_id": "DOC-085",
+ "title": "AI exposure report",
+ "phase": "Governance: AI",
+ "owner_role": "AI governance lead",
+ "approver_role": "Chief data officer",
+ "related_documents": [
+  "SAR-13",
+  "SAR-17",
+  "DOC-043",
+  "DOC-053"
+ ],
+ "evidence": [
+  "ai_exposure"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-085.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Observed",
+       "facts": [
+        "ai_columns"
+       ],
+       "text": "{ai_columns:column|columns} approved for the AI"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Observed",
+       "facts": [
+        "tables_ai_on",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table has|tables have} AI switched on"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Observed",
+       "facts": [
+        "ai_pii_columns"
+       ],
+       "text": "personal-data {ai_pii_columns:column|columns} approved for the AI"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "ai_unattributed_approvals"
+       ],
+       "text": "approvals with no approver"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Observed",
+       "facts": [
+        "llm_disabled"
+       ],
+       "text": "No cloud AI model may be called for this workspace.",
+       "only_if": "llm_disabled"
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Observed",
+       "facts": [
+        "llm_metadata_only"
+       ],
+       "text": "A cloud AI model may be called with descriptions and structure only, never with data values.",
+       "only_if": "llm_metadata_only"
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "llm_with_samples"
+       ],
+       "text": "A cloud AI model may be called and may also see sample values from the data.",
+       "only_if": "llm_with_samples"
+      },
+      {
+       "claim_id": "C-S01-4",
+       "label": "Observed",
+       "facts": [
+        "ai_columns"
+       ],
+       "text": "{ai_columns} {ai_columns:column is|columns are} approved for at least one AI use.",
+       "when_zero": "No column is approved for any AI use."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "ai_pii",
+      "ai_sensitive",
+      "ai_unattributed"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S02",
+   "title": "Scope, what this report shows and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection and the workspace's AI settings. A column is used by AI only when the workspace setting, its table's AI switch and its own approval for that use all allow it."
+      },
+      {
+       "claim_id": "C-S02-2",
+       "label": "Observed",
+       "facts": [
+        "ai_columns"
+       ],
+       "text": "Answering questions and writing descriptions are checked by MagnifyData's features before they use a column; no MagnifyData feature checks the analytics and document-search approvals yet, so those are recorded but not yet enforced."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any change of a setting, a switch or an approval makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S03",
+   "title": "Workspace AI settings",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Observed",
+       "facts": [
+        "samples_not_allowed"
+       ],
+       "text": "Sample values may not be read from the data, so no AI use can include them.",
+       "only_if": "samples_not_allowed"
+      },
+      {
+       "claim_id": "C-S03-2",
+       "label": "Observed",
+       "facts": [
+        "samples_allowed"
+       ],
+       "text": "Sample values may be read from the data.",
+       "only_if": "samples_allowed"
+      },
+      {
+       "claim_id": "C-S03-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Which uses of AI on this data are allowed, by whom and with which models is the organisation's AI policy, to be set (Q-003).",
+       "raid_ref": "Q-003"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S04",
+   "title": "Tables: AI switch and approved uses",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "ai_tables"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Observed",
+       "facts": [
+        "tables_ai_on",
+        "tables"
+       ],
+       "text": "{tables_ai_on} of {tables} {tables:table|tables} {tables_ai_on:has its|have their} AI switch on.",
+       "when_zero": "No table has its AI switch on."
+      },
+      {
+       "claim_id": "C-S04-2",
+       "label": "Observed",
+       "facts": [
+        "ai_no_effect_approvals"
+       ],
+       "text": "{ai_no_effect_approvals} {ai_no_effect_approvals:approval has|approvals have} no effect because {ai_no_effect_approvals:its|their} table's AI switch is off.",
+       "only_if": "ai_no_effect_approvals"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S05",
+   "title": "Columns approved for AI use",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "ai_columns"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "ai_pii_columns"
+       ],
+       "text": "{ai_pii_columns} {ai_pii_columns:column holds|columns hold} personal data and {ai_pii_columns:is|are} approved for AI use.",
+       "only_if": "ai_pii_columns"
+      },
+      {
+       "claim_id": "C-S05-2",
+       "label": "Observed",
+       "facts": [
+        "ai_sensitive_class_columns"
+       ],
+       "text": "{ai_sensitive_class_columns} {ai_sensitive_class_columns:column|columns} classified Confidential or Restricted {ai_sensitive_class_columns:is|are} approved for AI use.",
+       "only_if": "ai_sensitive_class_columns"
+      },
+      {
+       "claim_id": "C-S05-3",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Whether these columns should stay approved for AI use is to be confirmed (Q-001).",
+       "raid_ref": "Q-001",
+       "only_if": "ai_sensitive_columns"
+      },
+      {
+       "claim_id": "C-S05-4",
+       "label": "Observed",
+       "facts": [
+        "ai_unattributed_approvals"
+       ],
+       "text": "{ai_unattributed_approvals} {ai_unattributed_approvals:approval has|approvals have} no recorded approver.",
+       "only_if": "ai_unattributed_approvals"
+      },
+      {
+       "claim_id": "C-S05-5",
+       "label": "Decision required",
+       "facts": [],
+       "text": "Who approved them is to be confirmed (Q-002).",
+       "raid_ref": "Q-002",
+       "only_if": "ai_unattributed_approvals"
+      },
+      {
+       "claim_id": "C-S05-6",
+       "label": "Observed",
+       "facts": [
+        "ai_unused_purpose_approvals"
+       ],
+       "text": "{ai_unused_purpose_approvals} {ai_unused_purpose_approvals:approval is|approvals are} for analytics or document search, which no MagnifyData feature checks yet.",
+       "only_if": "ai_unused_purpose_approvals"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S08",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "only_if": "ai_sensitive_columns",
+       "owner_role": "Privacy owner",
+       "affects": [
+        "DOC-085.S05"
+       ],
+       "question": "Should the columns that hold personal data, or are classified Confidential or Restricted, stay approved for AI use?",
+       "why": "AI use of sensitive data needs a clear purpose and an owner's agreement.",
+       "topic": "ai.sensitive_approvals",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-002",
+       "only_if": "ai_unattributed_approvals",
+       "owner_role": "Data owner",
+       "affects": [
+        "DOC-085.S05"
+       ],
+       "question": "Who approved the AI uses that have no recorded approver?",
+       "why": "An approval nobody can account for cannot be relied on.",
+       "topic": "ai.unattributed_approvals",
+       "scope": "connection"
+      },
+      {
+       "question_id": "Q-003",
+       "owner_role": "Chief data officer",
+       "affects": [
+        "DOC-085.S03"
+       ],
+       "question": "Which uses of AI on your data are allowed, by whom, and with which models?",
+       "why": "The settings in MagnifyData should follow an agreed AI policy, not the other way round.",
+       "topic": "ai.use_policy",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-085.S06",
+   "title": "5. AI system inventory and risk classification",
+   "edition": "enterprise",
+   "purpose": "For: every AI system that uses this data, with its purpose, owner, the data it uses and its risk class under the AI rules that apply.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-085.S07",
+   "title": "6. Monitoring of models, prompts and answers",
+   "edition": "enterprise",
+   "purpose": "For: which models were used, what they were asked and answered, and the checks on those answers over time.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}

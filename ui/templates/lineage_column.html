@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+{# one column's lineage: where it comes from, where it goes. Names only, never a value. #}
+<div class="top"><div><h1>Lineage <span class="mono">{{ node }}</span></h1><div class="sub">Each step is "landing" (copied by the landing), "as is" (the same column, maybe renamed), "computed" (an expression, a join, an aggregate) or "count".</div></div>
+  <a class="pill-btn" href="/your-data-layers">Back to Your Data Layers</a></div>
+{% if error %}{{ notice(error, 'error') }}{% else %}
+<div class="panel">
+  <div class="label">{% if personal.personal %}<span class="badge badge-warn">Personal</span> -- from {{ personal.from|join(', ') }}; it stays personal in every table built from it, unless only counted.{% else %}Not personal.{% endif %}</div>
+</div>
+<div class="panel"><h3 style="margin-top:0;">Comes from</h3>
+  {% if not up %}<div class="label">Nothing recorded -- a source column, or a value the query makes itself.</div>{% endif %}
+  {% for s in up %}<div class="label"><span class="mono">{{ s.from }}</span> &rarr; <span class="mono">{{ s.to }}</span> ({{ s.how }})</div>{% endfor %}
+</div>
+<div class="panel"><h3 style="margin-top:0;">Goes to</h3>
+  {% if not down %}<div class="label">Nothing is built from it yet.</div>{% endif %}
+  {% for s in down %}<div class="label"><span class="mono">{{ s.from }}</span> &rarr; <a class="mono" href="/lineage/column?node={{ s.to }}">{{ s.to }}</a> ({{ s.how }})</div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

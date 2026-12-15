@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{#-: the Data Catalog -- every discovered table, searchable and filterable; open one for everything known
+    about it. With the catalog editable the inline editing table below the list is kept as it was.#}
+{% block content %}
+<div class="top">
+  <div><h1>Data Catalog</h1><div class="sub">Every table MagnifyData has discovered, with its description, quality and profiling status. Open a table to see everything known about it.</div></div>
+</div>
+
+{{ notice(message) }}
+
+{% if not catalog_editable %}
+{% set conns = rows|map(attribute='connection_name')|reject('none')|unique|list %}
+<section class="panel flush" id="catalog">
+  <div class="filters">
+    <label class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search tables</span>
+      <input type="text" id="cat-q" aria-label="Search the catalog" placeholder="Search tables, business names, schemas" autocomplete="off" style="min-height:32px;"></label>
+    {% if conns|length > 1 %}
+    <select id="cat-conn" aria-label="Connection" style="width:auto;max-width:220px;height:32px;padding:0 8px">
+      <option value="">All connections</option>{% for c in conns %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>{% endif %}
+    <button type="button" class="chip" data-f="suggested" aria-pressed="false">Suggested descriptions</button>
+    <button type="button" class="chip" data-f="none" aria-pressed="false">No description</button>
+    <button type="button" class="chip" data-f="issues" aria-pressed="false">Open quality issues</button>
+    <span class="fcount" id="cat-count" aria-live="polite">{{ rows|length }} table{{ '' if rows|length == 1 else 's' }}</span>
+  </div>
+  <div style="overflow-x:auto"><table class="table">
+    <thead><tr><th scope="col">Table</th><th scope="col">Source</th><th scope="col">Schema</th><th scope="col">Description</th>
+      <th scope="col">Quality</th><th scope="col">Classification</th><th scope="col" style="text-align:right">Columns</th><th scope="col">Last profiled</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="cat-row" data-href="/catalog/{{ r.table_id }}" data-conn="{{ r.connection_name or '' }}" data-desc="{{ r.description.key }}" data-q="{{ r.quality.key }}"
+          data-text="{{ (r.table_name ~ ' ' ~ (r.business_name or '') ~ ' ' ~ (r.source_schema or ''))|lower }}">
+        <td><a class="tname" href="/catalog/{{ r.table_id }}">{{ r.table_name }}</a>{% if r.business_name %}<div class="note">{{ r.business_name }}</div>{% endif %}</td>
+        <td><span class="src">{{ r.connection_name or 'Unknown connection' }}</span></td>
+        <td>{{ r.source_schema or '\u2014' }}</td>
+        <td><span class="st {{ r.description.tone }}">{{ r.description.label }}</span></td>
+        <td><span class="st {{ r.quality.tone }}">{{ r.quality.label }}</span></td>
+        <td>{% set s = r.classification or 'Unclassified' %}<span class="badge badge-{{ s|lower }}" title="The highest of its columns: MagnifyData enforces the classification column by column">{{ s }}</span></td>
+        <td style="text-align:right">{{ r.column_count }}</td>
+        <td class="note">{{ r.last_profiled.strftime('%d %b %Y') if r.last_profiled else 'Never' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% if not rows %}
+  <div class="empty-state"><h3>No tables yet</h3><p>Tables appear here after the first discovery run on a connection.</p>
+    {% if is_admin %}<a class="btn-link primary" href="/connections/new">Add a connection</a>{% else %}<a class="btn-link" href="/connections">See connections</a>{% endif %}</div>
+  {% else %}
+  <div class="empty-state" id="cat-none" hidden><h3>No tables match</h3><p>Change the search or clear the filters.</p>
+    <button type="button" id="cat-clear">Clear search and filters</button></div>
+  {% endif %}
+</section>
+<script>
+(function(){
+  const q = document.getElementById('cat-q'), conn = document.getElementById('cat-conn'), count = document.getElementById('cat-count');
+  const none = document.getElementById('cat-none'), rows = Array.from(document.querySelectorAll('.cat-row'));
+  const chips = Array.from(document.querySelectorAll('#catalog .chip'));
+  function apply(){
+    const text = (q.value || '').trim().toLowerCase(), c = conn ? conn.value : '';
+    const on = chips.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.f);
+    let shown = 0;
+    rows.forEach(function(r){
+      let ok = (!text || r.dataset.text.indexOf(text) >= 0) && (!c || r.dataset.conn === c);
+      on.forEach(function(f){ if (f === 'issues' ? r.dataset.q !== 'issues' : r.dataset.desc !== f) ok = false; });
+      r.hidden = !ok; if (ok) shown++;
+    });
+    count.textContent = shown + ' of ' + rows.length + ' table' + (rows.length === 1 ? '' : 's');
+    if (none) none.hidden = shown > 0;
+  }
+  q.addEventListener('input', apply); if (conn) conn.addEventListener('change', apply);
+  chips.forEach(b => b.addEventListener('click', function(){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); apply(); }));
+  const clear = document.getElementById('cat-clear');
+  if (clear) clear.addEventListener('click', function(){ q.value = ''; if (conn) conn.value = ''; chips.forEach(b => b.setAttribute('aria-pressed', 'false')); apply(); });
+  rows.forEach(function(r){ r.addEventListener('click', function(e){ if (!e.target.closest('a')) location.href = r.dataset.href; }); });
+})();
+</script>
+{% else %}
+<section class="panel">
+  {% if catalog_editable %}{# edit controls hidden while the catalog is read-only #}
+  {% for t in tables %}
+  <form id="tblname-{{ loop.index }}" method="post" action="/catalog/{{ t.table_id }}/business-name"><input type="hidden" name="from" value="catalog"></form>
+  <form id="tblterm-{{ loop.index }}" method="post" action="/catalog/{{ t.table_id }}/link-term"><input type="hidden" name="from" value="catalog"></form>
+  {% endfor %}
+  {% endif %}
+  <table class="table">
+    <thead><tr><th>Table</th><th>Business name</th><th>Description</th><th>Tags</th><th>Connection</th><th>Layer</th><th>Columns</th><th>Classification</th><th>Glossary terms</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for t in tables %}
+      <tr>
+        <td>{{ t.table_name }}<div class="mono">{{ t.table_id }}</div></td>
+        <td>
+          {% if catalog_editable %}
+          <input aria-label="Business name for {{ t.table_name }}" form="tblname-{{ loop.index }}" type="text" name="business_name" value="{{ t.business_name or '' }}" style="width:130px;font-size:12px;padding:6px 8px;">
+          <button form="tblname-{{ loop.index }}" type="submit" class="pill-btn" style="margin-top:4px;">Save</button>
+          {% else %}{{ t.business_name or '—' }}{% endif %}
+        </td>
+        <td>
+          {% if catalog_editable %}
+          <textarea aria-label="Business description for {{ t.table_name }}" form="tblname-{{ loop.index }}" name="business_description" rows="1" style="width:170px;font-size:12px;padding:6px 8px;resize:vertical;" placeholder="Human definition">{{ t.business_description or '' }}</textarea>
+          {% else %}<div style="font-size:12px;max-width:220px;">{{ t.business_description or '—' }}</div>{% endif %}
+          {% if t.ai_business_description %}
+          <div class="label" style="font-size:10.5px;margin-top:3px;max-width:170px;" title="{{ 'Written by the Magnify Data Consultant, not the automatic heuristic' if t.ai_description_source == 'llm' else 'System suggestion (cheap local heuristic) -- reference only, never editable, never overwritten by a save' }}">Suggested: {{ t.ai_business_description }}</div>
+          {% endif %}
+        </td>
+        <td>
+          {% if catalog_editable %}
+          <input form="tblname-{{ loop.index }}" type="text" name="tags" value="{{ t.tags|join(', ') if t.tags else '' }}" placeholder="tag1, tag2" style="width:110px;font-size:12px;padding:6px 8px;">
+          {% else %}{{ t.tags|join(', ') if t.tags else '—' }}{% endif %}
+          {% if t.ai_tags %}
+          <div class="label" style="font-size:10.5px;margin-top:3px;">Suggested: {{ t.ai_tags|join(', ') }}</div>
+          {% endif %}
+        </td>
+        <td>{{ t.connection_id }}</td>
+        <td>
+          {% if t.layer_name %}<span class="badge badge-accent">{{ t.layer_name }}</span>
+          {% else %}<span class="label">&mdash;</span>{% endif %}
+        </td>
+        <td>{{ t.column_count }}</td>
+        <td>
+          {% set s = t.classification or 'Unclassified' %}
+          <span class="badge badge-{{ s|lower }}" title="The highest of its columns: MagnifyData enforces the classification column by column">{{ s }}</span>
+        </td>
+        <td>
+          {% if t.glossary_terms %}
+          <div style="font-size:12px;margin-bottom:4px;">{{ t.glossary_terms }}</div>
+          {% endif %}
+          {% if catalog_editable %}
+          <select aria-label="Business term for {{ t.table_name }}" form="tblterm-{{ loop.index }}" name="glossary_id" style="font-size:12px;max-width:130px;">
+            <option value="">Link term&hellip;</option>
+            {% for g in glossary %}
+            <option value="{{ g.glossary_id }}">{{ g.term }}</option>
+            {% endfor %}
+          </select>
+          <button form="tblterm-{{ loop.index }}" type="submit" class="pill-btn">Link</button>
+          {% elif not t.glossary_terms %}<span class="label">&mdash;</span>{% endif %}
+        </td>
+        <td><a href="/catalog/{{ t.table_id }}" style="color:var(--accent);text-decoration:none;">Open &rarr;</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="label">No tables discovered yet. Add a connection and run discovery on it first.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

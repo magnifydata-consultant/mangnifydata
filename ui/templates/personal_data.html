@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+{# personal data in tables landed from files and SaaS apps. Admin only. No values shown. #}
+<div class="top"><div><h1>Personal data</h1><div class="sub">Tables landed from files and SaaS apps: how each column is stored now, what the policy wants and why. Choose per column; then apply the policy to the rows already landed (decrypted only inside that step, recorded in the audit log).</div></div></div>
+{{ notice(message) }}
+{% if not tables %}<div class="panel"><div class="label">No landed file or SaaS table has been discovered yet.</div></div>{% endif %}
+{% for t in tables %}
+<div class="panel">
+  <h3 style="margin-top:0;">{{ t.label }}</h3>
+  {% if t.error %}<div class="mock-banner">{{ t.error }}</div>{% else %}
+  <div style="overflow-x:auto;"><table class="table">
+    <thead><tr><th>Column</th><th>Now</th><th>Policy</th><th>Why</th><th>Rows to change</th><th>Your choice</th></tr></thead>
+    <tbody>{% for c in t.preview.columns %}<tr>
+      <td class="mono">{{ c.column }}</td><td>{{ c.now }}</td><td>{{ c.target }}</td><td>{{ c.why }}</td><td>{{ c.rows }}</td>
+      <td><form method="post" action="/personal-data/{{ t.table_id }}/choose" style="display:flex;gap:4px;flex-wrap:wrap;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="column" value="{{ c.column }}">
+        <select aria-label="Your choice for {{ c.column }}" name="mode"><option value="deterministic">deterministic</option><option value="randomized">randomized</option><option value="none">none (plain)</option></select>
+        <input type="text" name="reason" placeholder="why"><button type="submit" class="pill-btn">Set</button></form></td>
+    </tr>{% endfor %}</tbody></table></div>
+  <form method="post" action="/personal-data/{{ t.table_id }}/apply" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="text" name="reason" placeholder="why (kept with the change)"><button type="submit" class="pill-btn">Apply to landed rows</button></form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Schema changes</h1><div class="sub">Every change MagnifyData found in your sources&rsquo; structure.</div></div>
+</div>
+
+<section class="panel">
+  <table class="table">
+    <thead><tr><th>Table</th><th>Column</th><th>Type</th><th>Action taken</th><th>Detected</th></tr></thead>
+    <tbody>
+      {% for d in drift %}
+      <tr>
+        <td class="mono">{{ d.table_id }}</td>
+        <td>{{ d.column_name }}</td>
+        <td><span class="badge {{ 'badge-warn' if d.drift_type=='type_changed' else ('badge-bad' if d.drift_type=='removed_column' else 'badge-good') }}">{{ d.drift_type }}</span></td>
+        <td>{{ d.action_taken }}</td>
+        <td class="mono">{{ d.detected_on.strftime('%Y-%m-%d %H:%M') if d.detected_on else '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="label">No schema changes recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

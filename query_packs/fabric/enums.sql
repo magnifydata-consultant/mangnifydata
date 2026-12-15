@@ -1,0 +1,2 @@
+-- query: enums
+-- not supported: T-SQL has no enumerated types

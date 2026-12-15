@@ -1,0 +1,1661 @@
+{
+ "rubric_id": "O4-AI-readiness",
+ "version": "1.0",
+ "edition": "open (v1)",
+ "decisions": [
+  "#481",
+  "#459",
+  "#460",
+  "#461",
+  "#462",
+  "#463",
+  "#464",
+  "#465",
+  "#466",
+  "#467",
+  "#468",
+  "#469",
+  "#470",
+  "#471",
+  "#472",
+  "#473",
+  "#474",
+  "#476",
+  "#477",
+  "#478",
+  "#479"
+ ],
+ "assessment": {
+  "subject": "tenant",
+  "scope_states": [
+   "included",
+   "excluded",
+   "inaccessible",
+   "incompletely assessed"
+  ],
+  "aggregation": "none -- no overall score, level or label; dimensions never averaged, weighted, combined or ranked",
+  "levels": {
+   "0": "Not established",
+   "1": "Emerging",
+   "2": "Established",
+   "3": "Managed"
+  },
+  "statuses": {
+   "not_assessed": "Not assessed",
+   "unsupported_dimension": "Not assessed -- no evidence source in this edition"
+  },
+  "evaluation": "strict, cumulative, ordered (#472): Level 1 -- any Not met with eligible evidence gives Level 0 (Not assessable outcomes still shown); else any Not assessable gives 'Not assessed: the evidence cannot establish Level 1'; else Level 1. Levels 2-3: advance only when every condition is Met; otherwise keep the level reached and list every blocker. A level also needs at least one Met condition introduced at that level (#473). Not applicable neither counts as Met nor blocks.",
+  "comparison": "exact fractions; percentages are display values rounded to one decimal and never used to assign a level (#477)",
+  "drill_down": {
+   "page_items": 20,
+   "order": "deterministic: connection, table, column, then id",
+   "total_shown": true
+  },
+  "timestamps": "the evidence cut-off and the generation time are separate fields; every value represents the state AT THE CUT-OFF, never whatever the database holds when a delayed job runs (F3)",
+  "snapshot": "an immutable snapshot of every mutable fact the evaluation uses is stored with the assessment; historical states (e.g. rule approvals) are reconstructed from audit records, never overwritten with today's state; not establishable -> state_at_cutoff_unknown (F3)",
+  "capability_map": {
+   "key": "engine and engine version",
+   "metadata": [
+    "primary keys",
+    "table comments",
+    "column comments"
+   ],
+   "states": [
+    "supported",
+    "unsupported",
+    "unknown"
+   ],
+   "rule": "metadata_not_exposed only when the map says unsupported; unknown -> missing_measurement until established; an absent key or comment never implies the engine cannot expose it (F4)"
+  }
+ },
+ "dimensions": [
+  {
+   "id": "trusted_integrated_data",
+   "name": "Trusted integrated data",
+   "assessed_in_v1": true,
+   "meaning": "Can the organisation rely on and combine its data? Records can be identified reliably, required values are present, relationships between tables are understood and supported by evidence, and data quality is checked against agreed rules. Data that cannot be trusted or linked reliably may be unsuitable for AI use.",
+   "target_question": {
+    "topic": "readiness.target.trusted_integrated_data",
+    "scope": "tenant",
+    "question": "What level should this dimension reach?",
+    "options": [
+     "Level 1",
+     "Level 2",
+     "Level 3",
+     "No target set",
+     "Don't know"
+    ]
+   }
+  },
+  {
+   "id": "point_in_time_features",
+   "name": "Point-in-time (history-aware) features",
+   "assessed_in_v1": false,
+   "meaning": "Can the data show what was known at a past moment, not only what is true now? History, effective dates or change records are retained so a model can learn from the past without seeing information that would not have been available at the time."
+  },
+  {
+   "id": "unstructured_data_pipeline",
+   "name": "Unstructured-data pipeline",
+   "assessed_in_v1": false,
+   "meaning": "Can documents, emails, images and other content outside tables be collected, cleaned, divided into usable pieces, indexed and kept current, with appropriate access controls, so they can be searched or used by language models?"
+  },
+  {
+   "id": "semantic_layer",
+   "name": "Semantic layer",
+   "assessed_in_v1": true,
+   "meaning": "Is the meaning of the data documented and shared? Tables and columns are described, coded values are explained, business terms and metrics are defined, and those definitions are linked to the data. Reliable AI answers depend on understanding what the data means in its business context.",
+   "target_question": {
+    "topic": "readiness.target.semantic_layer",
+    "scope": "tenant",
+    "question": "What level should this dimension reach?",
+    "options": [
+     "Level 1",
+     "Level 2",
+     "Level 3",
+     "No target set",
+     "Don't know"
+    ]
+   }
+  },
+  {
+   "id": "versioned_datasets_and_labels",
+   "name": "Versioned datasets and labels",
+   "assessed_in_v1": false,
+   "meaning": "Can a dataset used for training or evaluation be reproduced in the same form later? Datasets, labels and gold-standard answers used to evaluate models are versioned and retained with their history."
+  },
+  {
+   "id": "mlops_and_monitoring",
+   "name": "MLOps and monitoring",
+   "assessed_in_v1": false,
+   "meaning": "Can models and AI systems be deployed, tracked, evaluated and monitored in operation? This includes drift and quality checks, rollback capability, and records connecting a result to the model, data and prompt versions that produced it."
+  },
+  {
+   "id": "governance",
+   "name": "Governance",
+   "assessed_in_v1": true,
+   "meaning": "Is it clear who owns and looks after the data, and how decisions about it are made? Owners and stewards are identified, metadata is maintained, quality rules are agreed and acted upon, and changes to data sources are controlled.",
+   "target_question": {
+    "topic": "readiness.target.governance",
+    "scope": "tenant",
+    "question": "What level should this dimension reach?",
+    "options": [
+     "Level 1",
+     "Level 2",
+     "Level 3",
+     "No target set",
+     "Don't know"
+    ]
+   }
+  },
+  {
+   "id": "skills",
+   "name": "Skills",
+   "assessed_in_v1": false,
+   "meaning": "Does the organisation have the people and knowledge needed to build, operate, evaluate and oversee AI use cases, including appropriate human review when outcomes matter?"
+  },
+  {
+   "id": "security_and_privacy",
+   "name": "Security and privacy",
+   "assessed_in_v1": true,
+   "meaning": "Is the data protected, and is personal data identified and governed according to applicable requirements? This includes secure connections, protected credentials, recorded sensitivity classifications, identified personal data, and the policies, jurisdictions and approvals governing its use. Technical evidence can establish security and privacy indicators, but it cannot independently establish that an organisation's data processing is legally compliant. Applicable legal requirements and approvals may require customer confirmation and specialist review.",
+   "target_question": {
+    "topic": "readiness.target.security_and_privacy",
+    "scope": "tenant",
+    "question": "What level should this dimension reach?",
+    "options": [
+     "Level 1",
+     "Level 2",
+     "Level 3",
+     "No target set",
+     "Don't know"
+    ]
+   }
+  }
+ ],
+ "freshness": {
+  "catalog_30d": {
+   "window_days": 30,
+   "from": "the latest discovery of the relevant connection"
+  },
+  "profile_30d": {
+   "window_days": 30,
+   "from": "the relevant table's latest profile run"
+  },
+  "rule_run_30d": {
+   "window_days": 30,
+   "from": "each rule's latest run"
+  },
+  "state_at_cutoff": {
+   "window_days": null,
+   "from": "the recorded state (and history where required) at the evidence cut-off; not establishable -> state_at_cutoff_unknown"
+  },
+  "declaration_12m": {
+   "window_days": 365,
+   "from": "the answer; then Review due; a relevant change can require earlier review"
+  }
+ },
+ "reason_codes": {
+  "no_evidence_source": "No supporting evidence source exists in this edition.",
+  "metadata_not_exposed": "The source does not expose the required metadata.",
+  "missing_measurement": "The required measurement is absent.",
+  "stale_evidence": "Evidence exceeds its freshness window.",
+  "declaration_unanswered": "A required customer declaration has not been provided.",
+  "declaration_review_due": "A customer declaration has expired or requires review.",
+  "state_at_cutoff_unknown": "The state at the assessment cut-off cannot be established.",
+  "empty_population_type_a": "A required-practice population is empty.",
+  "incomplete_evidence_type_b": "Evidence is insufficient to verify that a Type B population is genuinely empty.",
+  "not_applicable_verified_empty": "The Type B population is verified empty and the condition does not apply."
+ },
+ "reason_precedence": [
+  "no_evidence_source",
+  "metadata_not_exposed",
+  "state_at_cutoff_unknown",
+  "declaration_unanswered",
+  "declaration_review_due",
+  "missing_measurement",
+  "stale_evidence",
+  "incomplete_evidence_type_b",
+  "empty_population_type_a",
+  "not_applicable_verified_empty"
+ ],
+ "conditions": [
+  {
+   "id": "T1.1",
+   "dimension": "trusted_integrated_data",
+   "level": 1,
+   "text": "At least 50% of in-scope tables are profiled.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "tables with a fresh profile",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table profile (rows, duplicate rows, null counts per column)",
+     "label": "Measured",
+     "source": "table_profile / profiling_results",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Profile the {count} in-scope tables that have no fresh profile: {items}.",
+    "evidence": {
+     "missing_measurement": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "stale_evidence": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "T1.2",
+   "dimension": "trusted_integrated_data",
+   "level": 1,
+   "text": "At least 50% of in-scope tables have a declared primary key.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "tables with a declared primary key",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "declared primary-key columns",
+     "label": "Observed",
+     "source": "column_metadata.is_primary_key",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Declare primary keys for the {count} tables listed: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose primary-key metadata (capability map: unsupported); record the keys where the engine allows it.",
+     "missing_measurement": "Collect the primary-key metadata of {items}; whether their engine exposes it is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "T1.3",
+   "dimension": "trusted_integrated_data",
+   "level": 1,
+   "text": "At least one relationship between in-scope tables is database-declared or customer-confirmed.",
+   "measure": {
+    "type": "at_least_one",
+    "count": "relationships that are database-declared or confirmed by a person",
+    "population": "relationships between in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "relationships: database-declared, value-matched, confirmed by a person",
+     "label": "Observed / Measured / Customer-confirmed",
+     "source": "table_relationship_metadata",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Declare in the database, or confirm in MagnifyData, at least one relationship between in-scope tables; {count} value-matched proposals are waiting: {items}.",
+    "evidence": {
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Fewer than two in-scope tables are recorded, so no relationship can show integration; add the related tables to the scope."
+    }
+   }
+  },
+  {
+   "id": "T2.1",
+   "dimension": "trusted_integrated_data",
+   "level": 2,
+   "text": "At least 90% of in-scope tables are profiled, and every unprofiled table is identified.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "tables with a fresh profile",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "9/10",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table profile (rows, duplicate rows, null counts per column)",
+     "label": "Measured",
+     "source": "table_profile / profiling_results",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Profile the {count} in-scope tables that have no fresh profile: {items}.",
+    "evidence": {
+     "missing_measurement": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "stale_evidence": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "T2.2",
+   "dimension": "trusted_integrated_data",
+   "level": 2,
+   "text": "At least 80% of in-scope tables have a declared primary key.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "tables with a declared primary key",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "declared primary-key columns",
+     "label": "Observed",
+     "source": "column_metadata.is_primary_key",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Declare primary keys for the {count} tables listed: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose primary-key metadata (capability map: unsupported); record the keys where the engine allows it.",
+     "missing_measurement": "Collect the primary-key metadata of {items}; whether their engine exposes it is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "T2.3",
+   "dimension": "trusted_integrated_data",
+   "level": 2,
+   "text": "No more than 10% of profiled tables contain duplicate full rows.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "profiled tables containing duplicate full rows",
+    "denominator": "profiled tables",
+    "operator": "<=",
+    "threshold": "1/10",
+    "population": "freshly profiled in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table profile (rows, duplicate rows, null counts per column)",
+     "label": "Measured",
+     "source": "table_profile / profiling_results",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Remove or explain the duplicate full rows in the {count} tables listed: {items}.",
+    "evidence": {
+     "missing_measurement": "Profile the {count} tables whose duplicate-row check did not run: {items}.",
+     "stale_evidence": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "empty_population_type_a": "No in-scope table has a fresh profile; profile the tables first."
+    }
+   }
+  },
+  {
+   "id": "T2.4",
+   "dimension": "trusted_integrated_data",
+   "level": 2,
+   "text": "At least 50% of distinct table pairs with recorded relationship evidence are database-declared or customer-confirmed.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "distinct table pairs with a database-declared or person-confirmed relationship",
+    "denominator": "distinct table pairs with any recorded relationship evidence (each pair once)",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "distinct table pairs"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "relationships: database-declared, value-matched, confirmed by a person",
+     "label": "Observed / Measured / Customer-confirmed",
+     "source": "table_relationship_metadata",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Confirm or reject the {count} table pairs linked only by matching values: {items}.",
+    "evidence": {
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "No relationship evidence is recorded between in-scope tables; declare or confirm relationships first."
+    }
+   }
+  },
+  {
+   "id": "T2.5",
+   "dimension": "trusted_integrated_data",
+   "level": 2,
+   "text": "At least 95% of required columns in profiled, in-scope tables have zero null values in their latest eligible profile.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "required columns with zero nulls in their latest fresh profile",
+    "denominator": "required columns of freshly profiled in-scope tables with rows",
+    "operator": ">=",
+    "threshold": "19/20",
+    "population": "required columns: a source NOT NULL constraint or an in-use person-approved not-null rule, counted once"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table profile (rows, duplicate rows, null counts per column)",
+     "label": "Measured",
+     "source": "table_profile / profiling_results",
+     "freshness": "profile_30d"
+    },
+    {
+     "evidence": "declared primary-key columns",
+     "label": "Observed",
+     "source": "column_metadata.is_primary_key",
+     "freshness": "catalog_30d"
+    },
+    {
+     "evidence": "quality rules in use, status and approving actor AT THE CUT-OFF (reconstructed from the audit history, never today's state)",
+     "label": "Observed",
+     "source": "dq_rule + audit events dq_rule_status_changed",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Investigate the {count} required columns that contain empty values (count and share listed): {items}.",
+    "evidence": {
+     "stale_evidence": "Profile again the tables of the {count} required columns whose profile is older than {window_days} days: {items}.",
+     "missing_measurement": "Profile the tables of the {count} required columns with no null count: {items}.",
+     "empty_population_type_a": "No column is required: no NOT NULL constraint is recorded and no not-null rule is approved by a person. Declare the constraints or agree not-null rules."
+    }
+   }
+  },
+  {
+   "id": "T3.1",
+   "dimension": "trusted_integrated_data",
+   "level": 3,
+   "text": "Human-approved quality rules cover at least 80% of in-scope tables.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with at least one in-use rule approved by a person",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "quality rules in use, status and approving actor AT THE CUT-OFF (reconstructed from the audit history, never today's state)",
+     "label": "Observed",
+     "source": "dq_rule + audit events dq_rule_status_changed",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Agree and approve quality rules for the {count} tables without a person-approved rule: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The approval history of {count} rules cannot be established at the cut-off: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "T3.2",
+   "dimension": "trusted_integrated_data",
+   "level": 3,
+   "text": "Every applicable human-approved quality rule has run within the freshness window of O4 point 6.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-use person-approved rules with a successful run within 30 days of the cut-off",
+    "denominator": "in-use person-approved rules",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "in-use person-approved rules"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "quality rules in use, status and approving actor AT THE CUT-OFF (reconstructed from the audit history, never today's state)",
+     "label": "Observed",
+     "source": "dq_rule + audit events dq_rule_status_changed",
+     "freshness": "state_at_cutoff"
+    },
+    {
+     "evidence": "quality-rule executions",
+     "label": "Measured",
+     "source": "dq_rule_execution / dq_result",
+     "freshness": "rule_run_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Run the {count} person-approved rules that have not run within {window_days} days: {items}.",
+    "evidence": {
+     "empty_population_type_a": "No rule is approved by a person; agree and approve quality rules first."
+    }
+   }
+  },
+  {
+   "id": "T3.3",
+   "dimension": "trusted_integrated_data",
+   "level": 3,
+   "text": "There are no open quality issues with recorded High or Critical severity.",
+   "measure": {
+    "type": "none",
+    "count": "open quality issues with recorded severity High or Critical",
+    "population": "quality issues of in-scope tables"
+   },
+   "population_type": "none",
+   "evidence": [
+    {
+     "evidence": "quality issues with status, severity and owner",
+     "label": "Observed",
+     "source": "dq_issue",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Resolve the {count} open High or Critical quality issues: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The state of {count} quality issues at the cut-off cannot be established: {items}."
+    }
+   }
+  },
+  {
+   "id": "T3.4",
+   "dimension": "trusted_integrated_data",
+   "level": 3,
+   "text": "At least 95% of in-scope tables have a declared primary key.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "tables with a declared primary key",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "19/20",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "declared primary-key columns",
+     "label": "Observed",
+     "source": "column_metadata.is_primary_key",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Declare primary keys for the {count} tables listed: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose primary-key metadata (capability map: unsupported); record the keys where the engine allows it.",
+     "missing_measurement": "Collect the primary-key metadata of {items}; whether their engine exposes it is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "S1.1",
+   "dimension": "semantic_layer",
+   "level": 1,
+   "text": "At least 50% of in-scope tables have a database comment.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a non-blank database comment",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "database table comment",
+     "label": "Observed",
+     "source": "table_metadata.comments",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Add database comments to the {count} tables without one: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose table comments (capability map: unsupported); document them where the engine allows it.",
+     "missing_measurement": "Collect the table comments of {items}; whether their engine exposes them is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; nothing is recorded to document."
+    }
+   }
+  },
+  {
+   "id": "S1.2",
+   "dimension": "semantic_layer",
+   "level": 1,
+   "text": "At least 25% of in-scope columns have a database comment.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope columns with a non-blank database comment",
+    "denominator": "in-scope columns",
+    "operator": ">=",
+    "threshold": "1/4",
+    "population": "in-scope columns"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "database column comment",
+     "label": "Observed",
+     "source": "column_metadata.source_comment",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Add database comments to the {count} columns without one: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose column comments (capability map: unsupported); document them where the engine allows it.",
+     "missing_measurement": "Collect the column comments of {items}; whether their engine exposes them is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; nothing is recorded to document."
+    }
+   }
+  },
+  {
+   "id": "S2.1",
+   "dimension": "semantic_layer",
+   "level": 2,
+   "text": "At least 80% of in-scope tables have a database comment.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a non-blank database comment",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "database table comment",
+     "label": "Observed",
+     "source": "table_metadata.comments",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Add database comments to the {count} tables without one: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose table comments (capability map: unsupported); document them where the engine allows it.",
+     "missing_measurement": "Collect the table comments of {items}; whether their engine exposes them is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; nothing is recorded to document."
+    }
+   }
+  },
+  {
+   "id": "S2.2",
+   "dimension": "semantic_layer",
+   "level": 2,
+   "text": "At least 50% of in-scope columns have a database comment.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope columns with a non-blank database comment",
+    "denominator": "in-scope columns",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope columns"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "database column comment",
+     "label": "Observed",
+     "source": "column_metadata.source_comment",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Add database comments to the {count} columns without one: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose column comments (capability map: unsupported); document them where the engine allows it.",
+     "missing_measurement": "Collect the column comments of {items}; whether their engine exposes them is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; nothing is recorded to document."
+    }
+   }
+  },
+  {
+   "id": "S2.3",
+   "dimension": "semantic_layer",
+   "level": 2,
+   "text": "At least 50% of eligible code-list columns have been checked against the data.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "eligible code-list columns checked against fresh captured values",
+    "denominator": "code-list columns eligible under the privacy safeguards (personal-data columns listed as excluded)",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "eligible code-list columns"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "code lists stated in column comments, checked against captured distinct values",
+     "label": "Measured",
+     "source": "column_metadata.source_comment + profiling_results distinct_values",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Capture and check the values of the {count} code-list columns not yet checked: {items}.",
+    "evidence": {
+     "stale_evidence": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "empty_population_type_a": "No eligible column documents its codes in a database comment; document the code lists of coded columns."
+    }
+   }
+  },
+  {
+   "id": "S2.4",
+   "dimension": "semantic_layer",
+   "level": 2,
+   "text": "No more than 10% of checked code-list columns contain values not listed in their comments.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "checked code-list columns holding a value absent from their documented list",
+    "denominator": "checked eligible code-list columns",
+    "operator": "<=",
+    "threshold": "1/10",
+    "population": "checked eligible code-list columns"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "code lists stated in column comments, checked against captured distinct values",
+     "label": "Measured",
+     "source": "column_metadata.source_comment + profiling_results distinct_values",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Correct the documented code lists, or the data, of the {count} columns with unlisted values (mismatches listed): {items}.",
+    "evidence": {
+     "missing_measurement": "The comparison for {count} code-list columns cannot be established from the latest evidence: {items}.",
+     "stale_evidence": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "empty_population_type_a": "No code-list column has been checked; capture and check their values first."
+    }
+   }
+  },
+  {
+   "id": "S3.1",
+   "dimension": "semantic_layer",
+   "level": 3,
+   "text": "At least 95% of in-scope tables have a database comment.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a non-blank database comment",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "19/20",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "database table comment",
+     "label": "Observed",
+     "source": "table_metadata.comments",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Add database comments to the {count} tables without one: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose table comments (capability map: unsupported); document them where the engine allows it.",
+     "missing_measurement": "Collect the table comments of {items}; whether their engine exposes them is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; nothing is recorded to document."
+    }
+   }
+  },
+  {
+   "id": "S3.2",
+   "dimension": "semantic_layer",
+   "level": 3,
+   "text": "At least 80% of in-scope columns have a database comment.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope columns with a non-blank database comment",
+    "denominator": "in-scope columns",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope columns"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "database column comment",
+     "label": "Observed",
+     "source": "column_metadata.source_comment",
+     "freshness": "catalog_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Add database comments to the {count} columns without one: {items}.",
+    "evidence": {
+     "metadata_not_exposed": "The engine of {items} does not expose column comments (capability map: unsupported); document them where the engine allows it.",
+     "missing_measurement": "Collect the column comments of {items}; whether their engine exposes them is not yet established.",
+     "stale_evidence": "Discover the connections again; their catalog is older than {window_days} days: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; nothing is recorded to document."
+    }
+   }
+  },
+  {
+   "id": "S3.3",
+   "dimension": "semantic_layer",
+   "level": 3,
+   "text": "Every eligible, checkable code-list column has been checked, and no current conflicts remain in the latest assessment.",
+   "measure": {
+    "type": "all_and_none",
+    "all": "eligible code-list columns checked against fresh captured values",
+    "none": "checked columns with a value absent from their documented list in the latest evidence",
+    "population": "eligible code-list columns"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "code lists stated in column comments, checked against captured distinct values",
+     "label": "Measured",
+     "source": "column_metadata.source_comment + profiling_results distinct_values",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Check the {count} eligible code-list columns not yet checked, and clear the current conflicts: {items}.",
+    "evidence": {
+     "stale_evidence": "Profile the {count} tables whose profiles are missing or older than {window_days} days: {items}.",
+     "empty_population_type_a": "No eligible column documents its codes in a database comment; document the code lists of coded columns."
+    }
+   }
+  },
+  {
+   "id": "S3.4",
+   "dimension": "semantic_layer",
+   "level": 3,
+   "text": "Business terms and metrics are defined and linked to the data.",
+   "measure": {
+    "type": "not_assessable_in_edition"
+   },
+   "population_type": "none",
+   "evidence": [],
+   "recommendation": {
+    "practice": null,
+    "evidence": {},
+    "limitation": "Business terms and metrics cannot be assessed in this edition because S3.4 has no evidence source."
+   }
+  },
+  {
+   "id": "G1.1",
+   "dimension": "governance",
+   "level": 1,
+   "text": "At least 50% of in-scope tables have an owner recorded.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with an owner recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table owner recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.data_owner, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record an owner for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The an owner recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G1.2",
+   "dimension": "governance",
+   "level": 1,
+   "text": "At least 25% of in-scope tables have a steward recorded.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a steward recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/4",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table steward recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.data_steward, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a steward for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The a steward recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G2.1",
+   "dimension": "governance",
+   "level": 2,
+   "text": "At least 80% of in-scope tables have an owner.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with an owner recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table owner recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.data_owner, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record an owner for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The an owner recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G2.2",
+   "dimension": "governance",
+   "level": 2,
+   "text": "At least 50% of in-scope tables have a steward.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a steward recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table steward recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.data_steward, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a steward for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The a steward recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G2.3",
+   "dimension": "governance",
+   "level": 2,
+   "text": "At least 50% of in-scope tables have a business domain.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a business domain recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table business domain recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.business_domain, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a business domain for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The a business domain recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G2.4",
+   "dimension": "governance",
+   "level": 2,
+   "text": "At least 50% of quality rules in use are approved by a person.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-use rules approved by a person (not a system actor)",
+    "denominator": "quality rules in use (rejected and inactive excluded)",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "quality rules in use"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "quality rules in use, status and approving actor AT THE CUT-OFF (reconstructed from the audit history, never today's state)",
+     "label": "Observed",
+     "source": "dq_rule + audit events dq_rule_status_changed",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Review and approve, or reject, the {count} rules in use that no person has approved (suggested, reviewed only or approved automatically): {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The approval history of {count} rules cannot be established at the cut-off: {items}.",
+     "empty_population_type_a": "No quality rule is held; agree quality rules for the in-scope tables."
+    }
+   }
+  },
+  {
+   "id": "G2.5",
+   "dimension": "governance",
+   "level": 2,
+   "text": "Every quality rule currently in use that has been approved by a person has a recorded owner.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-use person-approved rules with a recorded owner",
+    "denominator": "in-use person-approved rules",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "in-use person-approved rules"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "quality rules in use, status and approving actor AT THE CUT-OFF (reconstructed from the audit history, never today's state)",
+     "label": "Observed",
+     "source": "dq_rule + audit events dq_rule_status_changed",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record an owner for the {count} person-approved rules without one: {items}.",
+    "evidence": {
+     "empty_population_type_a": "No rule in use is approved by a person; approve rules first."
+    }
+   }
+  },
+  {
+   "id": "G3.1",
+   "dimension": "governance",
+   "level": 3,
+   "text": "At least 95% of in-scope tables have an owner.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with an owner recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "19/20",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table owner recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.data_owner, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record an owner for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The an owner recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G3.2",
+   "dimension": "governance",
+   "level": 3,
+   "text": "At least 80% of in-scope tables have a steward.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a steward recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table steward recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.data_steward, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a steward for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The a steward recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G3.3",
+   "dimension": "governance",
+   "level": 3,
+   "text": "At least 80% of in-scope tables have a business domain.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a business domain recorded",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table business domain recorded in MagnifyData (a MagnifyData-managed field: empty = not recorded, counts against; never metadata_not_exposed)",
+     "label": "Observed",
+     "source": "table_metadata.business_domain, snapshot at the cut-off",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a business domain for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The a business domain recorded in MagnifyData at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "G3.4",
+   "dimension": "governance",
+   "level": 3,
+   "text": "Every open quality issue has a recorded owner.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "open quality issues with a recorded owner",
+    "denominator": "open quality issues of in-scope tables",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "open quality issues"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "quality issues with status, severity and owner",
+     "label": "Observed",
+     "source": "dq_issue",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record an owner for the {count} open quality issues without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The state of {count} quality issues at the cut-off cannot be established: {items}.",
+     "incomplete_evidence_type_b": "The issue records are incomplete, so it cannot be shown that no issue is open."
+    }
+   }
+  },
+  {
+   "id": "G3.5",
+   "dimension": "governance",
+   "level": 3,
+   "text": "A change-control process for source schema changes is declared by the customer.",
+   "measure": {
+    "type": "declaration",
+    "topic": "change.source_change_approval",
+    "scope": "tenant"
+   },
+   "population_type": "none",
+   "evidence": [
+    {
+     "evidence": "customer declaration (register topic change.source_change_approval)",
+     "label": "Customer-confirmed",
+     "source": "question_register / question_answer",
+     "freshness": "declaration_12m"
+    }
+   ],
+   "recommendation": {
+    "practice": null,
+    "evidence": {
+     "declaration_unanswered": "Answer {qr}: how a new source is onboarded and who approves a schema change.",
+     "declaration_review_due": "Reconfirm {qr}; the answer is older than twelve months or a relevant change was recorded."
+    }
+   }
+  },
+  {
+   "id": "P1.1",
+   "dimension": "security_and_privacy",
+   "level": 1,
+   "text": "No connection whose login is stored by MagnifyData stores that login without encryption.",
+   "measure": {
+    "type": "none",
+    "count": "connections storing their login without encryption",
+    "population": "in-scope connections whose login MagnifyData stores"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "credential storage status (never the credential)",
+     "label": "Observed",
+     "source": "connection_metadata (stored, encrypted)",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Enter again the login of the {count} connections that store it without encryption: {items}.",
+    "evidence": {
+     "incomplete_evidence_type_b": "The credential storage of {count} connections cannot be established: {items}."
+    }
+   }
+  },
+  {
+   "id": "P1.2",
+   "dimension": "security_and_privacy",
+   "level": 1,
+   "text": "At least 50% of in-scope database connections have their encryption-in-transit setting configured as require or verify.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "database connections configured as require or verify",
+    "denominator": "in-scope database connections (unknown settings counted, never excluded)",
+    "operator": ">=",
+    "threshold": "1/2",
+    "population": "in-scope database connections"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "connection encryption-in-transit setting",
+     "label": "Observed",
+     "source": "connection_metadata.options.tls",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Configure encryption in transit as require or verify on the {count} connections listed: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The encryption setting of {count} connections at the cut-off cannot be established: {items}."
+    }
+   }
+  },
+  {
+   "id": "P1.3",
+   "dimension": "security_and_privacy",
+   "level": 1,
+   "text": "At least 25% of in-scope tables have a sensitivity classification recorded.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a sensitivity classification",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "1/4",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table sensitivity classification",
+     "label": "Observed",
+     "source": "table_metadata.sensitivity_classification",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a sensitivity classification for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The classification recorded at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "P2.1",
+   "dimension": "security_and_privacy",
+   "level": 2,
+   "text": "Every in-scope database connection has its encryption-in-transit setting configured as require or verify.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "database connections configured as require or verify",
+    "denominator": "in-scope database connections",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "in-scope database connections"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "connection encryption-in-transit setting",
+     "label": "Observed",
+     "source": "connection_metadata.options.tls",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Configure encryption in transit as require or verify on the {count} connections listed: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The encryption setting of {count} connections at the cut-off cannot be established: {items}."
+    }
+   }
+  },
+  {
+   "id": "P2.2",
+   "dimension": "security_and_privacy",
+   "level": 2,
+   "text": "At least 80% of in-scope tables have a sensitivity classification recorded.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a sensitivity classification",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "4/5",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table sensitivity classification",
+     "label": "Observed",
+     "source": "table_metadata.sensitivity_classification",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a sensitivity classification for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The classification recorded at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "P2.3",
+   "dimension": "security_and_privacy",
+   "level": 2,
+   "text": "Every personal-data suggestion has been reviewed by a person and confirmed or rejected.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "personal-data suggestions confirmed or rejected by a person",
+    "denominator": "personal-data suggestions on in-scope columns",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "personal-data suggestions"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "personal-data findings: suggested / confirmed / rejected; a review counts only when recorded persistently with the person, the time and the finding reviewed (acceptance requirement F5)",
+     "label": "Observed",
+     "source": "semantic_column_metadata (pii_category, is_reviewed, reviewed_by, reviewed_at) + governance audit",
+     "freshness": "state_at_cutoff"
+    },
+    {
+     "evidence": "table profile (rows, duplicate rows, null counts per column)",
+     "label": "Measured",
+     "source": "table_profile / profiling_results",
+     "freshness": "profile_30d"
+    }
+   ],
+   "recommendation": {
+    "practice": "Confirm or reject the {count} personal-data suggestions still open: {items}.",
+    "evidence": {
+     "incomplete_evidence_type_b": "Personal-data detection has not covered {count} in-scope tables, so it cannot be shown that no suggestion is open: {items}."
+    }
+   }
+  },
+  {
+   "id": "P2.4",
+   "dimension": "security_and_privacy",
+   "level": 2,
+   "text": "Every table containing customer-confirmed personal data has a recorded sensitivity classification.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "tables with confirmed personal data that have a sensitivity classification",
+    "denominator": "in-scope tables with confirmed personal data",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "tables with confirmed personal data"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "personal-data findings: suggested / confirmed / rejected; a review counts only when recorded persistently with the person, the time and the finding reviewed (acceptance requirement F5)",
+     "label": "Observed",
+     "source": "semantic_column_metadata (pii_category, is_reviewed, reviewed_by, reviewed_at) + governance audit",
+     "freshness": "state_at_cutoff"
+    },
+    {
+     "evidence": "table sensitivity classification",
+     "label": "Observed",
+     "source": "table_metadata.sensitivity_classification",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a sensitivity classification for the {count} tables holding confirmed personal data: {items}.",
+    "evidence": {
+     "incomplete_evidence_type_b": "The personal-data review is incomplete for {count} tables, so it cannot be shown that none holds confirmed personal data: {items}."
+    }
+   }
+  },
+  {
+   "id": "P3.1",
+   "dimension": "security_and_privacy",
+   "level": 3,
+   "text": "Every in-scope database connection checks the server certificate and name, using the verify setting.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "database connections configured as verify",
+    "denominator": "in-scope database connections",
+    "operator": "==",
+    "threshold": "1/1",
+    "population": "in-scope database connections"
+   },
+   "population_type": "B",
+   "evidence": [
+    {
+     "evidence": "connection encryption-in-transit setting",
+     "label": "Observed",
+     "source": "connection_metadata.options.tls",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Configure the {count} connections listed to verify the server certificate and name: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The encryption setting of {count} connections at the cut-off cannot be established: {items}."
+    }
+   }
+  },
+  {
+   "id": "P3.2",
+   "dimension": "security_and_privacy",
+   "level": 3,
+   "text": "At least 95% of in-scope tables have a sensitivity classification recorded.",
+   "measure": {
+    "type": "fraction",
+    "numerator": "in-scope tables with a sensitivity classification",
+    "denominator": "in-scope tables",
+    "operator": ">=",
+    "threshold": "19/20",
+    "population": "in-scope tables"
+   },
+   "population_type": "A",
+   "evidence": [
+    {
+     "evidence": "table sensitivity classification",
+     "label": "Observed",
+     "source": "table_metadata.sensitivity_classification",
+     "freshness": "state_at_cutoff"
+    }
+   ],
+   "recommendation": {
+    "practice": "Record a sensitivity classification for the {count} tables without one: {items}.",
+    "evidence": {
+     "state_at_cutoff_unknown": "The classification recorded at the cut-off cannot be established for {count} tables: {items}.",
+     "empty_population_type_a": "Discover the tables of the in-scope connections; no in-scope table is recorded."
+    }
+   }
+  },
+  {
+   "id": "P3.3",
+   "dimension": "security_and_privacy",
+   "level": 3,
+   "text": "The customer has declared the applicable security policy and who accepts the remaining risk (SAR-13 Q-001).",
+   "measure": {
+    "type": "declaration",
+    "topic": "security.policy_and_risk_owner",
+    "scope": "tenant"
+   },
+   "population_type": "none",
+   "evidence": [
+    {
+     "evidence": "customer declaration (register topic security.policy_and_risk_owner)",
+     "label": "Customer-confirmed",
+     "source": "question_register / question_answer",
+     "freshness": "declaration_12m"
+    }
+   ],
+   "recommendation": {
+    "practice": null,
+    "evidence": {
+     "declaration_unanswered": "Answer {qr}: the applicable security policy and who accepts the remaining risk.",
+     "declaration_review_due": "Reconfirm {qr}; the answer is older than twelve months or a relevant change was recorded."
+    }
+   }
+  },
+  {
+   "id": "P3.4",
+   "dimension": "security_and_privacy",
+   "level": 3,
+   "text": "The customer has declared permitted data-storage and processing jurisdictions and the applicable laws (Q-002).",
+   "measure": {
+    "type": "declaration",
+    "topic": "privacy.jurisdictions_and_laws",
+    "scope": "tenant"
+   },
+   "population_type": "none",
+   "evidence": [
+    {
+     "evidence": "customer declaration (register topic privacy.jurisdictions_and_laws)",
+     "label": "Customer-confirmed",
+     "source": "question_register / question_answer",
+     "freshness": "declaration_12m"
+    }
+   ],
+   "recommendation": {
+    "practice": null,
+    "evidence": {
+     "declaration_unanswered": "Answer {qr}: where the data may be stored and processed and which laws apply.",
+     "declaration_review_due": "Reconfirm {qr}; the answer is older than twelve months or a relevant change was recorded."
+    }
+   }
+  },
+  {
+   "id": "P3.5",
+   "dimension": "security_and_privacy",
+   "level": 3,
+   "text": "The customer has declared source encryption-at-rest status and key-management responsibility (Q-008).",
+   "measure": {
+    "type": "declaration_per_source",
+    "topic": "security.encryption_at_rest_keys",
+    "scope": "connection",
+    "population": "in-scope source connections for which SAR-13 asks Q-008 (one register entry per source connection, topic security.encryption_at_rest_keys)",
+    "met_when": "every source in the population has a valid, current declaration"
+   },
+   "population_type": "none",
+   "evidence": [
+    {
+     "evidence": "customer declaration (register topic security.encryption_at_rest_keys)",
+     "label": "Customer-confirmed",
+     "source": "question_register / question_answer",
+     "freshness": "declaration_12m"
+    }
+   ],
+   "recommendation": {
+    "practice": null,
+    "evidence": {
+     "declaration_unanswered": "Answer the encryption-at-rest question for the {count} sources without an answer: {items} ({qr}).",
+     "declaration_review_due": "Reconfirm the encryption-at-rest answer for the {count} sources whose answer expired or needs review: {items} ({qr})."
+    }
+   }
+  },
+  {
+   "id": "P3.6",
+   "dimension": "security_and_privacy",
+   "level": 3,
+   "text": "The customer has declared whether a privacy impact assessment is needed and its status (Q-009).",
+   "measure": {
+    "type": "declaration",
+    "topic": "privacy.dpia_status",
+    "scope": "tenant"
+   },
+   "population_type": "none",
+   "evidence": [
+    {
+     "evidence": "customer declaration (register topic privacy.dpia_status)",
+     "label": "Customer-confirmed",
+     "source": "question_register / question_answer",
+     "freshness": "declaration_12m"
+    }
+   ],
+   "recommendation": {
+    "practice": null,
+    "evidence": {
+     "declaration_unanswered": "Answer {qr}: whether a privacy impact assessment is needed and its status.",
+     "declaration_review_due": "Reconfirm {qr}; the answer is older than twelve months or a relevant change was recorded."
+    }
+   }
+  }
+ ],
+ "fingerprint": {
+  "algorithm": "SHA-256",
+  "over": "canonical JSON (keys sorted, separators (',', ':'), UTF-8) of every top-level key except 'fingerprint', 'approval' and 'change_log'",
+  "value": "cce26184ca39bc58573b11151cca80bb1e1a2fa171bdfca6aa094af00e832cdc"
+ },
+ "approval": {
+  "status": "approved",
+  "approved_by": "Mustafa",
+  "role": "MagnifyData Product Owner",
+  "approved_at": "2026-10-19",
+  "fingerprint_approved": "cce26184ca39bc58573b11151cca80bb1e1a2fa171bdfca6aa094af00e832cdc",
+  "decision": "#483",
+  "note": "Approved in chat by the user, who stated they are the MagnifyData Product Owner (name as recorded for the admin account, CONTEXT.md). Approval covers the rubric content only; SAR-17 still needs its own build, tests and pilot (#482) before it produces a result."
+ },
+ "change_log": [
+  {
+   "version": "1.0",
+   "change": "first version",
+   "decisions": "#459-#479, #481 (review findings F1-F6)",
+   "approved": "2026-10-19 by Mustafa, MagnifyData Product Owner (#483)"
+  }
+ ]
+}

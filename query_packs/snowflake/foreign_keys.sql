@@ -1,0 +1,2 @@
+-- query: foreign_keys
+-- not supported: Snowflake's information schema does not list key columns (only SHOW IMPORTED KEYS does); its keys are informational, not enforced

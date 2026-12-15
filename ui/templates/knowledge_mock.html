@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Knowledge</h1><div class="sub">Not connected to a document store yet &mdash; illustrates the intended flow from the product spec.</div></div>
+  <button disabled>+ Upload document</button>
+</div>
+
+<div class="mock-banner">This screen is illustrative only. Searching your documents is not built yet; nothing on this page is real data.</div>
+
+<div class="panel">
+  <table class="table">
+    <thead><tr><th>Document</th><th>Domain</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Customer Policy.pdf</td><td>CRM / Finance</td><td class="label">example only</td></tr>
+      <tr><td>Sales Definitions.docx</td><td>Sales</td><td class="label">example only</td></tr>
+      <tr><td>Revenue Recognition.pdf</td><td>Finance</td><td class="label">example only</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

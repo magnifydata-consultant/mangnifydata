@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  <div><h1>Run {{ run.run_id[:8] }}&hellip;</h1><div class="sub">Connection: {{ run.connection_id }} &middot; <a href="/runs" style="color:var(--accent);text-decoration:none;">&larr; all runs</a></div></div>
+</div>
+
+<section class="panel">
+  <div class="row"><span class="label">Status</span>{{ run.status|status }}</div>
+  <div class="row"><span class="label">Mode</span><span class="mono">{{ run.ingest_mode }}</span></div>
+  <div class="row"><span class="label">Trigger</span><span class="mono">{{ run.trigger_type or '\u2014' }}</span></div>
+  <div class="row"><span class="label">Started</span><span class="mono">{{ run.start_time.strftime('%Y-%m-%d %H:%M:%S') if run.start_time else '\u2014' }}</span></div>
+  <div class="row"><span class="label">Ended</span><span class="mono">{{ run.end_time.strftime('%Y-%m-%d %H:%M:%S') if run.end_time else '\u2014' }}</span></div>
+  <div class="row"><span class="label">Total run time</span><span class="mono">{{ run.duration_seconds|duration if run.duration_seconds is not none else (run.status ~ '\u2026' if run.status == 'running' else '\u2014') }}</span></div>
+  {% if run.error %}<div class="row"><span class="label">Error</span><span class="label">{{ run.error }}</span></div>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Table-level results for this run</h2>
+  <table class="table">
+    <thead><tr><th>Table</th><th>Mode</th><th>Status</th><th>Rows</th><th>Started</th><th>Ended</th><th>Duration</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td>{{ l.table_name }}</td>
+        <td class="mono">{{ l.mode }}</td>
+        <td>{{ l.status|status }}</td>
+        <td>{{ l.number_of_rows if l.number_of_rows is not none else '\u2014' }}</td>
+        <td class="mono">{{ l.start_time.strftime('%H:%M:%S') if l.start_time else '\u2014' }}</td>
+        <td class="mono">{{ l.dateandtime.strftime('%H:%M:%S') if l.dateandtime else '\u2014' }}</td>
+        <td class="mono">{{ l.duration_seconds|duration if l.duration_seconds is not none else '\u2014' }}</td>
+        <td class="label">{{ l.error or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="label">No table-level results recorded for this run.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

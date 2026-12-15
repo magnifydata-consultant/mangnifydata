@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top"><div><h1>New SaaS connection</h1><div class="sub">Read a SaaS app and land the chosen tables into a schema of a PostgreSQL target.</div></div>
+  <a href="/connections/new"><button>Back</button></a></div>
+{{ notice(error, 'error') }}
+{% if not targets %}<div class="mock-banner">There is no active PostgreSQL TARGET connection to land into yet -- create one first.</div>{% else %}
+<form method="post" action="/api-connections/new" autocomplete="off" style="display:grid;grid-template-columns:200px 1fr;gap:8px 12px;align-items:center;max-width:780px;font-size:13px;">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <span class="label">Name<span class="req" aria-hidden="true">*</span></span><input aria-label="Name" type="text" name="name" value="{{ values.name or '' }}" required>
+  <span class="label">App</span>
+  <select aria-label="App" name="app" id="app" onchange="showApp()">{% for a in apps %}<option value="{{ a.id }}" data-hint="{{ a.hint }}" {{ 'selected' if values.app == a.id else '' }}>{{ a.name }}</option>{% endfor %}</select>
+  <span class="label">Service URL</span><input aria-label="Service URL" type="url" name="service_url" id="service_url" value="{{ values.service_url or '' }}">
+  {% for a in apps %}
+    <span class="label app-{{ a.id }}">Login</span>
+    <select aria-label="Login" class="app-{{ a.id }}" name="login_method" onchange="showLogin(this.value)">{% for m in a.logins %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}</select>
+    {% for m in a.logins %}{% for f in m.fields %}
+    <span class="label app-{{ a.id }} login-{{ m.id }}">{{ f.label }}</span>
+    <input aria-label="{{ f.label }}" class="app-{{ a.id }} login-{{ m.id }}" type="{{ 'password' if f.secret else 'text' }}" name="cred_{{ f.name }}" value="" autocomplete="new-password">
+    {% endfor %}{% endfor %}
+  {% endfor %}
+  <span class="label">Token URL <span class="label">(only to override)</span></span><input type="url" name="token_url" value="" placeholder="Entra sign-in for another cloud, if needed">
+  <span class="label">Land into</span>
+  <select aria-label="Land into" name="landing_target">{% for t in targets %}<option value="{{ t.connection_id }}">{{ t.connection_name }}</option>{% endfor %}</select>
+  <span class="label">Landing schema<span class="req" aria-hidden="true">*</span></span><input type="text" name="landing_schema" value="{{ values.landing_schema or '' }}" placeholder="e.g. crm" required>
+  <span></span><span class="label">Secrets are stored encrypted and never shown again.</span>
+  <span></span><button type="submit" style="justify-self:start;">Create</button>
+</form>
+<script>
+function showApp(){
+  var a = document.getElementById('app'); var app = a.value;
+  var su = document.getElementById('service_url'); if (!su.value) { su.placeholder = a.options[a.selectedIndex].dataset.hint; }
+  document.querySelectorAll('[class*="app-"]').forEach(function(el){ var on = el.classList.contains('app-' + app);
+    el.style.display = on ? '' : 'none'; if (el.tagName !== 'SPAN') { el.disabled = !on; } });
+  var sel = document.querySelector('select.app-' + app + '[name=login_method]'); if (sel) { showLogin(sel.value); }
+}
+function showLogin(m){ var app = document.getElementById('app').value;
+  document.querySelectorAll('.app-' + app + '[class*="login-"]').forEach(function(el){ var on = el.classList.contains('login-' + m);
+    el.style.display = on ? '' : 'none'; if (el.tagName !== 'SPAN') { el.disabled = !on; } }); }
+showApp();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+{# the RAID log: risks, assumptions, issues and dependencies, linked to the one question list.
+   Nothing is invented: what no person recorded reads "not recorded"; an entry closes only by a person, with a reason. #}
+<div class="top"><div><h1>RAID log</h1><div class="sub">Risks, assumptions, issues and dependencies for the whole workspace, each linked to the questions it comes from. Likelihood, impact, owner and dates read "not recorded" until a person records them; an entry is closed only by a person, with a reason.</div></div>
+<div><a class="pill-btn" href="/questions">The question list</a> <a class="pill-btn" href="/documents">Documents</a></div></div>
+{{ notice(message) }}
+{% if not entries %}<div class="panel"><div class="label">The log is empty: generate documents first -- their questions create the entries.</div></div>{% endif %}
+{% for e in entries %}
+<div class="panel" id="{{ e.raid_ref }}">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <div><span class="mono">{{ e.raid_ref }}</span> <strong>{{ e.raid_type }}: {{ e.title }}</strong> <span class="label">({{ "the whole workspace" if not e.connection_id else (e.connection_name or e.connection_id) }})</span></div>
+    <div class="label">{{ "Open" if e.status == "open" else "Closed" }}</div>
+  </div>
+  <p>{{ e.statement }}</p>
+  <div class="label">Likelihood: {{ e.likelihood or "not recorded" }}. Impact: {{ e.impact or "not recorded" }}. Owner: {{ e.owner or "not recorded" }}. Response: {{ e.response or "not recorded" }}. Trigger: {{ e.trigger_event or "not recorded" }}. Due: {{ e.due_date or "not recorded" }}.</div>
+  <div class="label">Questions: {% for q in e.questions %}<a href="/questions?all=1">{{ q.question_ref }}</a> ({{ q.status | replace("_", " ") }}){{ ", " if not loop.last }}{% else %}none{% endfor %}</div>
+  {% if e.note %}<div class="label"><strong>{{ e.note }}</strong></div>{% endif %}
+  {% if e.events | length > 1 %}<details><summary class="label">History ({{ e.events | length }})</summary>{% for x in e.events %}<div class="label">{{ x.happened_at }} -- {{ x.kind }} by {{ x.actor }}{% if x.reason %}: {{ x.reason }}{% endif %}</div>{% endfor %}</details>{% endif %}
+  {% if is_admin %}
+  <form method="post" action="/raid/change" style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="raid_ref" value="{{ e.raid_ref }}">
+    <label class="label">Owner <input name="owner" size="14"></label>
+    <label class="label">Due <input name="due_date" type="date"></label>
+    {% if e.raid_type == "Risk" %}<label class="label">Likelihood <input name="likelihood" size="8"></label><label class="label">Impact <input name="impact" size="8"></label>{% endif %}
+    <label class="label">Response <input name="response" size="18"></label>
+    <button type="submit" class="pill-btn" name="action" value="record">Record</button>
+  </form>
+  <form method="post" action="/raid/change" style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:6px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="raid_ref" value="{{ e.raid_ref }}">
+    <label class="label" style="flex:1;min-width:220px;">Reason <input name="reason" style="width:100%;"></label>
+    {% if e.status == "open" %}<button type="submit" class="pill-btn" name="action" value="close">Close</button>{% else %}<button type="submit" class="pill-btn" name="action" value="reopen">Reopen</button>{% endif %}
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

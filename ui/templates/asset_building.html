@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top">
+  {# the page offers only what this edition can do (`can` from the route) #}
+  <div><h1>Manual Run</h1><div class="sub">Start a run for this workspace now &mdash; read your source databases' tables{% if can.ingest %} and land their data{% if not can.targets %} to files on this machine{% endif %}{% endif %}{% if can.transform %}, run transformations and sweep the target{% endif %}. This page runs only when you press Run{% if can.schedule %}; scheduled runs are on the <a href="/schedules">Schedules</a> page{% endif %}.</div></div>
+</div>
+
+{{ notice(message) }}
+
+{# starting a run is for administrators; analysts see the last result #}
+{% if is_admin %}
+<section class="panel">
+  <h2>Run</h2>
+  <form method="post" action="/asset-building/run">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;align-items:end;">
+      {% if can.transform %}
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">SCOPE</div>
+        <select aria-label="Scope" name="scope">
+          <option value="all">All (alias for "both") &mdash; sources, then transformations + sweep</option>
+          <option value="both" selected>Both &mdash; sources, then transformations + sweep</option>
+          <option value="sources">Sources only &mdash; discovery/ingestion</option>
+          <option value="transformations">Transformations only &mdash; run + sweep the target</option>
+        </select>
+      </div>
+      {% else %}
+      <input type="hidden" name="scope" value="sources">
+      {% endif %}
+      <div>
+        <div class="tenant-label" style="margin-bottom:4px;">{{ 'OR RUN A SPECIFIC CONNECTION' if can.transform else 'CONNECTION' }}</div>
+        <select aria-label="{{ 'Or run a specific connection' if can.transform else 'Connection' }}" name="connection_id">
+          <option value="">{{ '&mdash; use scope above &mdash;'|safe if can.transform else 'All source connections' }}</option>
+          {% for c in source_connections %}
+          <option value="{{ c.connection_id }}">{{ c.connection_name }} (SOURCE)</option>
+          {% endfor %}
+          {% if target_connections %}
+          {% for tc in target_connections %}
+          <option value="{{ tc.connection_id }}">{{ tc.connection_name }} (TARGET)</option>
+          {% endfor %}
+          {% endif %}
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;">
+      <div class="tenant-label" style="margin-bottom:6px;">PHASES &mdash; finding tables and columns always runs; everything else below is optional</div>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;"><input type="checkbox" name="discover_relationships" checked> Relationship discovery</label>
+      {% if can.ingest %}<label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;"><input type="checkbox" name="run_ingestion" checked> Ingestion <span class="label" style="font-size:11px;">(usually the slowest phase)</span></label>{% endif %}
+      <label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;"><input type="checkbox" name="run_profiling" checked> Profiling</label>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin-right:18px;"><input type="checkbox" name="run_dq" checked> Data Quality <span class="label" style="font-size:11px;">(standard-rule auto-suggest + evaluation)</span></label>
+      <div style="margin-top:10px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;">
+          <input type="checkbox" name="catalog_only" onchange="document.querySelectorAll('input[name=discover_relationships],input[name=run_ingestion],input[name=run_profiling],input[name=run_dq]').forEach(function(cb){cb.disabled=this.checked;}, this)">
+          <strong>Catalog only</strong> <span class="label" style="font-size:11px;">&mdash; skip everything above, just refresh table/column metadata fast. Overrides the checkboxes above.</span>
+        </label>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;"><button type="submit" class="primary">Run</button></div>
+  </form>
+</section>
+{% else %}
+<section class="panel"><div class="sub" style="margin-top:6px;">Only administrators start runs &mdash; you can see the results here.</div></section>
+{% endif %}
+
+{% if result %}
+<section class="panel">
+  <h2>Last run result</h2>
+  {% if result.sources is defined %}
+  <div class="row"><span class="label">Sources</span><span>{{ result.sources|length }} connection(s) &mdash; {{ result.sources|selectattr('status','equalto','success')|list|length }} succeeded</span></div>
+  {# a connection whose landing failed is named, never counted as succeeded #}
+  {% for s in result.sources if s.status != 'success' %}
+  <div class="row"><span class="label">Not fully succeeded</span><span>{{ s.connection_id }} &mdash;
+    {% if s.tables %}{{ s.tables|selectattr('ingestion','equalto','failed')|list|length }} of {{ s.tables|length }} table(s) failed to land; see the run log for each table's reason{% else %}the run failed for this connection{% endif %}</span></div>
+  {% endfor %}
+  {% endif %}
+  {% if result.transformations is defined %}
+  <div class="row"><span class="label">Transformations</span><span>{{ result.transformations|length }} run(s) &mdash; {{ result.transformations|selectattr('status','equalto','successful')|list|length }} succeeded</span></div>
+  {% endif %}
+  {% if result.sweeps is defined and result.sweeps %}
+  <div class="row"><span class="label">Target sweeps</span><span>{{ result.sweeps|length }} connection(s) swept, {{ result.sweep_table_count }} table(s) total</span></div>
+  {% endif %}
+  {% if result.result is defined %}
+  <div class="row"><span class="label">Connection run</span><span>role: {{ result.role }}{% if result.status is defined and result.status != 'success' %} &mdash; not fully succeeded: {{ result.result.tables|selectattr('ingestion','equalto','failed')|list|length }} of {{ result.result.tables|length }} table(s) failed to land{% endif %}</span></div>
+  {% endif %}
+  {% if result.auto_dq_count %}
+  <div class="row"><span class="label">Standard DQ rules auto-activated</span><span>{{ result.auto_dq_count }} new rule(s) suggested, approved, and evaluated automatically this run &mdash; see the Data Quality page.</span></div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,301 @@
+{
+ "template_id": "DOC-036",
+ "template_version": "2.0",
+ "licence": "Apache-2.0",
+ "basis": "MagnifyData governance catalog DOC-036 Data Profiling & Quality Assessment Report (DECISIONS.md #428: open evidence; #503): what MagnifyData measured -- tables (rows, duplicates, completeness), columns (share filled, distinct values), rule results by quality dimension and unresolved issues; counts only, never a data value. Impact, recommendations and trends are added when Enterprise is built (#445). Supports government data standards, DAMA-DMBOK and DCAM (catalog entry); no compliance claim is made.; writing layer v2 (DECISIONS.md #551, #556)",
+ "document_id": "DOC-036",
+ "title": "Data profiling and quality assessment",
+ "phase": "Governance: data quality",
+ "owner_role": "Data quality lead",
+ "approver_role": "Data governance lead",
+ "related_documents": [
+  "SAR-14",
+  "DOC-035",
+  "DOC-027"
+ ],
+ "evidence": [
+  "governance",
+  "profile_assessment"
+ ],
+ "sections": [
+  {
+   "section_id": "DOC-036.S20",
+   "title": "At a glance",
+   "blocks": [
+    {
+     "type": "figures",
+     "claims": [
+      {
+       "claim_id": "C-F1",
+       "label": "Measured",
+       "facts": [
+        "tables_profiled",
+        "tables"
+       ],
+       "text": "of {tables} {tables:table|tables} profiled"
+      },
+      {
+       "claim_id": "C-F2",
+       "label": "Measured",
+       "facts": [
+        "columns_fully_filled",
+        "columns_profiled"
+       ],
+       "text": "of {columns_profiled} profiled {columns_profiled:column is|columns are} fully filled"
+      },
+      {
+       "claim_id": "C-F3",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_run"
+       ],
+       "text": "quality {dq_rules_run:rule|rules} run"
+      },
+      {
+       "claim_id": "C-F4",
+       "label": "Observed",
+       "facts": [
+        "dq_issues_unresolved"
+       ],
+       "text": "quality {dq_issues_unresolved:issue|issues} unresolved"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S01",
+   "title": "Executive summary",
+   "blocks": [
+    {
+     "type": "lead",
+     "claims": [
+      {
+       "claim_id": "C-S01-1",
+       "label": "Measured",
+       "facts": [
+        "tables_profiled",
+        "tables"
+       ],
+       "text": "{tables_profiled} of {tables} {tables:table|tables} {tables_profiled:has|have} been profiled.",
+       "when_zero": "No table has been profiled yet.",
+       "when_missing": "No table has been profiled yet."
+      },
+      {
+       "claim_id": "C-S01-2",
+       "label": "Measured",
+       "facts": [
+        "dq_rules_run",
+        "dq_rules_failing"
+       ],
+       "text": "{dq_rules_run} {dq_rules_run:rule has|rules have} been run; {dq_rules_failing} failed on {dq_rules_failing:its|their} latest run.",
+       "only_if": "dq_rules_run"
+      },
+      {
+       "claim_id": "C-S01-3",
+       "label": "Observed",
+       "facts": [
+        "dq_issues_unresolved"
+       ],
+       "text": "{dq_issues_unresolved} quality {dq_issues_unresolved:issue is|issues are} unresolved.",
+       "when_zero": "No quality issue is unresolved."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S22",
+   "title": "Findings, most important first",
+   "blocks": [
+    {
+     "type": "findings",
+     "kinds": [
+      "dq_rules_failing",
+      "dq_issues_unresolved",
+      "tables_not_profiled",
+      "duplicate_rows"
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S02",
+   "title": "Scope, what was measured and evidence cut-off",
+   "blocks": [
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S02-1",
+       "label": "Observed",
+       "facts": [
+        "tables"
+       ],
+       "text": "Scope: the {tables} {tables:table|tables} of this connection, with the latest measurement of each. No data value -- no minimum, maximum, average or sample -- is shown in this document: only counts and shares."
+      },
+      {
+       "claim_id": "C-S02-FP",
+       "label": "Derived",
+       "facts": [
+        "content_fingerprint"
+       ],
+       "text": "The contents of this document are sealed with a fingerprint, shown in the appendix, so any new measurement makes a new version."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S03",
+   "title": "Tables: volume, duplicates and completeness",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "table_quality"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S03-1",
+       "label": "Measured",
+       "facts": [
+        "tables_with_duplicates",
+        "duplicate_rows"
+       ],
+       "text": "{tables_with_duplicates} {tables_with_duplicates:table has|tables have} duplicate rows ({duplicate_rows} {duplicate_rows:row|rows} in all).",
+       "when_zero": "No profiled table has duplicate rows.",
+       "when_missing": "Duplicate rows have not been checked yet."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S04",
+   "title": "Columns: completeness and distinct values",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "column_completeness"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S04-1",
+       "label": "Measured",
+       "facts": [
+        "columns_fully_filled",
+        "columns_profiled"
+       ],
+       "text": "{columns_fully_filled} of {columns_profiled} profiled {columns_profiled:column|columns} {columns_fully_filled:is|are} filled in every row.",
+       "only_if": "columns_profiled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S05",
+   "title": "Quality rule results by dimension",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "quality_by_dimension"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S05-1",
+       "label": "Observed",
+       "facts": [
+        "dq_rules"
+       ],
+       "text": "The {dq_rules} {dq_rules:rule|rules} in use {dq_rules:is|are} counted under one dimension each, by rule type; a dimension with no rule is shown with none, so it is visible that nothing checks it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S06",
+   "title": "Unresolved quality issues",
+   "blocks": [
+    {
+     "type": "table",
+     "table": "unresolved_issues"
+    },
+    {
+     "type": "sentence",
+     "claims": [
+      {
+       "claim_id": "C-S06-1",
+       "label": "Observed",
+       "facts": [
+        "dq_issues_unresolved"
+       ],
+       "text": "{dq_issues_unresolved} quality {dq_issues_unresolved:issue is|issues are} open or acknowledged and not resolved.",
+       "when_zero": "No quality issue is unresolved."
+      },
+      {
+       "claim_id": "C-S06-2",
+       "label": "Decision required",
+       "facts": [],
+       "text": "When a result blocks a release, how fast an issue must be fixed and who may grant an exception are to be set (Q-001).",
+       "raid_ref": "Q-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S24",
+   "title": "Not covered by this document",
+   "blocks": [
+    {
+     "type": "not_covered"
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S09",
+   "title": "What to confirm",
+   "blocks": [
+    {
+     "type": "confirm_list",
+     "items": [
+      {
+       "question_id": "Q-001",
+       "owner_role": "Data governance lead",
+       "affects": [
+        "DOC-036.S06"
+       ],
+       "question": "What threshold, release-blocking severity, time to fix and exception authority apply to quality rules?",
+       "why": "A measurement means little until it is known when it blocks, how fast it must be fixed and who may accept an exception.",
+       "topic": "quality.thresholds_and_fix_times",
+       "scope": "tenant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "section_id": "DOC-036.S07",
+   "title": "6. Impact and recommendations",
+   "edition": "enterprise",
+   "purpose": "For: what each finding costs the business, which to fix first, and the recommended fix with its owner.",
+   "blocks": []
+  },
+  {
+   "section_id": "DOC-036.S08",
+   "title": "7. Trends between assessments",
+   "edition": "enterprise",
+   "purpose": "For: how completeness, duplicates and rule results move from one assessment to the next.",
+   "blocks": []
+  }
+ ],
+ "style": "v2"
+}
