@@ -379,7 +379,7 @@ input[type=file]{min-height:32px}
   {#- (UX-11, the user's decision): an analyst SEES the administrator pages, greyed, with the reason (ui-ux-pro-max
       `empty-nav-state`) -- was hidden. With sign-in switched off (no user) they stay hidden, as before.#}
   {#-: only pages this edition has (the open edition has no data layers, schedules, runs, RAID ...)#}
-  {%- if (kind == 'mock' or href in nav_routes) and (kind != 'explorer' or explorer_enabled) and (kind != 'admin' or current_user) -%}{%- set _ = shown.append((key, href, label, kind)) -%}{%- endif -%}
+  {%- if ((kind == 'mock' and show_placeholders) or href in nav_routes) and (kind != 'explorer' or explorer_enabled) and (kind != 'admin' or current_user) -%}{%- set _ = shown.append((key, href, label, kind)) -%}{%- endif -%}
 {%- endfor %}
 <details class="navgrp {{ 'has-active' if gname == ns.group else '' }}" data-group="{{ gname }}" {{ 'open' if gname == ns.group else '' }}>
   <summary><span class="gicon"><svg class="i" aria-hidden="true"><use href="#i-{{ gicon }}"/></svg></span><span>{{ gname }}</span><span class="cnt">{{ shown|length }}</span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>

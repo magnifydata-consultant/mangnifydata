@@ -109,6 +109,8 @@ OPEN_DEFAULTS = {
                              "BYOD_LOCAL_ADMIN=true (with BYOD_AUTH_DISABLED=true)",
     "explorer_service.explorer_mode": "the Data Explorer reads the source database live -- main app: "
                                       "BYOD_EXPLORER_MODE=source",
+    "app.show_placeholders": "placeholder (not built yet) pages are hidden from the menu (DECISIONS.md #632) -- main "
+                             "app: BYOD_SHOW_PLACEHOLDERS=false",
 }
 
 MARKER_START = "# >>> FULLVER START:"

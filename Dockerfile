@@ -25,7 +25,10 @@ WORKDIR /app
 # Install Python dependencies first so this layer is cached across code changes.
 # Microsoft ODBC Driver 18 -- SQL Server, Azure SQL and Microsoft Fabric connect through it
 # The Debian version is read from the (pinned) base image; Microsoft's list for Debian 12 is the fallback.
-RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
+# `apt-get upgrade` takes the Debian security updates published since the base image was cut (the
+# image scan in CI fails on HIGH findings that already have a fix).
+RUN apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
  && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
  && . /etc/os-release \
  && (curl -fsSL "https://packages.microsoft.com/config/debian/${VERSION_ID}/prod.list" \
@@ -33,6 +36,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-c
  && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
  && rm -rf /var/lib/apt/lists/*
 
+# the base image's setuptools 79.0.1 BUNDLES jaraco.context 5.3.0 and wheel 0.45.1 (both with known
+# vulnerabilities); installing those packages separately would leave the bundled copies. Upgrading setuptools replaces
+# them (84.2.1 bundles jaraco.context 6.1.0 and wheel 0.46.3); pkg_resources is still there.
+RUN pip install --no-cache-dir --upgrade "pip>=26.0" "setuptools>=84.2.1" "wheel>=0.46.2"
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 # libraries added after the base -- their own small step, so the step above stays cached.

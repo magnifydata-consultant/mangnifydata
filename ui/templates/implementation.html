@@ -137,7 +137,12 @@
     lastId = evt.id;
   }
 
+  {# at most one status request at a time, plus one queued behind it. The stream replays the whole
+     history when the page opens and every line asks for a refresh -- without this, one request per line (563 seen). #}
+  var stateBusy = false, stateAgain = false;
   function refreshState(){
+    if (stateBusy) { stateAgain = true; return; }
+    stateBusy = true;
     fetch('/implementation/state').then(function(r){ return r.json(); }).then(function(data){
       data.steps.forEach(function(s){
         var el = stepEls[s.step_id];
@@ -152,6 +157,9 @@
       if (startBtn) startBtn.disabled = data.locked;
       if (startBtn) startBtn.textContent = data.locked ? 'Run in progress...' : 'Start / Resume';
       statusEl.textContent = data.locked ? 'A run is currently active — output streams below.' : '';
+    }).catch(function(){}).then(function(){
+      stateBusy = false;
+      if (stateAgain) { stateAgain = false; setTimeout(refreshState, 500); }
     });
   }
 

@@ -24,6 +24,8 @@ Then visit http://localhost:5000
 
 from __future__ import annotations
 
+from typing import Any, Dict, Optional  # names used in annotations
+
 import os
 import sys
 import json
@@ -659,6 +661,7 @@ def inject_tenant_context():
         "active_tenant": active, "all_tenants": metadata.list_tenants(), "active_actor": get_active_actor(),
         "current_user": auth.current_user(),
         "catalog_editable": CATALOG_EDITABLE, "explorer_enabled": EXPLORER_ENABLED,
+        "show_placeholders": show_placeholders(),
         "unanswered_open": _unanswered_open(active),  # the menu badge
         "csrf_token": _csrf_token,
         "is_admin": bool(auth.current_user() and auth.current_user()["role"] == "admin"),
@@ -4486,8 +4489,21 @@ def update_workspace_route():
     return redirect(url_for("workspace_page", message="Workspace settings updated."))
 
 
+def show_placeholders() -> bool:
+    """placeholder ("not built yet") pages in the menu. BYOD_SHOW_PLACEHOLDERS decides; unset, the
+    main app shows them and the open edition hides them (a public release shows no unbuilt screens)."""
+    chosen = (os.environ.get("BYOD_SHOW_PLACEHOLDERS") or "").strip().lower()
+    if chosen in ("true", "1", "yes", "on"):
+        return True
+    if chosen in ("false", "0", "no", "off"):
+        return False
+    return not editions.IS_OPEN
+
+
 @app.route("/mock/<feature_name>")
 def mock_page(feature_name):
+    if not show_placeholders():
+        abort(404)
     if feature_name in _DOC_MOCK_TEMPLATES:
         return render_template(_DOC_MOCK_TEMPLATES[feature_name], active="", page_title=feature_name)
     description = _MOCK_DESCRIPTIONS.get(feature_name, "This feature isn't built yet.")

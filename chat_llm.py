@@ -174,9 +174,10 @@ def get_active_sql_agent_config(tenant_id: str) -> Dict[str, Any]:
     )
     if not row:
         raise RuntimeError(
-            f"No active sql_agent_provider_config for tenant '{tenant_id}'. This is a customer-paid "
-            "credential, deliberately separate from the platform-paid Implementation config (DECISIONS.md #98/#123) "
-            "-- run setup_sql_agent_provider.py first. There is no fallback to the Implementation config by design."
+            # plain words on a page; the rule itself is
+            "No SQL Agent model is set up for this workspace. It uses the workspace's own key, kept apart from the "
+            "model the implementation uses, so there is no fallback to that model -- an administrator sets it up "
+            "first."
         )
     return {
         "provider": row["provider"], "model": row["model"], "endpoint": row["endpoint"],
