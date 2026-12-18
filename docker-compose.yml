@@ -54,6 +54,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:?run open_setup -- it writes .env.open}
       BYOD_UI_EXPLORER: ${BYOD_UI_EXPLORER:-true}            # the Data Explorer (SQL workbench)
       BYOD_EXPLORER_MODE: ${BYOD_EXPLORER_MODE:-}            # empty = your source databases live; 'landed' = the landed files
+      BYOD_SHOW_PLACEHOLDERS: ${BYOD_SHOW_PLACEHOLDERS:-}   # empty = shown in the full app, hidden in the open edition
       BYOD_UI_CATALOG_EDITABLE: ${BYOD_UI_CATALOG_EDITABLE:-false}
       BYOD_AUTH_DISABLED: ${BYOD_AUTH_DISABLED:-true}        # true = no sign-in: the person at this machine is the administrator (this edition has no sign-in)
       BYOD_UI_DEBUG: "false"

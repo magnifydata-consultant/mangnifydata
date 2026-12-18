@@ -50,6 +50,7 @@ copy of this data seen earlier in conversation, so nothing here is lost
 to a 150-character SQL preview truncation.
 """
 import argparse
+import json  # format_tags_simple() used json without importing it (NameError)
 import sys
 from typing import Optional
 

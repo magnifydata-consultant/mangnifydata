@@ -416,9 +416,30 @@ _PATH = re.compile(r"(?:[A-Za-z]:)?(?:[\\/][\w.\- ]+)+[\\/]([\w.\-]+)")
 _PY = re.compile(r"(?<![\w/\\.])([A-Za-z_]\w*)\.(?:py|ps1)\b")  # PowerShell script names too
 
 
+# internal references in wording already stored (the journal is append-only) -- removed for the page
+_DOC_REF = re.compile(r"\s*\((?:see\s+)?(?:DECISIONS|CONTEXT|ROADMAP|IMPLEMENTATION|ARCHITECTURE|DATABASE|FEATURES)"
+                      r"\.md[^)]*\)|\s*(?:[Ss]ee\s+)?\b(?:DECISIONS|CONTEXT|ROADMAP|ARCHITECTURE|DATABASE|FEATURES)\.md(?:\s*#\d+(?:/#?\d+)*)?")
+_STORED = [
+    (re.compile(r"\s*\(llm_mode\)"), ""),
+    (re.compile(r"\bTenant '[^']*' has llm_mode=DISABLED \(or unset\)\.?"), "AI calls are turned off for this workspace."),
+    (re.compile(r"\bLLM calls are disabled\b"), "AI calls are turned off"),
+    (re.compile(r"\bdeterministic pass only\b"), "only the rule-based pass ran"),
+    (re.compile(r"No active sql_agent_provider_config for tenant '[^']*'\.\s*"), "No SQL Agent model is set up for this workspace. "),
+    (re.compile(r"\s*\(AI Configuration, or setup_chat_provider(?:\.py)?[^)]*\)"), " on the AI Configuration page"),
+    (re.compile(r"\s*\(setup_chat_provider(?:\.py)?[^)]*\)"), " on the AI Configuration page"),
+    (re.compile(r"\brun setup_\w+(?:\.py)? first\b"), "an administrator sets it up first"),
+    (re.compile(r"\bllm_mode\b"), "the AI setting"),
+    (re.compile(r"(?<!\.)\.\.(?!\.)"), "."),     # a removed reference can leave ".."; an ellipsis is kept
+]
+
+
 def public_text(text: str) -> str:
-    """One line made safe for the page: paths reduced to their last part, '.py'/'.ps1' dropped from script names."""
-    t = _PATH.sub(lambda m: m.group(1), str(text or ""))
+    """One line made safe for the page: paths reduced to their last part, '.py'/'.ps1' dropped from script names,
+    internal references (decision-log entries, setting and script names in stored wording) removed."""
+    t = _DOC_REF.sub("", str(text or ""))
+    for rx, plain in _STORED:
+        t = rx.sub(plain, t)
+    t = _PATH.sub(lambda m: m.group(1), t)
     return _PY.sub(lambda m: m.group(1), t)
 
 

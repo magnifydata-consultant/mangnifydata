@@ -1,19 +1,20 @@
-# (Phase 3): continuous integration. On every push and pull request this runs the same
-# checks a human would before a release -- both test suites, a secret scan, a dependency audit, a static scan, and an
-# image scan -- and FAILS the build on a failed test, a found secret, or a HIGH/CRITICAL vulnerability. This enforces
-# (run both full suites at every delivery) instead of relying on someone remembering.
-#
-# It becomes active the moment this repository is pushed to GitHub; until then it does nothing. Mirrors exactly what
-# was run by hand through Phases 1-3 (see reference/test_evidence/).
+# Continuous integration for the open edition. On every push and pull request: the open edition is started on a
+# fresh database and every page is opened (the same check its release runs), every file compiles and no name is
+# undefined, then the same security scans as the full app -- a secret scan, a dependency audit, a static scan and an
+# image scan. Any failure fails the build.
 name: CI
 
 on:
   push:
   pull_request:
 
+# the workflow's token is read-only; a job that needs more asks for it.
+permissions:
+  contents: read
+
 jobs:
-  tests:
-    name: Backend and UI test suites
+  checks:
+    name: Open edition checks (every page opens)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -25,16 +26,6 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U byod" --health-interval 5s --health-timeout 5s --health-retries 10
-      mysql:
-        image: mysql:8
-        env:
-          MYSQL_ROOT_PASSWORD: byod
-          MYSQL_DATABASE: byod
-          MYSQL_USER: byod
-          MYSQL_PASSWORD: byod
-        ports: ["3306:3306"]
-        options: >-
-          --health-cmd "mysqladmin ping -pbyod" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       BYOD_DB_HOST: 127.0.0.1
       BYOD_DB_PORT: "5432"
@@ -42,7 +33,7 @@ jobs:
       BYOD_DB_USER: byod
       BYOD_DB_PASSWORD: byod
       PGPASSWORD: byod
-      # test-only values; real deployments set their own
+      # test-only value; real installations set their own
       SECRET_KEY: ci-only-session-key-0123456789abcdef0123456789abcdef
     steps:
       - uses: actions/checkout@v4
@@ -51,28 +42,30 @@ jobs:
           python-version: "3.11"
       - name: Generate a credential key for the run
         run: echo "BYOD_CREDENTIAL_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
-      - name: Install dependencies (same as the image) plus pytest
+      - name: Install dependencies (same as the image)
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-added.txt pytest pyflakes   # pyflakes: open-edition name check
-      - name: Start the file/API stand-ins (SFTP, Azurite, fake-GCS)
-        run: bash .github/ci/standins.sh
-      - name: Apply the database schema
-        run: python apply_schema.py
-      - name: Backend suite
-        run: python -m pytest tests -q
-      - name: UI suite
-        run: python -m pytest ui/tests -q
+          pip install -r requirements.txt -r requirements-added.txt pyflakes
+      - name: Every file compiles
+        run: python -m compileall -q -x '(^|/)\.' .
+      - name: No undefined names
+        run: python -m pyflakes . | grep -E "undefined name" && exit 1 || true
+      - name: Every page opens (fresh database, the schema built twice, the first run, every page)
+        run: python tools/open_page_walk.py .
 
   secret-scan:
     name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
+    permissions:                  # a pull request's commits are read through the API
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0            # scan the whole history, not just the tip
       - uses: gitleaks/gitleaks-action@v2
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # required to scan a pull request
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
 
   dependency-audit:
@@ -111,9 +104,12 @@ jobs:
       - name: Build the image
         run: docker build -t byod-app:ci .
       - name: Trivy (HIGH/CRITICAL fail the build)
-        uses: aquasecurity/trivy-action@master
+        # pinned to a release -- @master follows whatever is pushed, and the action's version tags were
+        # hijacked in March 2026 (CVE-2026-33634). Stricter still: pin the release's commit SHA (Dependabot keeps it current).
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: byod-app:ci
           severity: HIGH,CRITICAL
           exit-code: "1"
           ignore-unfixed: true
+          trivyignores: .trivyignore   # accepted findings, each with its reason and an expiry date

@@ -22,7 +22,10 @@ import editions
 import uuid
 from dataclasses import asdict
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Sequence
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence
+
+if TYPE_CHECKING:  # only named in an annotation
+    import pandas as pd
 
 import audit
 import database

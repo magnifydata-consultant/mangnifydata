@@ -1,0 +1,8 @@
+# Accepted image-scan findings. Each one says why it does not apply, and expires so it is looked at again.
+# The scan still fails on every other HIGH or CRITICAL finding.
+
+# setuptools 70.3.0 -- CVE-2025-47273 (path traversal in setuptools' PackageIndex, fixed in 78.1.1).
+# Not installed: pip lists "setuptools==70.3.0" in pip/_vendor/vendor.txt, but vendors only its pkg_resources files;
+# the vulnerable setuptools/package_index.py is not shipped (checked in the pip 26.3.1 wheel). The setuptools Python
+# uses is upgraded in the Dockerfile to 84.2.1 or newer, which has the fix.
+CVE-2025-47273 exp:2027-06-30

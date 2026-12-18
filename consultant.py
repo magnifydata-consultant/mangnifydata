@@ -1028,11 +1028,12 @@ def _explain_failure(exc: Exception, s: Dict[str, Any], key_source: Optional[str
     msg = str(exc)
     low = msg.lower()
     if "openai_api_key" in low or "--api-key" in low or "credential-tenant" in low:
-        return ("No key for the consultant model: store one for this workspace (AI Configuration, or "
-                "setup_chat_provider.py --api-key-stdin), or set OPENAI_API_KEY in the app's .env -- then re-run.")
+        # plain words on a page -- no script names
+        return ("No key for the consultant model: store one for this workspace on the AI Configuration page, "
+                "or set OPENAI_API_KEY in the app's .env -- then re-run.")
     if "401" in low or "invalid api key" in low or "incorrect api key" in low or "invalid header" in low:
         used = key_source or "the key it was given"
-        fix = ("store it again for this workspace (setup_chat_provider.py --api-key-stdin)"
+        fix = ("store it again for this workspace on the AI Configuration page"
                if key_source and key_source.startswith("the key stored") else "correct OPENAI_API_KEY in the app's .env")
         return f"The consultant model rejected {used} (401): {fix}. Detail: {msg[:300]}"
     if "404" in low or "model" in low and "not found" in low:
@@ -1041,7 +1042,7 @@ def _explain_failure(exc: Exception, s: Dict[str, Any], key_source: Optional[str
         return (f"The consultant model did not answer within {s['timeout']}s. Raise BYOD_CONSULTANT_TIMEOUT "
                 f"or lower BYOD_CONSULTANT_REASONING_EFFORT. Detail: {msg[:300]}")
     if "llm_mode" in low or "disabled" in low:
-        return "LLM calls are disabled for this workspace (llm_mode). Enable them on the AI Configuration page."
+        return "AI calls are turned off for this workspace. Turn them on on the AI Configuration page."
     return f"The consultant call failed: {msg[:500]}"
 
 

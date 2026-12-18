@@ -1683,15 +1683,23 @@ ON CONFLICT (attribute_id) DO NOTHING;
 -- metric above which has never been gated.
 INSERT INTO profiling_attributes (attribute_id, attribute_name, attribute_description, attribute_type, is_active)
 VALUES
-    ('distinct_values', 'distinct_values', 'For low-cardinality columns only (<=20 distinct values): the actual set of distinct values observed, as a JSON array -- gated by tenant llm_mode=METADATA_AND_SAMPLES, unlike every other metric in this table', 'list', TRUE)
+    ('distinct_values', 'distinct_values', 'For columns with only a few different values (20 or fewer): the list of values seen. Kept only when the workspace''s AI setting allows sample values; no other measure on this page depends on that setting', 'list', TRUE)
 ON CONFLICT (attribute_id) DO NOTHING;
 
 -- profiled from a SAMPLE (the paid platforms) -- value = the platform's estimate of the whole
 -- table's rows, or empty. The facts layer never builds a fact from such results; it computes exact ones instead.
 INSERT INTO profiling_attributes (attribute_id, attribute_name, attribute_description, attribute_type, is_active)
 VALUES
-    ('sampled', 'sampled', 'These results come from a sample of row_count rows (a paid platform, DECISIONS.md #358/#362); the value is the platform''s estimate of the whole table''s rows, or empty', 'flag', TRUE)
+    ('sampled', 'sampled', 'Marks results worked out from a sample of rows rather than the whole table (used on paid platforms, to keep their cost down); the value is the platform''s estimate of the table''s total rows, or empty', 'flag', TRUE)
 ON CONFLICT (attribute_id) DO NOTHING;
+
+-- the two descriptions above used to show internal names on the Reference page ('llm_mode',
+-- a decision-log reference). The INSERTs never update an existing row, so an existing database gets the plain
+-- wording here -- only where the row still holds the exact old text (a description someone changed is kept).
+UPDATE profiling_attributes SET attribute_description = 'For columns with only a few different values (20 or fewer): the list of values seen. Kept only when the workspace''s AI setting allows sample values; no other measure on this page depends on that setting'
+ WHERE attribute_id = 'distinct_values' AND attribute_description = 'For low-cardinality columns only (<=20 distinct values): the actual set of distinct values observed, as a JSON array -- gated by tenant llm_mode=METADATA_AND_SAMPLES, unlike every other metric in this table';
+UPDATE profiling_attributes SET attribute_description = 'Marks results worked out from a sample of rows rather than the whole table (used on paid platforms, to keep their cost down); the value is the platform''s estimate of the table''s total rows, or empty'
+ WHERE attribute_id = 'sampled' AND attribute_description = 'These results come from a sample of row_count rows (a paid platform, DECISIONS.md #358/#362); the value is the platform''s estimate of the whole table''s rows, or empty';
 
 -- =============================================================================
 -- tenant/connection/table/column-configurable
